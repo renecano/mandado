@@ -27,7 +27,7 @@ begin
 end $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
-select plan(21);
+select plan(23);
 
 insert into auth.users (id, email, instance_id, aud, role)
 select u.id, u.email, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated'
@@ -93,9 +93,12 @@ select throws_ok(
      values ((select id from lists_ref where household_id = '11111111-1111-1111-1111-111111111111'),
              '11111111-1111-1111-1111-111111111111', '   ') $$,
   '23514', null, 'nombre vacío rechazado');
-select throws_ok(
+select lives_ok(
   $$ update public.items set status = 'bought' where id = 'aaaaaaaa-0000-0000-0000-000000000001' $$,
-  '23514', null, 'comprado exige quién y cuándo');
+  'palomear sin indicar quién: el servidor completa la atribución (política de conflictos)');
+select is(
+  (select bought_by from public.items where id = 'aaaaaaaa-0000-0000-0000-000000000001'),
+  '00000000-0000-0000-0000-0000000000b2'::uuid, 'y la atribuye a quien hizo la petición');
 
 -- Palomear y despalomear
 select lives_ok(
@@ -106,6 +109,9 @@ select lives_ok(
   $$ update public.items set status = 'pending', bought_by = null, bought_at = null
      where id = 'aaaaaaaa-0000-0000-0000-000000000001' $$,
   'un miembro despalomea');
+select throws_ok(
+  $$ update public.items set bought_by = auth.uid() where id = 'aaaaaaaa-0000-0000-0000-000000000001' $$,
+  '23514', null, 'un artículo pendiente no puede tener comprador (constraint)');
 select lives_ok(
   $$ update public.items set deleted_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000002' $$,
   'borrado lógico');
