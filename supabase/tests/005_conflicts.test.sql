@@ -16,7 +16,7 @@ create function tests.as_admin() returns void language plpgsql as $$
 begin reset role; end $$;
 grant execute on all functions in schema tests to authenticated;
 
-select plan(24);
+select plan(21);
 
 insert into auth.users (id, email, instance_id, aud, role)
 select u.id, u.email, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated'
