@@ -1,15 +1,22 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { useProfile } from '@/features/auth/profile';
+import { fetchHouseholds } from '@/features/households/api';
 import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
+import { useLoad } from '@/lib/useLoad';
 
 export default function Home() {
   const theme = useTheme();
   const { profile } = useProfile();
+  const { data: households, reload } = useLoad(fetchHouseholds, []);
+  useFocusEffect(useCallback(() => reload(), [reload]));
+
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -28,6 +35,32 @@ export default function Home() {
           {profile ? <Avatar name={profile.display_name} color={profile.avatar_color} /> : null}
         </Pressable>
       </View>
+
+      {households && households.length === 0 ? (
+        <Text style={{ fontSize: 16, color: theme.textMuted }}>{t('home.empty')}</Text>
+      ) : null}
+
+      {(households ?? []).map((h) => (
+        <Pressable
+          key={h.id}
+          accessibilityRole="button"
+          accessibilityLabel={h.name}
+          onPress={() => router.push({ pathname: '/household/[id]', params: { id: h.id } })}
+          style={{
+            minHeight: MIN_TOUCH + 12,
+            justifyContent: 'center',
+            paddingHorizontal: 16,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: theme.border,
+            backgroundColor: theme.surface,
+          }}
+        >
+          <Text style={{ fontSize: 18, fontWeight: '600', color: theme.text }}>{h.name}</Text>
+        </Pressable>
+      ))}
+
+      <Button label={t('home.create')} onPress={() => router.push('/household/new')} />
     </Screen>
   );
 }

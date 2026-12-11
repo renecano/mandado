@@ -17,6 +17,13 @@ begin
   perform set_config('request.jwt.claims', '', true);
   set local role anon;
 end $$;
+create function tests.affected(q text) returns int language plpgsql as $$
+declare n int;
+begin
+  execute q;
+  get diagnostics n = row_count;
+  return n;
+end $$;
 create function tests.as_admin() returns void language plpgsql as $$
 begin
   reset role;
@@ -104,16 +111,16 @@ select throws_ok(
 
 -- Gestión de miembros: solo owner
 select is(
-  (with u as (update public.households set name = 'Hackeado' where id = '11111111-1111-1111-1111-111111111111' returning 1)
-   select count(*)::int from u),
+  tests.affected($q$ update public.households set name = 'Hackeado'
+                     where id = '11111111-1111-1111-1111-111111111111' $q$),
   0, 'un miembro no renombra el hogar');
 select is(
-  (with u as (update public.household_members set role = 'owner'
-              where user_id = auth.uid() returning 1) select count(*)::int from u),
+  tests.affected($q$ update public.household_members set role = 'owner'
+                     where user_id = auth.uid() $q$),
   0, 'un miembro no se asciende a owner');
 select is(
-  (with d as (delete from public.household_members
-              where user_id = '00000000-0000-0000-0000-0000000000a1' returning 1) select count(*)::int from d),
+  tests.affected($q$ delete from public.household_members
+                     where user_id = '00000000-0000-0000-0000-0000000000a1' $q$),
   0, 'un miembro no expulsa al owner');
 
 -- El owner sí
