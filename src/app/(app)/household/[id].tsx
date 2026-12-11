@@ -1,3 +1,4 @@
+import { usePowerSync, useQuery } from '@powersync/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, Share, Text, View } from 'react-native';
@@ -9,15 +10,16 @@ import { TextField } from '@/components/TextField';
 import { useSession } from '@/features/auth/session';
 import {
   createList,
-  deleteList,
-  fetchHousehold,
-  fetchLists,
-  fetchMembers,
-  isValidName,
-  removeMember,
-  setMemberRole,
-  type Member,
-} from '@/features/households/api';
+  HOUSEHOLD_QUERY,
+  type HouseholdRow,
+  LISTS_QUERY,
+  type ListRow,
+  MEMBERS_QUERY,
+  type MemberRow,
+  softDeleteList,
+} from '@/data/householdsRepo';
+import { isValidName, removeMember, setMemberRole } from '@/features/households/api';
+import { SyncBanner } from '@/features/sync/SyncBanner';
 import {
   createInvitation,
   fetchActiveInvitations,
@@ -28,20 +30,26 @@ import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 import { useLoad } from '@/lib/useLoad';
 
+const noop = () => undefined;
+
 export default function HouseholdDetail() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useSession();
-  const me = session?.user.id;
+  const { userId: me } = useSession();
 
-  const household = useLoad(() => fetchHousehold(id), [id]);
-  const lists = useLoad(() => fetchLists(id), [id]);
-  const members = useLoad(() => fetchMembers(id), [id]);
+  const db = usePowerSync();
+  const { data: householdRows } = useQuery<HouseholdRow>(HOUSEHOLD_QUERY, [id]);
+  const household = { data: householdRows[0] ?? null };
+  const { data: listRows } = useQuery<ListRow>(LISTS_QUERY, [id]);
+  const { data: memberRows } = useQuery<MemberRow>(MEMBERS_QUERY, [id]);
+  // Las acciones sobre miembros son en línea; la lista se actualiza sola cuando llega el cambio.
+  const members = { data: memberRows };
+  const lists = { data: listRows };
   const invites = useLoad(() => fetchActiveInvitations(id), [id]);
   const [newList, setNewList] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const myRole = members.data?.find((m) => m.user_id === me)?.role;
+  const myRole = members.data.find((m) => m.user_id === me)?.role;
   const isOwner = myRole === 'owner';
 
   async function run(action: () => Promise<void>, after: () => void) {
@@ -62,7 +70,7 @@ export default function HouseholdDetail() {
     ]);
   }
 
-  function memberActions(m: Member) {
+  function memberActions(m: MemberRow) {
     if (m.user_id === me) {
       return (
         <Button
@@ -86,15 +94,15 @@ export default function HouseholdDetail() {
           variant="secondary"
           label={m.role === 'owner' ? t('household.makeMember') : t('household.makeOwner')}
           onPress={() =>
-            run(() => setMemberRole(m.id, m.role === 'owner' ? 'member' : 'owner'), members.reload)
+            run(() => setMemberRole(m.id, m.role === 'owner' ? 'member' : 'owner'), noop)
           }
         />
         <Button
           variant="danger"
           label={t('household.remove')}
           onPress={() =>
-            confirm(t('household.confirmRemove', { name: m.display_name }), () =>
-              run(() => removeMember(m.id), members.reload),
+            confirm(t('household.confirmRemove', { name: m.display_name ?? '' }), () =>
+              run(() => removeMember(m.id), noop),
             )
           }
         />
@@ -110,6 +118,7 @@ export default function HouseholdDetail() {
       >
         {household.data?.name ?? ''}
       </Text>
+      <SyncBanner />
       {error ? (
         <Text accessibilityRole="alert" style={{ color: theme.danger }}>
           {error}
@@ -122,7 +131,7 @@ export default function HouseholdDetail() {
       >
         {t('household.lists')}
       </Text>
-      {(lists.data ?? []).map((l) => (
+      {lists.data.map((l) => (
         <View
           key={l.id}
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
@@ -138,7 +147,7 @@ export default function HouseholdDetail() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('household.deleteList', { name: l.name })}
-            onPress={() => run(() => deleteList(l.id), lists.reload)}
+            onPress={() => run(() => softDeleteList(db, l.id), noop)}
             style={{
               minWidth: MIN_TOUCH,
               minHeight: MIN_TOUCH,
@@ -161,11 +170,8 @@ export default function HouseholdDetail() {
         disabled={!isValidName(newList)}
         onPress={() =>
           run(
-            () => createList(id, newList),
-            () => {
-              setNewList('');
-              lists.reload();
-            },
+            () => createList(db, id, newList).then(() => undefined),
+            () => setNewList(''),
           )
         }
       />
@@ -176,13 +182,13 @@ export default function HouseholdDetail() {
       >
         {t('household.members')}
       </Text>
-      {(members.data ?? []).map((m) => (
+      {members.data.map((m) => (
         <View key={m.id} style={{ gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Avatar name={m.display_name} color={m.avatar_color} />
+            <Avatar name={m.display_name ?? '?'} color={m.avatar_color ?? '#475569'} />
             <View>
               <Text style={{ fontSize: 17, color: theme.text }}>
-                {m.display_name}
+                {m.display_name ?? '…'}
                 {m.user_id === me ? ` (${t('household.you')})` : ''}
               </Text>
               <Text style={{ fontSize: 14, color: theme.textMuted }}>

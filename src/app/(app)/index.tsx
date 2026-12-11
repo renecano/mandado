@@ -1,3 +1,4 @@
+import { useQuery } from '@powersync/react';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -6,22 +7,21 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { useProfile } from '@/features/auth/profile';
-import { fetchHouseholds } from '@/features/households/api';
+import { HOUSEHOLDS_QUERY, type HouseholdRow } from '@/data/householdsRepo';
+import { SyncBanner } from '@/features/sync/SyncBanner';
 import { peekPendingInvite } from '@/features/households/pendingInvite';
 import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
-import { useLoad } from '@/lib/useLoad';
 
 export default function Home() {
   const theme = useTheme();
   const { profile } = useProfile();
-  const { data: households, reload } = useLoad(fetchHouseholds, []);
+  const { data: households } = useQuery<HouseholdRow>(HOUSEHOLDS_QUERY);
   useFocusEffect(
     useCallback(() => {
-      reload();
       // Llegó por enlace mandado://invite/CODE antes de iniciar sesión.
       if (peekPendingInvite()) router.push('/join');
-    }, [reload]),
+    }, []),
   );
 
   return (
@@ -43,11 +43,13 @@ export default function Home() {
         </Pressable>
       </View>
 
-      {households && households.length === 0 ? (
+      <SyncBanner />
+
+      {households.length === 0 ? (
         <Text style={{ fontSize: 16, color: theme.textMuted }}>{t('home.empty')}</Text>
       ) : null}
 
-      {(households ?? []).map((h) => (
+      {households.map((h) => (
         <Pressable
           key={h.id}
           accessibilityRole="button"

@@ -4,12 +4,13 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
 import { SessionProvider, useSession } from '@/features/auth/session';
+import { SyncManager } from '@/features/sync/SyncManager';
 import { t } from '@/lib/i18n';
 import { powersync } from '@/lib/powersync';
 import { useTheme } from '@/lib/theme';
 
 function RootNavigator() {
-  const { session, loading } = useSession();
+  const { userId, loading } = useSession();
   const theme = useTheme();
 
   if (loading) {
@@ -26,10 +27,10 @@ function RootNavigator() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="invite/[code]" />
-      <Stack.Protected guard={!session}>
+      <Stack.Protected guard={!userId}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!userId}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
     </Stack>
@@ -41,6 +42,7 @@ export default function RootLayout() {
     <SessionProvider>
       <PowerSyncContext.Provider value={powersync}>
         <StatusBar style="auto" />
+        <SyncManager />
         <RootNavigator />
       </PowerSyncContext.Provider>
     </SessionProvider>

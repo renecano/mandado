@@ -21,6 +21,7 @@ export const es = {
   'auth.resend': 'Reenviar código',
   'auth.resendIn': 'Reenviar en {seconds} s',
   'auth.signOut': 'Cerrar sesión',
+  'auth.signOutPending': 'Tienes {count} cambios sin subir. Si cierras sesión se perderán.',
   'profile.title': 'Tu perfil',
   'profile.displayName': 'Nombre visible',
   'profile.color': 'Color del avatar',

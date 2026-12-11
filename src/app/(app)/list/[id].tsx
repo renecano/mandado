@@ -14,6 +14,7 @@ import {
   updateItem,
 } from '@/data/itemsRepo';
 import { useSession } from '@/features/auth/session';
+import { SyncBanner } from '@/features/sync/SyncBanner';
 import { AddItemBar, type NewItemInput } from '@/features/items/components/AddItemBar';
 import { ItemRowView } from '@/features/items/components/ItemRowView';
 import { formatQuantity } from '@/features/items/format';
@@ -26,8 +27,8 @@ export default function ListScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const db = usePowerSync();
-  const { session } = useSession();
-  const userId = session?.user.id ?? '';
+  const { userId: sessionUser } = useSession();
+  const userId = sessionUser ?? '';
   const { id: listId } = useLocalSearchParams<{ id: string }>();
 
   const { data: rows } = useQuery<ItemRow>(ITEMS_QUERY, [listId]);
@@ -99,6 +100,7 @@ export default function ListScreen() {
             {list?.name ?? ''}
           </Text>
         </View>
+        <SyncBanner />
         <AddItemBar onSubmit={add} />
       </View>
 
