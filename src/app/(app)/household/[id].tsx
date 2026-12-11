@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Share, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
@@ -18,6 +18,12 @@ import {
   setMemberRole,
   type Member,
 } from '@/features/households/api';
+import {
+  createInvitation,
+  fetchActiveInvitations,
+  inviteShareMessage,
+  revokeInvitation,
+} from '@/features/households/invites';
 import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 import { useLoad } from '@/lib/useLoad';
@@ -31,6 +37,7 @@ export default function HouseholdDetail() {
   const household = useLoad(() => fetchHousehold(id), [id]);
   const lists = useLoad(() => fetchLists(id), [id]);
   const members = useLoad(() => fetchMembers(id), [id]);
+  const invites = useLoad(() => fetchActiveInvitations(id), [id]);
   const [newList, setNewList] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -186,6 +193,56 @@ export default function HouseholdDetail() {
           {memberActions(m)}
         </View>
       ))}
+
+      {isOwner ? (
+        <>
+          <Text
+            accessibilityRole="header"
+            style={{ fontSize: 20, fontWeight: '600', color: theme.text }}
+          >
+            {t('invite.section')}
+          </Text>
+          {(invites.data ?? []).length === 0 ? (
+            <Text style={{ color: theme.textMuted }}>{t('invite.none')}</Text>
+          ) : null}
+          {(invites.data ?? []).map((inv) => (
+            <View key={inv.id} style={{ gap: 8 }}>
+              <Text
+                accessibilityLabel={t('invite.code', { code: inv.code.split('').join(' ') })}
+                style={{ fontSize: 32, fontWeight: '700', letterSpacing: 6, color: theme.text }}
+              >
+                {inv.code}
+              </Text>
+              <Text style={{ color: theme.textMuted }}>
+                {t('invite.expires', {
+                  date: new Date(inv.expires_at).toLocaleDateString('es-MX', {
+                    day: 'numeric',
+                    month: 'long',
+                  }),
+                })}
+              </Text>
+              <Button
+                label={t('invite.share')}
+                onPress={() =>
+                  void Share.share({
+                    message: inviteShareMessage(household.data?.name ?? '', inv.code),
+                  })
+                }
+              />
+              <Button
+                variant="secondary"
+                label={t('invite.revoke')}
+                onPress={() => run(() => revokeInvitation(inv.id), invites.reload)}
+              />
+            </View>
+          ))}
+          <Button
+            variant="secondary"
+            label={t('invite.create')}
+            onPress={() => run(() => createInvitation(id).then(() => undefined), invites.reload)}
+          />
+        </>
+      ) : null}
 
       <Button variant="secondary" label={t('household.back')} onPress={() => router.back()} />
     </Screen>

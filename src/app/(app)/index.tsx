@@ -7,6 +7,7 @@ import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { useProfile } from '@/features/auth/profile';
 import { fetchHouseholds } from '@/features/households/api';
+import { peekPendingInvite } from '@/features/households/pendingInvite';
 import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 import { useLoad } from '@/lib/useLoad';
@@ -15,7 +16,13 @@ export default function Home() {
   const theme = useTheme();
   const { profile } = useProfile();
   const { data: households, reload } = useLoad(fetchHouseholds, []);
-  useFocusEffect(useCallback(() => reload(), [reload]));
+  useFocusEffect(
+    useCallback(() => {
+      reload();
+      // Llegó por enlace mandado://invite/CODE antes de iniciar sesión.
+      if (peekPendingInvite()) router.push('/join');
+    }, [reload]),
+  );
 
   return (
     <Screen>
@@ -61,6 +68,7 @@ export default function Home() {
       ))}
 
       <Button label={t('home.create')} onPress={() => router.push('/household/new')} />
+      <Button variant="secondary" label={t('home.join')} onPress={() => router.push('/join')} />
     </Screen>
   );
 }
