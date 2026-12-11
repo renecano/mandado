@@ -1,0 +1,4 @@
+supabase/config.jsonc
+package-lock.json
+coverage
+.expo
