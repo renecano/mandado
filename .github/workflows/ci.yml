@@ -24,3 +24,16 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run test:ci
+
+  database:
+    name: database (supabase start, migrations, pgTAP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Start local Supabase (solo db y auth)
+        run: supabase start -x realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Run pgTAP tests
+        run: supabase test db
