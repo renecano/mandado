@@ -1,9 +1,11 @@
+import { PowerSyncContext } from '@powersync/react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
 import { SessionProvider, useSession } from '@/features/auth/session';
 import { t } from '@/lib/i18n';
+import { powersync } from '@/lib/powersync';
 import { useTheme } from '@/lib/theme';
 
 function RootNavigator() {
@@ -37,8 +39,10 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <SessionProvider>
-      <StatusBar style="auto" />
-      <RootNavigator />
+      <PowerSyncContext.Provider value={powersync}>
+        <StatusBar style="auto" />
+        <RootNavigator />
+      </PowerSyncContext.Provider>
     </SessionProvider>
   );
 }
