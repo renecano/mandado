@@ -48,7 +48,10 @@
     "format:check": "prettier --check .",
     "test": "jest",
     "test:ci": "jest --ci --coverage",
-    "test:data": "tsx --tsconfig tsconfig.json --test \"src/**/*.node-test.ts\""
+    "test:data": "tsx --tsconfig tsconfig.json --test \"src/**/*.node-test.ts\"",
+    "bench:latency": "tsx scripts/bench-latency.ts",
+    "bench:offline": "tsx scripts/bench-offline.ts",
+    "check:isolation": "tsx scripts/check-isolation.ts"
   },
   "private": true,
   "license": "MIT"

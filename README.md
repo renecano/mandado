@@ -23,11 +23,11 @@ Mandado propone una lista única por hogar que todos editan en tiempo real, tamb
 5. Genera el build de desarrollo en la nube: `npx eas-cli@latest build --profile development --platform android` (o `ios`) e instálalo en el celular.
 6. `npm start` y abre el build.
 
-Las instrucciones detalladas de prueba con dos celulares se completan al cerrar la fase.
+Pasos detallados de cuentas y servicios: [docs/SETUP.md](docs/SETUP.md). Prueba con dos celulares: [docs/TWO_PHONES.md](docs/TWO_PHONES.md).
 
 ## Resultados medidos contra alternativas simples
 
-Pendiente — se llena al cerrar la Fase 1 con `docs/RESULTS.md` (latencia de sincronización p50/p95 y prueba offline). La comparación contra baselines de predicción es de la Fase 5.
+Pendiente de ejecución — ver [docs/RESULTS.md](docs/RESULTS.md) (latencia de sincronización p50/p95, prueba offline y aislamiento entre hogares). Los scripts (`npm run bench:latency`, `bench:offline`, `check:isolation`) están listos y requieren servicios reales; hasta que se corran no hay números. La comparación contra baselines de predicción es de la Fase 5.
 
 ## Mapa del repo
 
