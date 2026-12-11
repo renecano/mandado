@@ -30,7 +30,7 @@ begin
 end $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
-select plan(30);
+select plan(27);
 
 insert into auth.users (id, email, instance_id, aud, role)
 select u.id, u.email, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated'
