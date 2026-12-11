@@ -1,49 +1,47 @@
+import { usePowerSync } from '@powersync/react';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
-import { type Profile, updateProfile, useProfile } from '@/features/auth/profile';
-import { useSession } from '@/features/auth/session';
+import { updateProfileLocal } from '@/data/householdsRepo';
+import { type Profile, useProfile } from '@/features/auth/profile';
 import { isValidDisplayName } from '@/features/auth/validation';
 import { t } from '@/lib/i18n';
+import { wipeLocalData } from '@/features/sync/SyncManager';
+import { usePendingChanges } from '@/features/sync/useSyncIndicator';
 import { supabase } from '@/lib/supabase';
 import { AVATAR_COLORS, MIN_TOUCH, useTheme } from '@/lib/theme';
 
 export default function ProfileScreen() {
-  const { profile, reload } = useProfile();
+  const { profile } = useProfile();
   if (!profile) return null;
-  return <ProfileForm profile={profile} onSaved={reload} />;
+  return <ProfileForm profile={profile} />;
 }
 
-function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => void }) {
+function ProfileForm({ profile }: { profile: Profile }) {
+  const db = usePowerSync();
+  const pending = usePendingChanges();
   const theme = useTheme();
-  const { session } = useSession();
   const [name, setName] = useState(profile.display_name);
   const [color, setColor] = useState<string>(profile.avatar_color);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   async function save() {
-    if (!session) return;
     if (!isValidDisplayName(name)) {
       setError(t('profile.invalidName'));
       return;
     }
     setError(null);
-    const ok = await updateProfile(session.user.id, {
+    await updateProfileLocal(db, profile.id, {
       display_name: name.trim(),
       avatar_color: color,
     });
-    if (!ok) {
-      setError(t('common.error'));
-      return;
-    }
     setSaved(true);
-    onSaved();
   }
 
   return (
@@ -98,7 +96,20 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
       <Button
         variant="danger"
         label={t('auth.signOut')}
-        onPress={() => void supabase.auth.signOut()}
+        onPress={() => {
+          const signOut = async () => {
+            await supabase.auth.signOut();
+            await wipeLocalData();
+          };
+          if (pending > 0) {
+            Alert.alert(t('auth.signOutPending', { count: pending }), undefined, [
+              { text: t('common.cancel'), style: 'cancel' },
+              { text: t('auth.signOut'), style: 'destructive', onPress: () => void signOut() },
+            ]);
+          } else {
+            void signOut();
+          }
+        }}
       />
     </Screen>
   );
