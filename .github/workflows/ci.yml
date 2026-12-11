@@ -24,6 +24,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run test:ci
+      - name: Pruebas de datos (SQLite real con el SDK de PowerSync)
+        run: npm run test:data
 
   database:
     name: database (supabase start, migrations, pgTAP)
