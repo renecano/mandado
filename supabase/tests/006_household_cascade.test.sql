@@ -19,7 +19,7 @@ select throws_ok(
 
 select throws_ok(
   $$ delete from auth.users where id = '00000000-0000-0000-0000-0000000000a1' $$,
-  'P0001', null, 'no se puede borrar la cuenta del último owner de un hogar vigente');
+  '23503', null, 'no se puede borrar la cuenta de quien creó un hogar vigente (FK created_by)');
 
 select lives_ok(
   $$ delete from public.households where id = '11111111-1111-1111-1111-111111111111' $$,
