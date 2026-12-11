@@ -63,7 +63,7 @@ async function setup(qty = 2) {
     bought_at: null,
     deleted_at: null,
     note: null,
-  } as ServerItem;
+  } as unknown as ServerItem;
   server.seed(base);
   // B "descarga" el artículo (inserción local equivalente a lo que bajaría la sync).
   await b.execute(
