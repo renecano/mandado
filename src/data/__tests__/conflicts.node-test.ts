@@ -11,7 +11,7 @@ import { PowerSyncDatabase } from '@powersync/node';
 import { addItem, setBought, softDeleteItem, updateItem } from '../itemsRepo';
 import { AppSchema } from '../schema';
 import { planWrite } from '../upload';
-import { ServerModel, type ServerItem } from './conflictModel';
+import { ServerModel, type ServerItem } from '../testing/conflictModel';
 
 const ANA = 'u-ana';
 const BETO = 'u-beto';
