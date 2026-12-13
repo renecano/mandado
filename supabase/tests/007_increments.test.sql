@@ -100,14 +100,14 @@ select is(
   (select bought_by from public.items where id = 'aaaaaaaa-0000-0000-0000-000000000002'),
   '00000000-0000-0000-0000-0000000000b2'::uuid, 'sumar no cambia quién compró');
 
--- Un artículo borrado no cambia.
+-- Sumar a un artículo borrado no lo resucita (la suma queda en la fila oculta, ver 008).
 update public.items set deleted_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000003';
 select lives_ok(
   $$ select public.increment_item_quantity('aaaaaaaa-0000-0000-0000-000000000003', 1) $$,
   'sumar a un artículo borrado no falla (la cola no se atora)');
-select is(
-  (select quantity from public.items where id = 'aaaaaaaa-0000-0000-0000-000000000003'),
-  10::numeric, 'y la cantidad no cambia');
+select isnt(
+  (select deleted_at from public.items where id = 'aaaaaaaa-0000-0000-0000-000000000003'),
+  null, 'y sigue borrado');
 
 -- Seguridad.
 select throws_ok(

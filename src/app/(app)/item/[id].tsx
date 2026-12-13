@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
-import { incrementQuantity, softDeleteItem, updateItem } from '@/data/itemsRepo';
+import { incrementQuantity, restoreItem, softDeleteItem, updateItem } from '@/data/itemsRepo';
 import { planItemSave } from '@/features/items/editPlan';
 import { formatQuantity, parseQuantity } from '@/features/items/format';
 import {
@@ -18,6 +18,7 @@ import {
   type Category,
   type Unit,
 } from '@/features/items/model';
+import { useUndo } from '@/features/undo/UndoProvider';
 import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 
@@ -66,6 +67,7 @@ function Chip({
 function ItemForm({ item }: { item: Item }) {
   const theme = useTheme();
   const db = usePowerSync();
+  const showUndo = useUndo();
   // Valores al abrir: solo se guarda lo que la persona cambia respecto a ellos.
   const [opened] = useState(item);
   const [typedQuantity, setTypedQuantity] = useState(false);
@@ -180,6 +182,10 @@ function ItemForm({ item }: { item: Item }) {
         label={t('item.delete')}
         onPress={async () => {
           await softDeleteItem(db, item.id);
+          showUndo({
+            message: t('undo.deleted', { name: item.name }),
+            onUndo: () => restoreItem(db, item.id),
+          });
           router.back();
         }}
       />

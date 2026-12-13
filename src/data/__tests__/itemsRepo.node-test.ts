@@ -11,6 +11,7 @@ import {
   addItem,
   clearBought,
   listItems,
+  restoreItem,
   setBought,
   softDeleteItem,
   updateItem,
@@ -139,11 +140,17 @@ describe('itemsRepo (SQLite local real)', () => {
     const c = await addItem(db, { ...base, listId: 'otra', name: 'C' });
     await setBought(db, a, true, USER);
     await setBought(db, c, true, USER);
-    assert.equal(await clearBought(db, LIST), 1);
+    const cleared = await clearBought(db, LIST);
+    assert.deepEqual(cleared, [a]);
     assert.deepEqual(
       (await listItems(db, LIST)).map((i) => i.name),
       ['B'],
     );
     assert.equal((await listItems(db, 'otra')).length, 1);
+
+    // Deshacer devuelve el comprado, todavía marcado como comprado.
+    for (const id of cleared) await restoreItem(db, id);
+    const back = (await listItems(db, LIST)).find((i) => i.id === a);
+    assert.equal(back?.status, 'bought');
   });
 });

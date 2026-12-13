@@ -82,7 +82,7 @@ describe('planWrite', () => {
   });
 });
 
-describe('planWrite · sumas', () => {
+describe('planWrite · operaciones marcadas', () => {
   const marked = (metadata: string, table = 'items') => ({
     ...entry('PATCH', table, { quantity: 9, updated_at: 'x' }),
     metadata,
@@ -95,6 +95,14 @@ describe('planWrite · sumas', () => {
       id: 'row-1',
       delta: 2,
       opId: 'op-1',
+    });
+  });
+
+  it('deshacer borrado se sube como restore, no como PATCH de deleted_at', () => {
+    expect(planWrite(marked('{"op":"restore"}'))).toEqual({
+      kind: 'restore',
+      table: 'items',
+      id: 'row-1',
     });
   });
 

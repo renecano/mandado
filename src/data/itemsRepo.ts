@@ -110,15 +110,27 @@ export async function softDeleteItem(db: Db, itemId: string): Promise<void> {
   );
 }
 
-/** Borra (lógico) todos los comprados de una lista. Devuelve cuántos. */
-export async function clearBought(db: Db, listId: string): Promise<number> {
+/** Borra (lógico) todos los comprados de una lista. Devuelve sus ids, para poder deshacer. */
+export async function clearBought(db: Db, listId: string): Promise<string[]> {
   const ts = now();
   const res = await db.execute(
     `UPDATE items SET deleted_at = ?, updated_at = ?
      WHERE list_id = ? AND status = 'bought' AND deleted_at IS NULL RETURNING id`,
     [ts, ts, listId],
   );
-  return res.rows?.length ?? 0;
+  return ((res.rows?._array ?? []) as { id: string }[]).map((r) => r.id);
+}
+
+/**
+ * Deshace un borrado propio, se haya sincronizado o no. No se sube como PATCH: el servidor
+ * solo restaura por la RPC `restore_item` (ADR 0003).
+ */
+export async function restoreItem(db: Db, itemId: string): Promise<void> {
+  await db.execute(
+    `UPDATE items SET deleted_at = NULL, updated_at = ?, _metadata = json_object('op', 'restore')
+     WHERE id = ? AND deleted_at IS NOT NULL`,
+    [now(), itemId],
+  );
 }
 
 export type ItemRow = Item & { added_by_name: string | null; bought_by_name: string | null };

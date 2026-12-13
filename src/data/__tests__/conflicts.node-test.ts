@@ -8,7 +8,14 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { PowerSyncDatabase } from '@powersync/node';
 
-import { addItem, incrementQuantity, setBought, softDeleteItem, updateItem } from '../itemsRepo';
+import {
+  addItem,
+  incrementQuantity,
+  restoreItem,
+  setBought,
+  softDeleteItem,
+  updateItem,
+} from '../itemsRepo';
 import { AppSchema } from '../schema';
 import { planWrite } from '../upload';
 import { ServerModel, type ServerItem } from '../testing/conflictModel';
@@ -109,7 +116,7 @@ describe('E1 · dos personas palomean el mismo artículo sin conexión', () => {
 });
 
 describe('E2 · uno edita mientras otro borra', () => {
-  it('borrado antes que edición: gana el borrado y la edición se descarta', async () => {
+  it('borrado antes que edición: gana el borrado; la edición queda en la fila oculta', async () => {
     const { a, b, id, server } = await setup();
     await softDeleteItem(a, id);
     await updateItem(b, id, { name: 'Leche light', quantity: 6 });
@@ -119,8 +126,8 @@ describe('E2 · uno edita mientras otro borra', () => {
     ]);
     const row = server.rows.get(id)!;
     assert.notEqual(row.deleted_at, null);
-    assert.equal(row.name, 'Leche');
-    assert.equal(row.quantity, 2);
+    assert.equal(row.name, 'Leche light');
+    assert.equal(row.quantity, 6);
   });
 
   it('edición antes que borrado: queda borrado (con la edición en la fila)', async () => {
@@ -136,7 +143,7 @@ describe('E2 · uno edita mientras otro borra', () => {
     assert.equal(row.name, 'Leche light');
   });
 
-  it('palomear un artículo ya borrado no lo cambia', async () => {
+  it('palomear un artículo ya borrado no lo resucita', async () => {
     const { a, b, id, server } = await setup();
     await softDeleteItem(a, id);
     await setBought(b, id, true, BETO);
@@ -144,7 +151,70 @@ describe('E2 · uno edita mientras otro borra', () => {
       [a, ANA],
       [b, BETO],
     ]);
-    assert.equal(server.rows.get(id)!.status, 'pending');
+    assert.notEqual(server.rows.get(id)!.deleted_at, null);
+  });
+});
+
+describe('E2b · deshacer borrado', () => {
+  const visible = async (db: PowerSyncDatabase, id: string) =>
+    (await db.get<{ deleted_at: string | null }>('SELECT deleted_at FROM items WHERE id = ?', [id]))
+      .deleted_at === null;
+
+  it('ya sincronizado: el borrado sube, y después el deshacer lo restaura', async () => {
+    const { a, id, server } = await setup();
+    await softDeleteItem(a, id);
+    await arrive(server, [[a, ANA]]);
+    assert.notEqual(server.rows.get(id)!.deleted_at, null);
+    await restoreItem(a, id);
+    assert.equal(await visible(a, id), true);
+    const writes = await pendingWrites(a);
+    assert.deepEqual(
+      writes.map((w) => w.kind),
+      ['restore'],
+    );
+    for (const w of writes) server.apply(w, ANA);
+    assert.equal(server.rows.get(id)!.deleted_at, null);
+  });
+
+  it('sin conexión: borrar y deshacer antes de sincronizar deja el artículo visible', async () => {
+    const { a, id, server } = await setup();
+    await softDeleteItem(a, id);
+    await restoreItem(a, id);
+    await arrive(server, [[a, ANA]]);
+    assert.equal(server.rows.get(id)!.deleted_at, null);
+  });
+
+  it('vuelve con lo que otra persona cambió mientras estaba borrado', async () => {
+    const { a, b, id, server } = await setup(2);
+    await softDeleteItem(a, id);
+    await arrive(server, [[a, ANA]]);
+    await updateItem(b, id, { note: 'deslactosada' });
+    await incrementQuantity(b, id, 1);
+    await arrive(server, [[b, BETO]]);
+    await restoreItem(a, id);
+    await arrive(server, [[a, ANA]]);
+    const row = server.rows.get(id)!;
+    assert.equal(row.deleted_at, null);
+    assert.equal(row.note, 'deslactosada');
+    assert.equal(row.quantity, 3);
+  });
+
+  it('si otra persona lo borró primero, deshacer no lo restaura', async () => {
+    const { a, b, id, server } = await setup();
+    await softDeleteItem(b, id);
+    await softDeleteItem(a, id);
+    await restoreItem(a, id);
+    await arrive(server, [
+      [b, BETO],
+      [a, ANA],
+    ]);
+    assert.notEqual(server.rows.get(id)!.deleted_at, null);
+  });
+
+  it('deshacer sobre un artículo no borrado no genera operación', async () => {
+    const { a, id } = await setup();
+    await restoreItem(a, id);
+    assert.deepEqual(await pendingWrites(a), []);
   });
 });
 

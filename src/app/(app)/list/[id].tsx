@@ -11,6 +11,7 @@ import {
   incrementQuantity,
   ITEMS_QUERY,
   type ItemRow,
+  restoreItem,
   setBought,
 } from '@/data/itemsRepo';
 import { useSession } from '@/features/auth/session';
@@ -20,6 +21,7 @@ import { ItemRowView } from '@/features/items/components/ItemRowView';
 import { formatQuantity } from '@/features/items/format';
 import { buildSections } from '@/features/items/grouping';
 import { CATEGORY_LABELS, UNIT_LABELS } from '@/features/items/model';
+import { useUndo } from '@/features/undo/UndoProvider';
 import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 
@@ -27,6 +29,7 @@ export default function ListScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const db = usePowerSync();
+  const showUndo = useUndo();
   const { userId: sessionUser } = useSession();
   const userId = sessionUser ?? '';
   const { id: listId } = useLocalSearchParams<{ id: string }>();
@@ -66,6 +69,17 @@ export default function ListScreen() {
       return;
     }
     await insert(input);
+  }
+
+  async function clear() {
+    const ids = await clearBought(db, listId);
+    if (ids.length === 0) return;
+    showUndo({
+      message: t('undo.cleared', { count: ids.length }),
+      onUndo: async () => {
+        for (const itemId of ids) await restoreItem(db, itemId);
+      },
+    });
   }
 
   async function insert(input: NewItemInput) {
@@ -142,7 +156,7 @@ export default function ListScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('list.clearBought', { count: boughtCount })}
-              onPress={() => void clearBought(db, listId)}
+              onPress={() => void clear()}
               style={{
                 minHeight: MIN_TOUCH + 4,
                 marginTop: 16,
