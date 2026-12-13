@@ -10,6 +10,7 @@
 import { writeFileSync } from 'node:fs';
 
 import { setBought, updateItem } from '../src/data/itemsRepo';
+import { SYNC_OPTIONS } from '../src/data/syncOptions';
 import { environmentInfo, Harness, loadEnv, sleep, stats, type Stats } from './lib/harness';
 
 const N = Number(process.env.BENCH_N ?? 100);
@@ -146,6 +147,7 @@ async function main() {
       environment: environmentInfo(),
       method: {
         clients: 'dos clientes headless (@powersync/node, SQLite real) en el mismo proceso y reloj',
+        syncTransport: SYNC_OPTIONS.connectionMethod,
         operationsPerRow: N,
         warmup: WARMUP,
         measuredFrom: 'justo antes de escribir en SQLite local de A',

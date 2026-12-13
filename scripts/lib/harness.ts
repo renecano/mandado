@@ -12,6 +12,7 @@ import { PowerSyncDatabase } from '@powersync/node';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { AppSchema } from '../../src/data/schema';
+import { SYNC_OPTIONS } from '../../src/data/syncOptions';
 import { createUploader, type DroppedWrite } from '../../src/data/upload';
 
 export type Env = {
@@ -164,6 +165,7 @@ export class Client {
 
   async connect() {
     await this.db.connect({
+      ...SYNC_OPTIONS,
       powerSyncEndpoint: this.powersyncUrl,
       authenticator: {
         resolveCredentials: async () => {
