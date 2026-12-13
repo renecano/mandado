@@ -32,10 +32,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
       - uses: supabase/setup-cli@v1
         with:
           version: 3.6.0
-      - name: Start local Supabase (solo db y auth)
-        run: supabase start -x realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Start local Supabase (db, auth y API)
+        run: supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Run pgTAP tests
         run: supabase test db
+      - run: npm ci
+      - name: Integración de la subida (SQLite real → uploader → PostgREST → Postgres)
+        run: |
+          supabase status -o env > /tmp/supabase.env
+          set -a; . /tmp/supabase.env; set +a
+          INTEGRATION_SUPABASE_URL="$API_URL" INTEGRATION_ANON_KEY="$ANON_KEY" \
+            INTEGRATION_SERVICE_KEY="$SERVICE_ROLE_KEY" npm run test:integration

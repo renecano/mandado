@@ -6,10 +6,19 @@
  */
 import { writeFileSync } from 'node:fs';
 
-import { addItem, clearBought, setBought, softDeleteItem, updateItem } from '../src/data/itemsRepo';
+import {
+  addItem,
+  clearBought,
+  incrementQuantity,
+  setBought,
+  softDeleteItem,
+  updateItem,
+} from '../src/data/itemsRepo';
 import { Client, environmentInfo, Harness, loadEnv, sleep } from './lib/harness';
 
 const OFFLINE_ADDS = Number(process.env.OFFLINE_ADDS ?? 40);
+/** Sumas por cliente sobre el mismo artículo. */
+const SUMS = 5;
 
 type Check = { name: string; ok: boolean; detail?: string };
 const checks: Check[] = [];
@@ -105,6 +114,13 @@ async function main() {
     await updateItem(A.db, c4, { quantity: 7 }); // E3: ambos editan la cantidad; A llega después
     await updateItem(A.db, c5, { note: 'nota de A' }); // campos distintos: A nota, B cantidad
     ops.push('conflict', 'conflict', 'conflict', 'conflict', 'conflict');
+    // E4: ambos suman cantidad sobre los mismos artículos (además de palomearlos)
+    for (let i = 0; i < SUMS; i++) {
+      await incrementQuantity(A.db, c1, 1);
+      ops.push('sum');
+    }
+    await incrementQuantity(A.db, c2, 0.5);
+    ops.push('sum');
     const aPending = await A.pending();
 
     // ---- Mientras tanto B (en línea) escribe
@@ -119,6 +135,8 @@ async function main() {
     await softDeleteItem(B.db, c3);
     await updateItem(B.db, c4, { quantity: 9 });
     await updateItem(B.db, c5, { quantity: 6 });
+    for (let i = 0; i < SUMS; i++) await incrementQuantity(B.db, c1, 2);
+    await incrementQuantity(B.db, c2, 1);
     await B.waitForQueueEmpty();
     // Espera a que el servidor tenga lo de B antes de que A reconecte (orden de llegada conocido).
     await sleep(2000);
@@ -211,6 +229,17 @@ async function main() {
       byId.get(c5)?.note === 'nota de A' && byId.get(c5)?.quantity === 6,
     );
 
+    check(
+      `E4 sumas concurrentes: sobreviven las ${SUMS * 2} sumas (2 + ${SUMS}·1 + ${SUMS}·2)`,
+      byId.get(c1)?.quantity === 2 + SUMS * 1 + SUMS * 2,
+      `cantidad final ${String(byId.get(c1)?.quantity)}`,
+    );
+    check(
+      'E4 sumas con decimales (2 + 0.5 + 1)',
+      byId.get(c2)?.quantity === 3.5,
+      `cantidad final ${String(byId.get(c2)?.quantity)}`,
+    );
+
     // Limpieza de comprados funciona y converge
     const cleared = await clearBought(A.db, listId);
     await A.waitForQueueEmpty();
@@ -230,7 +259,7 @@ async function main() {
           (m, o) => ((m[o] = (m[o] ?? 0) + 1), m),
           {},
         ),
-        concurrentOnlineOperationsInB: 10 + 5,
+        concurrentOnlineOperationsInB: 10 + 5 + SUMS + 1,
         pendingInAAtReconnect: aPending,
       },
       timings: {

@@ -6,7 +6,8 @@ import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
-import { softDeleteItem, updateItem } from '@/data/itemsRepo';
+import { incrementQuantity, softDeleteItem, updateItem } from '@/data/itemsRepo';
+import { planItemSave } from '@/features/items/editPlan';
 import { formatQuantity, parseQuantity } from '@/features/items/format';
 import {
   CATEGORIES,
@@ -65,6 +66,9 @@ function Chip({
 function ItemForm({ item }: { item: Item }) {
   const theme = useTheme();
   const db = usePowerSync();
+  // Valores al abrir: solo se guarda lo que la persona cambia respecto a ellos.
+  const [opened] = useState(item);
+  const [typedQuantity, setTypedQuantity] = useState(false);
   const [name, setName] = useState(item.name);
   const [qty, setQty] = useState(formatQuantity(item.quantity));
   const [unit, setUnit] = useState<Unit>(item.unit);
@@ -84,13 +88,16 @@ function ItemForm({ item }: { item: Item }) {
       setError(t('item.invalid'));
       return;
     }
-    await updateItem(db, item.id, {
+    const { patch, increment } = planItemSave(opened, {
       name,
       quantity,
+      typedQuantity,
       unit,
       category,
-      note: note.trim().length > 0 ? note.trim() : null,
+      note,
     });
+    await updateItem(db, item.id, patch);
+    if (increment !== null) await incrementQuantity(db, item.id, increment);
     router.back();
   }
 
@@ -123,7 +130,10 @@ function ItemForm({ item }: { item: Item }) {
           <TextField
             label={t('item.quantity')}
             value={qty}
-            onChangeText={setQty}
+            onChangeText={(v) => {
+              setTypedQuantity(true);
+              setQty(v);
+            }}
             keyboardType="decimal-pad"
             style={{ textAlign: 'center' }}
           />

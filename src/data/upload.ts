@@ -42,7 +42,23 @@ const PATCH_COLUMNS: Record<string, readonly string[]> = {
 
 export type PlannedWrite =
   | { kind: 'insert'; table: string; row: Record<string, unknown> }
-  | { kind: 'update'; table: string; id: string; patch: Record<string, unknown> };
+  | { kind: 'update'; table: string; id: string; patch: Record<string, unknown> }
+  | { kind: 'increment'; table: 'items'; id: string; delta: number; opId: string };
+
+/** Lo que el repositorio deja en `_metadata` para operaciones que no son un UPDATE común. */
+type Operation = { op: 'increment'; delta: number; opId: string };
+
+function parseOperation(metadata: string): Operation | null {
+  try {
+    const m = JSON.parse(metadata) as Partial<Operation>;
+    if (m.op === 'increment' && typeof m.delta === 'number' && m.delta > 0 && m.opId) {
+      return { op: 'increment', delta: m.delta, opId: m.opId };
+    }
+  } catch {
+    /* metadata ilegible */
+  }
+  return null;
+}
 
 function pick(data: Record<string, unknown> | undefined, columns: readonly string[]) {
   const out: Record<string, unknown> = {};
@@ -52,7 +68,7 @@ function pick(data: Record<string, unknown> | undefined, columns: readonly strin
 
 /** Traduce una operación de la cola a una escritura; null si no está permitida (se descarta). */
 export function planWrite(
-  entry: Pick<CrudEntry, 'op' | 'table' | 'id' | 'opData'>,
+  entry: Pick<CrudEntry, 'op' | 'table' | 'id' | 'opData' | 'metadata'>,
 ): PlannedWrite | null {
   const data = entry.opData as Record<string, unknown> | undefined;
   if (entry.op === 'PUT') {
@@ -61,6 +77,13 @@ export function planWrite(
     return { kind: 'insert', table: entry.table, row: { id: entry.id, ...pick(data, cols) } };
   }
   if (entry.op === 'PATCH') {
+    if (entry.metadata) {
+      // Nunca se cae al PATCH: mandaría el valor absoluto y pisaría sumas ajenas.
+      const operation = entry.table === 'items' ? parseOperation(entry.metadata) : null;
+      if (!operation) return null;
+      const { delta, opId } = operation;
+      return { kind: 'increment', table: 'items', id: entry.id, delta, opId };
+    }
     const cols = PATCH_COLUMNS[entry.table];
     if (!cols) return null;
     const patch = pick(data, cols);
@@ -91,6 +114,14 @@ export async function applyWrite(
     const { error } = await client
       .from(w.table)
       .upsert(w.row, { onConflict: 'id', ignoreDuplicates: true });
+    return error;
+  }
+  if (w.kind === 'increment') {
+    const { error } = await client.rpc('increment_item_quantity', {
+      p_item_id: w.id,
+      p_delta: w.delta,
+      p_op_id: w.opId,
+    });
     return error;
   }
   const { error } = await client.from(w.table).update(w.patch).eq('id', w.id);
