@@ -1,7 +1,7 @@
 # ADR 0003 — Política de conflictos
 
-- Estado: aceptada (implementación y tests en el bloque "conflictos")
-- Fecha: 2026-12-11
+- Estado: aceptada
+- Fecha: 2026-12-11 (actualizada 2026-12-13: sumas como delta y deshacer borrado)
 
 ## Contexto
 
@@ -12,7 +12,7 @@ Con escritura offline (ADR 0002), dos dispositivos pueden modificar el mismo art
 1. **Orden de llegada al servidor, no relojes de los teléfonos.** Los relojes de los dispositivos pueden estar desfasados o manipulados. `updated_at` lo escribe el servidor (`now()`).
 2. **Granularidad por campo.** PowerSync sube solo las columnas modificadas en un `UPDATE` (PATCH). Editar `nota` en A y `cantidad` en B no se pisan.
 3. **Nada se pierde en silencio** cuando el resultado es ambiguo: ante la duda se conserva el dato y la atribución más antigua.
-4. **Soft-delete es terminal.** Los artículos se borran con `deleted_at`.
+4. **El borrado gana en visibilidad.** Los artículos se borran con `deleted_at` (borrado lógico) y ningún cambio posterior los resucita; solo un «Deshacer» explícito de quien borró.
 
 ## Casos
 
@@ -27,9 +27,19 @@ Ambas suben `status: pending → bought`.
 
 ### 2. Uno edita mientras otro borra
 
-- **Política:** el borrado gana. Una vez que `deleted_at` tiene valor, cualquier `UPDATE` posterior se descarta (el trigger conserva la fila tal cual). Si la edición llega antes que el borrado, se aplica y luego el borrado la sigue; el resultado es el mismo: artículo borrado.
-- **Por qué:** quien borra expresa una intención más fuerte que quien corrige un detalle; resucitar un artículo en silencio sería sorprendente ("ya lo había borrado"). La fila se conserva (borrado lógico), así que nada es irrecuperable a nivel de datos.
-- **Límite conocido:** en la Fase 1 no hay "deshacer borrado" tras sincronizar. El usuario puede volver a agregar el artículo. Se reevalúa en la Fase 3 con el historial.
+- **Política:** el borrado gana. Una vez que `deleted_at` tiene valor, ningún `UPDATE` lo quita. Los demás campos de ese `UPDATE` **sí se guardan** en la fila oculta (principio 3: no se tira el dato). Si la edición llega antes que el borrado, se aplica y luego el borrado la sigue; el resultado visible es el mismo.
+- **Por qué:** quien borra expresa una intención más fuerte que quien corrige un detalle; resucitar un artículo en silencio sería sorprendente ("ya lo había borrado").
+
+#### 2b. Deshacer borrado
+
+Tras borrar (un artículo, o "Limpiar comprados") aparece «Deshacer» durante 5 s (en Android se alarga si la persona configuró más "tiempo para actuar" en accesibilidad).
+
+- **Funciona aunque el borrado ya se haya sincronizado**, y también sin conexión: el deshacer se encola y sube después del borrado.
+- **Cómo viaja:** `UPDATE` local de `deleted_at = NULL` marcado con `_metadata = {op: "restore"}`; el uploader llama a la RPC `restore_item`. Un `PATCH` común con `deleted_at = null` (de un cliente atrasado) no restaura nada.
+- **Si otro miembro lo editó mientras estaba borrado** (nota, nombre, cantidad, sumas, palomeo): el artículo vuelve **con esos cambios**. Deshacer no sobreescribe nada; solo lo hace visible.
+- **Solo se deshace el borrado propio.** El servidor anota `deleted_by` (el primer borrado en llegar). Si otra persona lo borró antes, `restore_item` responde `false`, el artículo sigue borrado y la sincronización lo vuelve a ocultar en el teléfono que intentó deshacer.
+- **Límite conocido:** si alguien agregó otro artículo con el mismo nombre mientras tanto, tras deshacer quedan los dos. El aviso de duplicado solo actúa al agregar.
+- **Límite conocido:** pasado el aviso no hay papelera; el dato sigue en la base pero la app no ofrece recuperarlo (se reevalúa en la Fase 3 con el historial).
 
 ### 3. Dos editan la cantidad a la vez
 
@@ -56,7 +66,7 @@ Escribir la cantidad, bajarla con «−» o cambiar la unidad junto con ella.
 
 ## Tests
 
-- **pgTAP** (`supabase/tests/005_conflicts`, `007_increments`): los escenarios contra Postgres real, en ambos órdenes de llegada.
+- **pgTAP** (`supabase/tests/005_conflicts`, `007_increments`, `008_restore`): los escenarios contra Postgres real, en ambos órdenes de llegada.
 - **Dos clientes** (`src/data/__tests__/conflicts.node-test.ts`): dos bases SQLite reales del SDK de PowerSync, sin conexión, cuyas colas se aplican en distinto orden a un modelo del servidor en memoria. El modelo imita los triggers; la fuente de verdad son las pruebas pgTAP.
 - **Integración** (`integration/api.itest.ts`, en CI): la cola SQLite real sube con el uploader de la app a PostgREST y Postgres locales.
 - **Evidencia medida** (`npm run bench:offline`): la prueba offline compara el estado final de dos clientes reales contra servicios reales.

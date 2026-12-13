@@ -15,7 +15,13 @@ import { after, before, describe, it } from 'node:test';
 import { PowerSyncDatabase } from '@powersync/node';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-import { addItem, incrementQuantity, updateItem } from '../src/data/itemsRepo';
+import {
+  addItem,
+  incrementQuantity,
+  restoreItem,
+  softDeleteItem,
+  updateItem,
+} from '../src/data/itemsRepo';
 import { AppSchema } from '../src/data/schema';
 import { createUploader, type DroppedWrite } from '../src/data/upload';
 
@@ -166,5 +172,30 @@ describe('subida a PostgREST', () => {
     });
     assert.ifError(again.error);
     assert.equal(Number((await serverItem(id)).quantity), 2);
+  });
+
+  it('deshacer un borrado ya sincronizado conserva lo que otra persona editó', async () => {
+    const id = await newSharedItem('Pan', 1);
+    await softDeleteItem(ana.db, id);
+    await ana.flush();
+    await updateItem(beto.db, id, { note: 'integral' });
+    await beto.flush();
+    assert.notEqual((await serverItem(id)).deleted_at, null);
+    await restoreItem(ana.db, id);
+    await ana.flush();
+    const row = await serverItem(id);
+    assert.equal(row.deleted_at, null);
+    assert.equal(row.note, 'integral');
+    assert.deepEqual([...ana.dropped, ...beto.dropped], []);
+  });
+
+  it('no se puede deshacer el borrado de otra persona', async () => {
+    const id = await newSharedItem('Café', 1);
+    await softDeleteItem(beto.db, id);
+    await beto.flush();
+    const res = await ana.sb.rpc('restore_item', { p_item_id: id });
+    assert.ifError(res.error);
+    assert.equal(res.data, false);
+    assert.notEqual((await serverItem(id)).deleted_at, null);
   });
 });

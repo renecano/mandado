@@ -108,7 +108,7 @@ select tests.as_user('00000000-0000-0000-0000-0000000000b2');
 update public.items set name = 'Huevo editado', quantity = 12 where id = 'aaaaaaaa-0000-0000-0000-000000000003';
 select is(
   (select name from public.items where id = 'aaaaaaaa-0000-0000-0000-000000000003'),
-  'Huevo A', 'E2 (borrar→editar): la edición tardía se descarta');
+  'Huevo editado', 'E2 (borrar→editar): la edición tardía se guarda en la fila oculta');
 select isnt(
   (select deleted_at from public.items where id = 'aaaaaaaa-0000-0000-0000-000000000003'),
   null, 'E2 (borrar→editar): el artículo sigue borrado');
@@ -128,14 +128,14 @@ select is(
 update public.items set deleted_at = null where id = 'aaaaaaaa-0000-0000-0000-000000000004';
 select isnt(
   (select deleted_at from public.items where id = 'aaaaaaaa-0000-0000-0000-000000000004'),
-  null, 'E2: no se puede deshacer el borrado con un cambio posterior');
+  null, 'E2: no se puede deshacer el borrado con un cambio posterior (solo restore_item)');
 
 -- Palomear un artículo ya borrado tampoco lo cambia.
 update public.items set status = 'bought', bought_by = auth.uid(), bought_at = now()
   where id = 'aaaaaaaa-0000-0000-0000-000000000004';
-select is(
-  (select status from public.items where id = 'aaaaaaaa-0000-0000-0000-000000000004'),
-  'pending', 'E2: palomear un artículo borrado no tiene efecto');
+select isnt(
+  (select deleted_at from public.items where id = 'aaaaaaaa-0000-0000-0000-000000000004'),
+  null, 'E2: palomear un artículo borrado no lo resucita');
 
 -- ============ Escenario 3: dos editan la cantidad a la vez ============
 -- Ana: 2 → 3 ; Beto: 2 → 5 (ambos partían de 2). Llega primero Ana.

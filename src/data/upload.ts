@@ -43,14 +43,16 @@ const PATCH_COLUMNS: Record<string, readonly string[]> = {
 export type PlannedWrite =
   | { kind: 'insert'; table: string; row: Record<string, unknown> }
   | { kind: 'update'; table: string; id: string; patch: Record<string, unknown> }
-  | { kind: 'increment'; table: 'items'; id: string; delta: number; opId: string };
+  | { kind: 'increment'; table: 'items'; id: string; delta: number; opId: string }
+  | { kind: 'restore'; table: 'items'; id: string };
 
 /** Lo que el repositorio deja en `_metadata` para operaciones que no son un UPDATE común. */
-type Operation = { op: 'increment'; delta: number; opId: string };
+type Operation = { op: 'increment'; delta: number; opId: string } | { op: 'restore' };
 
 function parseOperation(metadata: string): Operation | null {
   try {
-    const m = JSON.parse(metadata) as Partial<Operation>;
+    const m = JSON.parse(metadata) as { op?: string; delta?: unknown; opId?: string };
+    if (m.op === 'restore') return { op: 'restore' };
     if (m.op === 'increment' && typeof m.delta === 'number' && m.delta > 0 && m.opId) {
       return { op: 'increment', delta: m.delta, opId: m.opId };
     }
@@ -81,6 +83,7 @@ export function planWrite(
       // Nunca se cae al PATCH: mandaría el valor absoluto y pisaría sumas ajenas.
       const operation = entry.table === 'items' ? parseOperation(entry.metadata) : null;
       if (!operation) return null;
+      if (operation.op === 'restore') return { kind: 'restore', table: 'items', id: entry.id };
       const { delta, opId } = operation;
       return { kind: 'increment', table: 'items', id: entry.id, delta, opId };
     }
@@ -122,6 +125,12 @@ export async function applyWrite(
       p_delta: w.delta,
       p_op_id: w.opId,
     });
+    return error;
+  }
+  if (w.kind === 'restore') {
+    // Si otra persona lo había borrado, la RPC devuelve false sin error: sigue borrado y la
+    // sincronización lo vuelve a ocultar en este teléfono.
+    const { error } = await client.rpc('restore_item', { p_item_id: w.id });
     return error;
   }
   const { error } = await client.from(w.table).update(w.patch).eq('id', w.id);

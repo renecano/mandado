@@ -10,6 +10,7 @@ import {
   addItem,
   clearBought,
   incrementQuantity,
+  restoreItem,
   setBought,
   softDeleteItem,
   updateItem,
@@ -220,8 +221,8 @@ async function main() {
       byId.get(c1)?.bought_by === beto.id && byId.get(c2)?.bought_by === beto.id,
     );
     check(
-      'E2 editar vs borrar: queda borrado y la edición tardía se descarta',
-      byId.get(c3)?.deleted_at !== null && byId.get(c3)?.name === 'Semilla 2',
+      'E2 editar vs borrar: queda borrado (la edición de A se guarda en la fila oculta)',
+      byId.get(c3)?.deleted_at !== null && byId.get(c3)?.name === 'Editado por A',
     );
     check('E3 cantidad simultánea: gana el último en llegar (A=7)', byId.get(c4)?.quantity === 7);
     check(
@@ -240,6 +241,23 @@ async function main() {
       `cantidad final ${String(byId.get(c2)?.quantity)}`,
     );
 
+    // Deshacer un borrado ya sincronizado, con una edición de otra persona en medio
+    const undo = seed[29]!; // A lo borró sin conexión; el borrado ya está en el servidor
+    await updateItem(B.db, undo, { note: 'editado mientras estaba borrado' });
+    await B.waitForQueueEmpty();
+    await restoreItem(A.db, undo);
+    await A.waitForQueueEmpty();
+    await B.waitFor<{ deleted_at: string | null }>(
+      'SELECT deleted_at FROM items WHERE id = ?',
+      [undo],
+      (r) => r[0]?.deleted_at === null,
+    );
+    const restored = (await serverState()).find((r) => r.id === undo);
+    check(
+      'deshacer borrado sincronizado: vuelve visible en B con la edición hecha mientras tanto',
+      restored?.deleted_at === null && restored?.note === 'editado mientras estaba borrado',
+    );
+
     // Limpieza de comprados funciona y converge
     const cleared = await clearBought(A.db, listId);
     await A.waitForQueueEmpty();
@@ -248,7 +266,7 @@ async function main() {
       [listId, 'bought'],
       (r) => r.length === 0,
     );
-    check('limpiar comprados se propaga a B', cleared > 0, `${cleared} limpiados`);
+    check('limpiar comprados se propaga a B', cleared.length > 0, `${cleared.length} limpiados`);
 
     const out = {
       environment: environmentInfo(),

@@ -121,6 +121,8 @@ async function main() {
       !!inc.error && Number((qty as { quantity: number }).quantity) === 1,
       inc.error?.code,
     );
+    const restore = await C.sb.rpc('restore_item', { p_item_id: secret });
+    check('RPC: Carla no puede restaurar artículos ajenos', !!restore.error, restore.error?.code);
     const ins = await C.sb
       .from('items')
       .insert({ list_id: h1.listId, household_id: h1.householdId, name: 'Intruso' });

@@ -67,6 +67,7 @@ El avatar es la inicial de `display_name` sobre `avatar_color`; no hay imágenes
 | added_by                           | uuid              | → profiles                                                                                                                      |
 | bought_by, bought_at               | uuid, timestamptz | solo con `status = 'bought'`                                                                                                    |
 | created_at, updated_at, deleted_at | timestamptz       |                                                                                                                                 |
+| deleted_by                         | uuid              | quién borró; lo fija el servidor. Solo esa persona puede deshacer (RPC `restore_item`). No se guarda en el SQLite local.        |
 
 Reglas de conflicto: [ADR 0003](adr/0003-conflictos.md).
 
