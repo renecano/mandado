@@ -1,41 +1,25 @@
 import { useEffect } from 'react';
 
-import { clearDbOwner, loadDbOwner, saveDbOwner } from '@/features/auth/lastUser';
-import { useSession } from '@/features/auth/session';
+import { useSession } from '@/features/auth/sessionContext';
 import { powersync } from '@/lib/powersync';
 import { connectSync } from '@/lib/sync';
 
 /**
- * Conecta PowerSync cuando hay sesión. La base local pertenece a un usuario: si entra
- * otro distinto en el mismo dispositivo, se limpia antes de sincronizar.
+ * Conecta PowerSync mientras hay una sesión utilizable. Qué usuario posee la base local lo
+ * decide SessionProvider antes de exponer la sesión.
  */
 export function SyncManager() {
   const { session, userId } = useSession();
   const hasSession = session !== null;
 
   useEffect(() => {
-    if (!userId) {
+    if (!userId || !hasSession) {
+      // Sin red o sin sesión se trabaja sobre lo local; la cola se conserva.
       void powersync.disconnect();
       return;
     }
-    if (!hasSession) return; // abierto sin red: se usa lo local; se conecta al volver la sesión
-    let cancelled = false;
-    (async () => {
-      const owner = await loadDbOwner();
-      if (owner && owner !== userId) await powersync.disconnectAndClear();
-      await saveDbOwner(userId);
-      if (!cancelled) await connectSync();
-    })().catch((e) => console.warn('[sync] no se pudo conectar', e));
-    return () => {
-      cancelled = true;
-    };
+    connectSync().catch((e) => console.warn('[sync] no se pudo conectar', e));
   }, [userId, hasSession]);
 
   return null;
-}
-
-/** Cierra sesión y borra los datos locales del dispositivo. */
-export async function wipeLocalData(): Promise<void> {
-  await powersync.disconnectAndClear();
-  await clearDbOwner();
 }

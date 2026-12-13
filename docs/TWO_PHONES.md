@@ -12,4 +12,8 @@ Requisitos: haber completado [SETUP.md](SETUP.md) (Supabase, PowerSync y el deve
 8. **Seguridad:** una tercera persona con otra cuenta que no use el código no ve nada de este hogar.
 9. **Limpiar comprados:** en la lista, el botón al final borra (lógico) todos los comprados en ambos celulares.
 
+10. **Sumas sin conexión:** con los dos en modo avión, cada quien agrega «Leche» (que ya está) y toca «Sumar cantidad». Al reconectar, la cantidad refleja las dos sumas.
+11. **Deshacer:** Ana borra un artículo y toca «Deshacer» en el aviso: vuelve en los dos celulares.
+12. **Sesión vencida:** deja un celular en modo avión más de una hora y ábrelo: entra directo a sus datos. Al quitar el modo avión, en menos de un minuto vuelve a decir «Conectado».
+
 Si algo no coincide con lo descrito, anótalo con la hora: sirve para revisar los registros.

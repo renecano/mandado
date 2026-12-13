@@ -128,10 +128,17 @@ describe('isFatalWriteError', () => {
     ['P0001', true], // regla de negocio
     ['22P02', true], // formato inválido
     ['PGRST301', false], // JWT vencido: reintentar tras refrescar
+    ['PGRST202', false], // RPC aún no desplegada: esperar, no perder el cambio
+    ['42703', false], // columna aún no migrada
     ['', false],
     [undefined, false],
     ['08006', false], // conexión
   ])('código %p → fatal=%p', (code, expected) => {
     expect(isFatalWriteError({ code })).toBe(expected);
+  });
+
+  it('con estado 401 (sin sesión) nada es fatal', () => {
+    expect(isFatalWriteError({ code: '42501', status: 401 })).toBe(false);
+    expect(isFatalWriteError({ code: '42501', status: 403 })).toBe(true);
   });
 });

@@ -199,3 +199,24 @@ describe('subida a PostgREST', () => {
     assert.notEqual((await serverItem(id)).deleted_at, null);
   });
 });
+
+describe('sesión perdida', () => {
+  it('con la llave anónima PostgREST responde 401 y el cambio se conserva en la cola', async () => {
+    const id = await newSharedItem('Arroz', 1);
+    await updateItem(ana.db, id, { note: 'pendiente de subir' });
+
+    // Sin la guarda de sesión: es justo lo que pasaría si venciera a media petición.
+    const anon = createClient(URL_, ANON, noSession);
+    const dropped: DroppedWrite[] = [];
+    const unguarded = createUploader(anon, (d) => dropped.push(d));
+    await assert.rejects(unguarded({ database: ana.db } as never));
+    assert.deepEqual(dropped, []);
+    assert.equal((await ana.db.getUploadQueueStats()).count, 1);
+    assert.equal((await serverItem(id)).note, null);
+
+    // La misma persona vuelve a entrar: sube.
+    await ana.flush();
+    assert.equal((await serverItem(id)).note, 'pendiente de subir');
+    assert.equal((await ana.db.getUploadQueueStats()).count, 0);
+  });
+});

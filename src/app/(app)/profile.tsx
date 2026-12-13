@@ -9,11 +9,10 @@ import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { updateProfileLocal } from '@/data/householdsRepo';
 import { type Profile, useProfile } from '@/features/auth/profile';
+import { useSession } from '@/features/auth/sessionContext';
 import { isValidDisplayName } from '@/features/auth/validation';
 import { t } from '@/lib/i18n';
-import { wipeLocalData } from '@/features/sync/SyncManager';
 import { usePendingChanges } from '@/features/sync/useSyncIndicator';
-import { supabase } from '@/lib/supabase';
 import { AVATAR_COLORS, MIN_TOUCH, useTheme } from '@/lib/theme';
 
 export default function ProfileScreen() {
@@ -25,11 +24,13 @@ export default function ProfileScreen() {
 function ProfileForm({ profile }: { profile: Profile }) {
   const db = usePowerSync();
   const pending = usePendingChanges();
+  const { signOut } = useSession();
   const theme = useTheme();
   const [name, setName] = useState(profile.display_name);
   const [color, setColor] = useState<string>(profile.avatar_color);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   async function save() {
     if (!isValidDisplayName(name)) {
@@ -96,18 +97,19 @@ function ProfileForm({ profile }: { profile: Profile }) {
       <Button
         variant="danger"
         label={t('auth.signOut')}
+        loading={signingOut}
         onPress={() => {
-          const signOut = async () => {
-            await supabase.auth.signOut();
-            await wipeLocalData();
+          const leave = () => {
+            setSigningOut(true); // sin red y con el token vencido puede tardar unos segundos
+            void signOut();
           };
           if (pending > 0) {
             Alert.alert(t('auth.signOutPending', { count: pending }), undefined, [
               { text: t('common.cancel'), style: 'cancel' },
-              { text: t('auth.signOut'), style: 'destructive', onPress: () => void signOut() },
+              { text: t('auth.signOut'), style: 'destructive', onPress: leave },
             ]);
           } else {
-            void signOut();
+            leave();
           }
         }}
       />

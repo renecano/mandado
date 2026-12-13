@@ -97,44 +97,44 @@ export function planWrite(
 }
 
 /**
- * Errores que reintentar no arregla (violación de restricciones, RLS, datos inválidos,
- * reglas de negocio). Se descartan para no bloquear la cola. El resto (red, 5xx, JWT
- * vencido) se reintenta.
+ * Errores que reintentar no arregla: datos inválidos (22xxx), restricciones (23xxx), falta de
+ * permiso con sesión (42501, RLS) y reglas de negocio (P0xxx). Se descartan para no bloquear
+ * la cola. Todo lo demás se reintenta: red, 5xx, JWT vencido, petición sin sesión (401) o un
+ * esquema del servidor que todavía no está al día (PGRST2xx, 42703…).
  */
-export function isFatalWriteError(error: { code?: string | null }): boolean {
-  const code = error.code ?? '';
-  return /^(22|23|42|P0)/.test(code);
+export function isFatalWriteError(error: { code?: string | null; status?: number }): boolean {
+  if (error.status === 401) return false;
+  return /^(22\w{3}|23\w{3}|42501|P0\w{3})$/.test(error.code ?? '');
 }
 
-type WriteError = { code?: string | null; message: string };
+type WriteError = { code?: string | null; message: string; status?: number };
 
 export async function applyWrite(
   client: SupabaseClient,
   w: PlannedWrite,
 ): Promise<WriteError | null> {
+  const { error, status } = await send(client, w);
+  return error ? { code: error.code, message: error.message, status } : null;
+}
+
+function send(client: SupabaseClient, w: PlannedWrite) {
   if (w.kind === 'insert') {
     // ON CONFLICT DO NOTHING: reintentar tras una subida parcial es idempotente.
-    const { error } = await client
-      .from(w.table)
-      .upsert(w.row, { onConflict: 'id', ignoreDuplicates: true });
-    return error;
+    return client.from(w.table).upsert(w.row, { onConflict: 'id', ignoreDuplicates: true });
   }
   if (w.kind === 'increment') {
-    const { error } = await client.rpc('increment_item_quantity', {
+    return client.rpc('increment_item_quantity', {
       p_item_id: w.id,
       p_delta: w.delta,
       p_op_id: w.opId,
     });
-    return error;
   }
   if (w.kind === 'restore') {
     // Si otra persona lo había borrado, la RPC devuelve false sin error: sigue borrado y la
     // sincronización lo vuelve a ocultar en este teléfono.
-    const { error } = await client.rpc('restore_item', { p_item_id: w.id });
-    return error;
+    return client.rpc('restore_item', { p_item_id: w.id });
   }
-  const { error } = await client.from(w.table).update(w.patch).eq('id', w.id);
-  return error;
+  return client.from(w.table).update(w.patch).eq('id', w.id);
 }
 
 export type DroppedWrite = {
@@ -143,15 +143,25 @@ export type DroppedWrite = {
   reason: string;
 };
 
+/**
+ * `canUpload` responde si hay una sesión vigente del dueño de la cola. Sin ella no se sube
+ * nada: supabase-js enviaría la llave anónima, el servidor lo rechazaría y se perdería el
+ * cambio.
+ */
 export function createUploader(
   client: SupabaseClient,
   onDropped?: (d: DroppedWrite) => void,
+  canUpload: () => Promise<boolean> = async () => true,
 ): MutationUploader {
+  const requireSession = async () => {
+    if (!(await canUpload())) throw new Error('Sin sesión: los cambios esperan en la cola');
+  };
   return async ({ database }) => {
     for (;;) {
       const tx = await database.getNextCrudTransaction();
       if (!tx) return;
       for (const entry of tx.crud) {
+        await requireSession();
         const write = planWrite(entry);
         if (!write) {
           onDropped?.({ write, entry, reason: 'operación no permitida' });
@@ -160,6 +170,7 @@ export function createUploader(
         const error = await applyWrite(client, write);
         if (!error) continue;
         if (isFatalWriteError(error)) {
+          await requireSession(); // pudo vencer entre la comprobación y la petición
           onDropped?.({ write, entry, reason: error.message });
           continue;
         }

@@ -83,6 +83,16 @@ export const es = {
   'list.dupTitle': '{name} ya está en la lista',
   'list.dupMessage': 'Hay {qty} {unit}. ¿Sumar {add} más?',
   'list.dupSum': 'Sumar cantidad',
+  'session.expired': 'Sesión vencida · toca para iniciar sesión',
+  'session.expiredPending': 'Sesión vencida · cambios sin subir: {count}. Toca para entrar',
+  'session.reauthHint':
+    'Tu sesión venció. Tus cambios siguen en este teléfono: entra con la misma cuenta para subirlos.',
+  'session.keepOffline': 'Seguir sin sesión',
+  'switch.title': 'Hay cambios sin subir de otra cuenta',
+  'switch.body':
+    'En este teléfono quedan cambios sin subir de otra cuenta: {count}. Si sigues con esta cuenta se borran para siempre. Para conservarlos, cancela y entra con la cuenta anterior.',
+  'switch.cancel': 'Cancelar y conservarlos',
+  'switch.discard': 'Descartarlos y continuar',
   'undo.action': 'Deshacer',
   'undo.deleted': 'Se borró {name}',
   'undo.cleared': 'Comprados borrados: {count}',

@@ -5,7 +5,9 @@ import { requestOtp } from '@/features/auth/otp';
 
 import SignIn from '@/app/(auth)/sign-in';
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+}));
 jest.mock('@/features/auth/otp', () => ({ requestOtp: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
