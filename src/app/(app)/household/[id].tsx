@@ -20,9 +20,10 @@ import {
 } from '@/data/householdsRepo';
 import { isValidName, removeMember, setMemberRole } from '@/features/households/api';
 import { SyncBanner } from '@/features/sync/SyncBanner';
+import { InvitationCard } from '@/features/households/components/InvitationCard';
 import {
   createInvitation,
-  fetchActiveInvitations,
+  fetchInvitations,
   inviteShareMessage,
   revokeInvitation,
 } from '@/features/households/invites';
@@ -45,7 +46,8 @@ export default function HouseholdDetail() {
   // Las acciones sobre miembros son en línea; la lista se actualiza sola cuando llega el cambio.
   const members = { data: memberRows };
   const lists = { data: listRows };
-  const invites = useLoad(() => fetchActiveInvitations(id), [id]);
+  // Se vuelve a pedir cuando cambia el número de miembros (alguien entró o salió).
+  const invites = useLoad(() => fetchInvitations(id), [id, memberRows.length]);
   const [newList, setNewList] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -212,35 +214,16 @@ export default function HouseholdDetail() {
             <Text style={{ color: theme.textMuted }}>{t('invite.none')}</Text>
           ) : null}
           {(invites.data ?? []).map((inv) => (
-            <View key={inv.id} style={{ gap: 8 }}>
-              <Text
-                accessibilityLabel={t('invite.code', { code: inv.code.split('').join(' ') })}
-                style={{ fontSize: 32, fontWeight: '700', letterSpacing: 6, color: theme.text }}
-              >
-                {inv.code}
-              </Text>
-              <Text style={{ color: theme.textMuted }}>
-                {t('invite.expires', {
-                  date: new Date(inv.expires_at).toLocaleDateString('es-MX', {
-                    day: 'numeric',
-                    month: 'long',
-                  }),
-                })}
-              </Text>
-              <Button
-                label={t('invite.share')}
-                onPress={() =>
-                  void Share.share({
-                    message: inviteShareMessage(household.data?.name ?? '', inv.code),
-                  })
-                }
-              />
-              <Button
-                variant="secondary"
-                label={t('invite.revoke')}
-                onPress={() => run(() => revokeInvitation(inv.id), invites.reload)}
-              />
-            </View>
+            <InvitationCard
+              key={inv.id}
+              invitation={inv}
+              onShare={() =>
+                void Share.share({
+                  message: inviteShareMessage(household.data?.name ?? '', inv.code),
+                })
+              }
+              onRevoke={() => run(() => revokeInvitation(inv.id), invites.reload)}
+            />
           ))}
           <Button
             variant="secondary"

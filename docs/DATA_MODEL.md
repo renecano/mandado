@@ -79,6 +79,10 @@ Reglas de conflicto: [ADR 0003](adr/0003-conflictos.md).
 
 Registro de sumas aplicadas (`op_id` uuid PK, `item_id`, `user_id`, `delta` > 0, `applied_at`). Da idempotencia a la RPC `increment_item_quantity`: un reintento con el mismo `op_id` no suma dos veces. Sin permisos para el cliente y fuera de la publicación de PowerSync. Ver [ADR 0003](adr/0003-conflictos.md).
 
+### `invitation_uses` (F1)
+
+Quién se unió con cada invitación (`invitation_id`, `user_id`, `joined_at`; PK por par). La escribe `accept_invitation` y la lee el owner con la RPC `list_invitations`, que devuelve las vigentes y las revocadas o vencidas que alguien usó. Sin acceso directo desde el cliente.
+
 ## Catálogo semilla (no es tabla)
 
 `src/features/items/catalog.ts` contiene ~200 productos comunes en México con categoría y unidad por defecto. **Lo curó el proyecto a mano** a partir del conocimiento del autor sobre compras de despensa en México; no proviene de una fuente oficial ni de un conjunto de datos externo, no está validado contra ninguna tienda y no refleja marcas ni presentaciones. Se usa para autocompletar; el usuario siempre puede escribir un nombre libre. Categorías: Frutas y verduras, Carnes y pescados, Lácteos y huevo, Panadería y tortillas, Despensa, Abarrotes y enlatados, Bebidas, Botanas y dulces, Congelados, Limpieza, Higiene y farmacia, Bebés y mascotas, Otros.

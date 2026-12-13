@@ -16,4 +16,6 @@ Requisitos: haber completado [SETUP.md](SETUP.md) (Supabase, PowerSync y el deve
 11. **Deshacer:** Ana borra un artículo y toca «Deshacer» en el aviso: vuelve en los dos celulares.
 12. **Sesión vencida:** deja un celular en modo avión más de una hora y ábrelo: entra directo a sus datos. Al quitar el modo avión, en menos de un minuto vuelve a decir «Conectado».
 
+13. **Quién entró:** Ana abre el hogar → en _Invitaciones_ aparece Beto bajo el código que usó, también si después revoca la invitación.
+
 Si algo no coincide con lo descrito, anótalo con la hora: sirve para revisar los registros.
