@@ -27,7 +27,13 @@ Pasos detallados de cuentas y servicios: [docs/SETUP.md](docs/SETUP.md). Prueba 
 
 ## Resultados medidos contra alternativas simples
 
-Pendiente de ejecución — ver [docs/RESULTS.md](docs/RESULTS.md) (latencia de sincronización p50/p95, prueba offline y aislamiento entre hogares). Los scripts (`npm run bench:latency`, `bench:offline`, `check:isolation`) están listos y requieren servicios reales; hasta que se corran no hay números. La comparación contra baselines de predicción es de la Fase 5.
+Medido el 2026-12-13 contra servicios reales con dos clientes headless en una laptop. Método, tablas y límites en [docs/RESULTS.md](docs/RESULTS.md).
+
+- **Latencia entre dos clientes:** p50 0.81–0.82 s y p95 0.93–0.98 s con escrituras aisladas; p50 0.98 s y p95 1.09 s con escrituras seguidas (100 muestras por fila).
+- **Sin conexión:** 76 operaciones offline más 21 en línea convergen a filas idénticas en 7.7 s tras reconectar, con 0 altas perdidas y sin perder sumas concurrentes (16/16 comprobaciones).
+- **Aislamiento entre hogares:** 15/15 comprobaciones.
+
+Todavía no hay comparación medida contra alternativas (por ejemplo, un grupo de mensajes). La comparación contra baselines de predicción es de la Fase 5.
 
 ## Mapa del repo
 
@@ -62,7 +68,8 @@ La Fase 1 no usa modelos de IA. Las fases 4 (OCR de tickets) y 5 (predicción) s
 - Si la sesión se revoca, los datos ya descargados siguen visibles en ese teléfono (la cuenta no puede sincronizar hasta volver a entrar). Cerrar sesión en el teléfono sí los borra.
 - Deshacer un borrado solo está disponible unos segundos; no hay papelera.
 - El plan gratuito de PowerSync permite 50 conexiones simultáneas y desaprovisiona la instancia tras 7 días sin actividad.
-- Desarrollado y probado sin emulador: los tests de base de datos corren en CI y la app se prueba en celulares físicos.
+- Las mediciones son de clientes headless en una sola máquina, no de dos celulares con datos móviles.
+- Desarrollado sin emulador: los tests de base de datos corren en CI. La prueba manual con dos celulares ([docs/TWO_PHONES.md](docs/TWO_PHONES.md)) todavía no está registrada.
 
 ## Siguiente paso
 

@@ -1,0 +1,87 @@
+{
+  "environment": {
+    "date": "2026-12-13T21:23:56.829Z",
+    "node": "v24.12.0",
+    "platform": "win32 x64",
+    "cpu": "Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz (8 hilos)",
+    "ramGB": 8
+  },
+  "method": {
+    "clients": "dos clientes headless (@powersync/node, SQLite real) en el mismo proceso y reloj",
+    "operationsPerRow": 100,
+    "warmup": 5,
+    "measuredFrom": "justo antes de escribir en SQLite local de A",
+    "measuredTo": "primer evento de consulta reactiva en B que ya contiene el cambio",
+    "path": "SQLite A → cola → PostgREST → Postgres → WAL → PowerSync → SQLite B",
+    "isolatedGapMs": 1200,
+    "burstGapMs": 30,
+    "crudUploadThrottleMs": 1000,
+    "reactiveQueryThrottleMs": 30,
+    "httpRoundTripToSupabaseMs": {
+      "n": 20,
+      "min": 77.7,
+      "p50": 98,
+      "p95": 197.6,
+      "max": 254.8,
+      "mean": 113.3
+    }
+  },
+  "results": [
+    {
+      "operation": "agregar artículo",
+      "direction": "A → B",
+      "spacing": "aislada",
+      "n": 100,
+      "min": 596.9,
+      "p50": 821.1,
+      "p95": 978.7,
+      "max": 1141.1,
+      "mean": 822.2
+    },
+    {
+      "operation": "agregar artículo",
+      "direction": "B → A",
+      "spacing": "aislada",
+      "n": 100,
+      "min": 557.5,
+      "p50": 812,
+      "p95": 984.8,
+      "max": 1136,
+      "mean": 820.8
+    },
+    {
+      "operation": "palomear artículo",
+      "direction": "A → B",
+      "spacing": "aislada",
+      "n": 100,
+      "min": 569.3,
+      "p50": 817.2,
+      "p95": 969,
+      "max": 1025,
+      "mean": 815.5
+    },
+    {
+      "operation": "editar cantidad",
+      "direction": "A → B",
+      "spacing": "aislada",
+      "n": 100,
+      "min": 581.8,
+      "p50": 807.5,
+      "p95": 931.4,
+      "max": 1037.3,
+      "mean": 806.1
+    },
+    {
+      "operation": "agregar artículo",
+      "direction": "A → B",
+      "spacing": "seguida",
+      "n": 100,
+      "min": 746.7,
+      "p50": 980.8,
+      "p95": 1087.3,
+      "max": 1127.9,
+      "mean": 973.2
+    }
+  ],
+  "droppedWrites": 0
+}
