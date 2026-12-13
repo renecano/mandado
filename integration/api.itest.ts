@@ -220,3 +220,18 @@ describe('sesión perdida', () => {
     assert.equal((await ana.db.getUploadQueueStats()).count, 0);
   });
 });
+
+describe('invitaciones', () => {
+  it('el owner ve quién entró con el código; un miembro no', async () => {
+    const owner = await ana.sb.rpc('list_invitations', { p_household_id: householdId });
+    assert.ifError(owner.error);
+    const rows = owner.data as { uses: { userId: string; isMember: boolean }[] }[];
+    assert.deepEqual(
+      rows.flatMap((r) => r.uses.map((u) => [u.userId, u.isMember])),
+      [[beto.id, true]],
+    );
+    const member = await beto.sb.rpc('list_invitations', { p_household_id: householdId });
+    assert.ifError(member.error);
+    assert.deepEqual(member.data, []);
+  });
+});

@@ -123,6 +123,14 @@ async function main() {
     );
     const restore = await C.sb.rpc('restore_item', { p_item_id: secret });
     check('RPC: Carla no puede restaurar artículos ajenos', !!restore.error, restore.error?.code);
+    const invites = await C.sb.rpc('list_invitations', { p_household_id: h1.householdId });
+    const own = await A.sb.rpc('list_invitations', { p_household_id: h1.householdId });
+    check(
+      'RPC: solo el owner ve quién entró con las invitaciones del hogar',
+      !invites.error &&
+        (invites.data as unknown[]).length === 0 &&
+        ((own.data ?? []) as { uses: unknown[] }[]).some((i) => i.uses.length === 1),
+    );
     const ins = await C.sb
       .from('items')
       .insert({ list_id: h1.listId, household_id: h1.householdId, name: 'Intruso' });

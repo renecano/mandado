@@ -49,16 +49,47 @@ export async function revokeInvitation(id: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
-export async function fetchActiveInvitations(householdId: string): Promise<Invitation[]> {
-  const { data, error } = await supabase
-    .from('invitations')
-    .select('id, code, expires_at')
-    .eq('household_id', householdId)
-    .is('revoked_at', null)
-    .gt('expires_at', new Date().toISOString())
-    .order('created_at', { ascending: false });
+/** Quién se unió al hogar con una invitación. */
+export type InvitationUse = {
+  userId: string;
+  name: string;
+  color: string;
+  joinedAt: string;
+  isMember: boolean;
+};
+
+export type InvitationRecord = Invitation & {
+  revokedAt: string | null;
+  uses: InvitationUse[];
+};
+
+export type InvitationState = 'active' | 'revoked' | 'expired';
+
+export function invitationState(
+  inv: Pick<InvitationRecord, 'expires_at' | 'revokedAt'>,
+  now = new Date(),
+): InvitationState {
+  if (inv.revokedAt) return 'revoked';
+  return new Date(inv.expires_at) > now ? 'active' : 'expired';
+}
+
+/** Vigentes, más las revocadas o vencidas que alguien usó. Solo el owner recibe filas. */
+export async function fetchInvitations(householdId: string): Promise<InvitationRecord[]> {
+  const { data, error } = await supabase.rpc('list_invitations', {
+    p_household_id: householdId,
+  });
   if (error) throw new Error(error.message);
-  return data ?? [];
+  const rows = (data ?? []) as unknown as (Invitation & {
+    revoked_at: string | null;
+    uses: InvitationUse[];
+  })[];
+  return rows.map((r) => ({
+    id: r.id,
+    code: r.code,
+    expires_at: r.expires_at,
+    revokedAt: r.revoked_at,
+    uses: r.uses,
+  }));
 }
 
 export async function acceptInvitation(
