@@ -28,6 +28,7 @@ import {
   revokeInvitation,
 } from '@/features/households/invites';
 import { t } from '@/lib/i18n';
+import { goBack } from '@/lib/navigation';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 import { useLoad } from '@/lib/useLoad';
 
@@ -233,7 +234,7 @@ export default function HouseholdDetail() {
         </>
       ) : null}
 
-      <Button variant="secondary" label={t('household.back')} onPress={() => router.back()} />
+      <Button variant="secondary" label={t('household.back')} onPress={() => goBack()} />
     </Screen>
   );
 }

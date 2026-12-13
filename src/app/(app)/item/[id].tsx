@@ -1,5 +1,5 @@
 import { usePowerSync, useQuery } from '@powersync/react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -20,6 +20,7 @@ import {
 } from '@/features/items/model';
 import { useUndo } from '@/features/undo/UndoProvider';
 import { t } from '@/lib/i18n';
+import { goBack } from '@/lib/navigation';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 
 export default function ItemScreen() {
@@ -100,7 +101,7 @@ function ItemForm({ item }: { item: Item }) {
     });
     await updateItem(db, item.id, patch);
     if (increment !== null) await incrementQuantity(db, item.id, increment);
-    router.back();
+    goBack();
   }
 
   return (
@@ -176,7 +177,7 @@ function ItemForm({ item }: { item: Item }) {
         multiline
       />
       <Button label={t('common.save')} onPress={save} />
-      <Button variant="secondary" label={t('common.cancel')} onPress={() => router.back()} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />
       <Button
         variant="danger"
         label={t('item.delete')}
@@ -186,7 +187,7 @@ function ItemForm({ item }: { item: Item }) {
             message: t('undo.deleted', { name: item.name }),
             onUndo: () => restoreItem(db, item.id),
           });
-          router.back();
+          goBack();
         }}
       />
     </Screen>

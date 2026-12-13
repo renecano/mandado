@@ -1,5 +1,4 @@
 import { usePowerSync } from '@powersync/react';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
@@ -12,6 +11,7 @@ import { type Profile, useProfile } from '@/features/auth/profile';
 import { useSession } from '@/features/auth/sessionContext';
 import { isValidDisplayName } from '@/features/auth/validation';
 import { t } from '@/lib/i18n';
+import { goBack } from '@/lib/navigation';
 import { usePendingChanges } from '@/features/sync/useSyncIndicator';
 import { AVATAR_COLORS, MIN_TOUCH, useTheme } from '@/lib/theme';
 
@@ -93,7 +93,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
       </View>
       <Button label={t('common.save')} onPress={save} />
       {saved ? <Text style={{ color: theme.success }}>{t('profile.saved')}</Text> : null}
-      <Button variant="secondary" label={t('common.cancel')} onPress={() => router.back()} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />
       <Button
         variant="danger"
         label={t('auth.signOut')}

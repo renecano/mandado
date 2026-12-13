@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
@@ -6,8 +6,9 @@ import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { confirmOtp, requestOtp } from '@/features/auth/otp';
-import { isValidOtp, sanitizeOtp } from '@/features/auth/validation';
+import { isValidEmail, isValidOtp, sanitizeOtp } from '@/features/auth/validation';
 import { t } from '@/lib/i18n';
+import { goBack } from '@/lib/navigation';
 import { useTheme } from '@/lib/theme';
 
 const RESEND_SECONDS = 30;
@@ -25,6 +26,9 @@ export default function Verify() {
     const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
     return () => clearTimeout(id);
   }, [cooldown]);
+
+  // Sin un correo válido no hay a quién verificar.
+  if (!isValidEmail(email)) return <Redirect href="/sign-in" />;
 
   async function submit(value = code) {
     if (!isValidOtp(value)) {
@@ -78,7 +82,11 @@ export default function Verify() {
         onPress={resend}
         disabled={cooldown > 0}
       />
-      <Button variant="secondary" label={t('auth.changeEmail')} onPress={() => router.back()} />
+      <Button
+        variant="secondary"
+        label={t('auth.changeEmail')}
+        onPress={() => goBack('/sign-in')}
+      />
     </Screen>
   );
 }

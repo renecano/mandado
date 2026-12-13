@@ -8,6 +8,7 @@ import { TextField } from '@/components/TextField';
 import { acceptInvitation, isValidCode, normalizeCode } from '@/features/households/invites';
 import { takePendingInvite } from '@/features/households/pendingInvite';
 import { t } from '@/lib/i18n';
+import { goBack } from '@/lib/navigation';
 import { useTheme } from '@/lib/theme';
 
 export default function Join() {
@@ -64,7 +65,7 @@ export default function Join() {
         style={{ letterSpacing: 6, textAlign: 'center', fontSize: 26 }}
       />
       <Button label={t('join.submit')} onPress={submit} loading={busy} />
-      <Button variant="secondary" label={t('common.cancel')} onPress={() => router.back()} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />
     </Screen>
   );
 }

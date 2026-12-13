@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { createHousehold, isValidName } from '@/features/households/api';
 import { t } from '@/lib/i18n';
+import { goBack } from '@/lib/navigation';
 import { useTheme } from '@/lib/theme';
 
 export default function NewHousehold() {
@@ -55,7 +56,7 @@ export default function NewHousehold() {
         maxLength={60}
       />
       <Button label={t('common.save')} onPress={submit} loading={busy} />
-      <Button variant="secondary" label={t('common.cancel')} onPress={() => router.back()} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />
     </Screen>
   );
 }
