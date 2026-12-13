@@ -59,6 +59,8 @@ La Fase 1 no usa modelos de IA. Las fases 4 (OCR de tickets) y 5 (predicción) s
 - Una invitación vale para varias personas hasta que expire (7 días) o se revoque.
 - Los enlaces `mandado://invite/CODE` solo abren la app si ya está instalada; Universal Links / App Links requieren un dominio y quedan para la Fase 6.
 - Resolución de conflictos: ver [ADR 0003](docs/adr/0003-conflictos.md) (por ejemplo, el borrado gana a la edición, y dos ediciones simultáneas de cantidad se resuelven por el último en llegar al servidor).
+- Si la sesión se revoca, los datos ya descargados siguen visibles en ese teléfono (la cuenta no puede sincronizar hasta volver a entrar). Cerrar sesión en el teléfono sí los borra.
+- Deshacer un borrado solo está disponible unos segundos; no hay papelera.
 - El plan gratuito de PowerSync permite 50 conexiones simultáneas y desaprovisiona la instancia tras 7 días sin actividad.
 - Desarrollado y probado sin emulador: los tests de base de datos corren en CI y la app se prueba en celulares físicos.
 

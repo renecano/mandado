@@ -1,7 +1,17 @@
-import { SyncBannerView } from './SyncBannerView';
-import { useSyncIndicator } from './useSyncIndicator';
+import { router } from 'expo-router';
 
-/** Indicador visible de conexión y cambios pendientes por subir. */
+import { useSession } from '@/features/auth/sessionContext';
+
+import { SessionExpiredView, SyncBannerView } from './SyncBannerView';
+import { usePendingChanges, useSyncIndicator } from './useSyncIndicator';
+
+/** Indicador visible de conexión, cambios pendientes y sesión vencida. */
 export function SyncBanner() {
-  return <SyncBannerView indicator={useSyncIndicator()} />;
+  const { needsReauth } = useSession();
+  const indicator = useSyncIndicator();
+  const pending = usePendingChanges();
+  if (needsReauth) {
+    return <SessionExpiredView pending={pending} onPress={() => router.push('/sign-in')} />;
+  }
+  return <SyncBannerView indicator={indicator} />;
 }

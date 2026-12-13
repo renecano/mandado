@@ -1,8 +1,10 @@
 import { PowerSyncContext } from '@powersync/react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { AccountSwitchScreen } from '@/features/auth/AccountSwitchScreen';
+import { localStore } from '@/features/auth/localStore';
 import { SessionProvider, useSession } from '@/features/auth/session';
 import { SyncManager } from '@/features/sync/SyncManager';
 import { t } from '@/lib/i18n';
@@ -10,7 +12,7 @@ import { powersync } from '@/lib/powersync';
 import { useTheme } from '@/lib/theme';
 
 function RootNavigator() {
-  const { userId, loading } = useSession();
+  const { userId, loading, needsReauth, accountSwitch } = useSession();
   const theme = useTheme();
 
   if (loading) {
@@ -25,21 +27,29 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="invite/[code]" />
-      <Stack.Protected guard={!userId}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!!userId}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-    </Stack>
+    <View style={{ flex: 1 }}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="invite/[code]" />
+        <Stack.Protected guard={!!userId}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+        {/* Con la sesión vencida se puede volver a entrar sin salir de la app. */}
+        <Stack.Protected guard={!userId || needsReauth}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
+      {accountSwitch ? (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.background }]}>
+          <AccountSwitchScreen />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
+    <SessionProvider localStore={localStore}>
       <PowerSyncContext.Provider value={powersync}>
         <StatusBar style="auto" />
         <SyncManager />

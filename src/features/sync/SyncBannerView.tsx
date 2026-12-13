@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useTheme } from '@/lib/theme';
+import { t } from '@/lib/i18n';
+import { MIN_TOUCH, useTheme } from '@/lib/theme';
 
 import type { SyncIndicator } from './status';
 
@@ -25,6 +26,23 @@ export function SyncBannerView({ indicator }: { indicator: SyncIndicator }) {
       <View style={[styles.dot, { backgroundColor: color }]} />
       <Text style={{ color: theme.textMuted, fontSize: 13 }}>{indicator.label}</Text>
     </View>
+  );
+}
+
+export function SessionExpiredView({ pending, onPress }: { pending: number; onPress: () => void }) {
+  const theme = useTheme();
+  const label =
+    pending > 0 ? t('session.expiredPending', { count: pending }) : t('session.expired');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={[styles.row, { minHeight: MIN_TOUCH }]}
+    >
+      <View style={[styles.dot, { backgroundColor: theme.danger }]} />
+      <Text style={{ flex: 1, color: theme.text, fontSize: 14, fontWeight: '600' }}>{label}</Text>
+    </Pressable>
   );
 }
 

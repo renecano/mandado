@@ -40,6 +40,20 @@ flowchart LR
 6. Postgres aplica la política de conflictos (triggers, [ADR 0003](adr/0003-conflictos.md)); el cambio resultante vuelve por el stream a todos los clientes, incluido el que lo originó.
 7. Sin red, los pasos 4 funcionan igual; la cola crece y la UI muestra "N cambios pendientes". Al reconectar se vacía (5, 6).
 
+## Sesión y datos locales
+
+La app no depende de tener sesión para abrirse: depende de saber de quién son los datos del teléfono.
+
+| Situación                                     | Qué pasa                                                                                                                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Abrir sin red con el token vencido            | Se abre al instante con los datos locales. Supabase refresca el token cuando vuelve la red (puede tardar hasta 30 s, o al volver la app a primer plano). |
+| La sesión se revoca o el refresh es rechazado | La persona sigue viendo y editando sus datos; un aviso ofrece volver a iniciar sesión. Nada se borra.                                                    |
+| Vuelve a entrar la misma cuenta               | La cola pendiente se sube en orden.                                                                                                                      |
+| Entra otra cuenta y hay cambios sin subir     | Pantalla de confirmación: cancelar (se conservan) o descartarlos. Mientras tanto no se muestran datos de ninguna de las dos.                             |
+| Cerrar sesión a propósito                     | Cierra solo este teléfono (aunque no haya red) y borra los datos locales; avisa antes si hay cambios sin subir.                                          |
+
+El uploader solo envía la cola si hay una sesión vigente **del dueño de la base local**. Sin ella, `supabase-js` mandaría la llave anónima, el servidor rechazaría la escritura por permisos y el cambio se perdería. Además, una respuesta 401 nunca se considera un error definitivo.
+
 ## Seguridad en dos capas
 
 | Capa            | Protege                                | Dónde                                    |

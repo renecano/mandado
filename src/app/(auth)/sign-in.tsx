@@ -6,12 +6,14 @@ import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { requestOtp } from '@/features/auth/otp';
+import { useSession } from '@/features/auth/sessionContext';
 import { isValidEmail, normalizeEmail } from '@/features/auth/validation';
 import { t } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 
 export default function SignIn() {
   const theme = useTheme();
+  const { needsReauth } = useSession();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +42,9 @@ export default function SignIn() {
       >
         {t('auth.title')}
       </Text>
-      <Text style={{ fontSize: 16, color: theme.textMuted }}>{t('auth.subtitle')}</Text>
+      <Text style={{ fontSize: 16, color: theme.textMuted }}>
+        {t(needsReauth ? 'session.reauthHint' : 'auth.subtitle')}
+      </Text>
       <TextField
         label={t('auth.email')}
         placeholder={t('auth.emailPlaceholder')}
@@ -55,6 +59,13 @@ export default function SignIn() {
         error={error}
       />
       <Button label={t('auth.sendCode')} onPress={submit} loading={busy} />
+      {needsReauth ? (
+        <Button
+          variant="secondary"
+          label={t('session.keepOffline')}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        />
+      ) : null}
     </Screen>
   );
 }

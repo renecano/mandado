@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { SyncBannerView } from '../SyncBannerView';
+import { SessionExpiredView, SyncBannerView } from '../SyncBannerView';
 import { deriveSyncIndicator } from '../status';
 
 const base = {
@@ -57,5 +57,18 @@ describe('SyncBannerView', () => {
       />,
     );
     expect(screen.getByLabelText('Sin conexión · 2 cambios pendientes')).toBeTruthy();
+  });
+});
+
+describe('SessionExpiredView', () => {
+  it('avisa los cambios sin subir y lleva a iniciar sesión', async () => {
+    const onPress = jest.fn();
+    await render(<SessionExpiredView pending={3} onPress={onPress} />);
+    await fireEvent.press(
+      screen.getByRole('button', {
+        name: 'Sesión vencida · cambios sin subir: 3. Toca para entrar',
+      }),
+    );
+    expect(onPress).toHaveBeenCalled();
   });
 });
