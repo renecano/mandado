@@ -19,7 +19,7 @@ Mandado propone una lista única por hogar que todos editan en tiempo real, tamb
 1. Requisitos: Node 24, una cuenta de Supabase y una de PowerSync (planes gratuitos), y una cuenta de Expo (EAS).
 2. `npm install`
 3. Copia `.env.example` a `.env` y llena las tres variables.
-4. Aplica las migraciones a tu proyecto de Supabase (`npx supabase link` y `npx supabase db push`) y despliega `powersync/sync-streams.yaml` en tu instancia de PowerSync.
+4. Aplica las migraciones a tu proyecto de Supabase (`npx supabase link` y `npx supabase db push --remote`) y despliega `powersync/sync-streams.yaml` en tu instancia de PowerSync.
 5. Genera el build de desarrollo en la nube: `npx eas-cli@latest build --profile development --platform android` (o `ios`) e instálalo en el celular.
 6. `npm start` y abre el build.
 

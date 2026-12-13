@@ -52,6 +52,7 @@
     "test:data": "tsx --tsconfig tsconfig.json --test \"src/**/*.node-test.ts\" \"scripts/**/*.node-test.ts\"",
     "bench:latency": "tsx scripts/bench-latency.ts",
     "bench:offline": "tsx scripts/bench-offline.ts",
+    "bench:cleanup": "tsx --tsconfig tsconfig.json scripts/cleanup-bench.ts",
     "check:isolation": "tsx scripts/check-isolation.ts"
   },
   "private": true,

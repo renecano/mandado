@@ -11,7 +11,7 @@ Estos pasos requieren tus cuentas. Ninguna llave se sube al repo: van en `.env` 
    ```bash
    npx supabase login
    npx supabase link --project-ref <ref-del-proyecto>
-   npx supabase db push
+   npx supabase db push --remote
    npx supabase config push
    ```
 
@@ -33,7 +33,7 @@ Estos pasos requieren tus cuentas. Ninguna llave se sube al repo: van en `.env` 
    La publicación `powersync` ya la crea la migración `20261211000004_items.sql`.
 
 3. **Conexión a la base.** En la instancia → _Database connections_: host `db.<ref>.supabase.co`, puerto 5432, base `postgres`, usuario `powersync_role`, esa contraseña, SSL en `verify-full`. Si el panel avisa que el host solo tiene IPv6, usa la cadena de conexión que Supabase muestre como compatible (_Connect → Direct / Session pooler_).
-4. **Autenticación de clientes.** En la instancia → _Client Auth_ activa **Use Supabase Auth** (PowerSync validará los JWT de Supabase con la llave de tu proyecto).
+4. **Autenticación de clientes.** En la instancia → _Client Auth_: activa **Use Supabase Auth**, agrega `authenticated` en **JWT Audience** y pulsa **Save and Deploy**. PowerSync agrega la audiencia solo cuando reconoce la conexión estándar `db.<ref>.supabase.co`; con la cadena del pooler hay que ponerla a mano, o verás `PSYNC_S2105 Unexpected "aud" claim value`. Si aparece `PSYNC_S2101` (no encuentra la llave), agrega también **JWKS URI** `https://<ref>.supabase.co/auth/v1/.well-known/jwks.json`.
 5. **Sync Streams.** En la instancia → _Sync Streams_ pega el contenido de `powersync/sync-streams.yaml` y pulsa **Deploy**. Si el validador marca algún error de sintaxis, avísame con el mensaje: es la parte que no pude validar sin tu instancia.
 6. Copia la URL de la instancia a `.env` como `EXPO_PUBLIC_POWERSYNC_URL`.
 
