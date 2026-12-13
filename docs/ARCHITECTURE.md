@@ -33,7 +33,7 @@ flowchart LR
 ## Flujo de sincronización
 
 1. El usuario inicia sesión con OTP; Supabase devuelve un JWT que se guarda en `expo-secure-store`.
-2. El conector de PowerSync entrega ese JWT al servicio (`fetchCredentials`) y abre un stream de lectura.
+2. El conector de PowerSync entrega ese JWT al servicio (`fetchCredentials`) y abre un stream de lectura por WebSocket ([ADR 0002](adr/0002-offline-sync.md#transporte-del-sync-websocket-2026-12-13)).
 3. El servicio replica Postgres y, según las Sync Streams, envía al dispositivo solo las filas de los hogares del usuario. El SDK las materializa en SQLite.
 4. La UI **siempre** lee de SQLite (consultas reactivas) y **siempre** escribe en SQLite. Cada escritura entra en la cola `ps_crud` en la misma transacción.
 5. Con red, el conector (`uploadData`) toma lotes de la cola y los aplica en Supabase vía PostgREST **con el JWT del usuario**, de modo que las RLS de Postgres validan cada escritura.

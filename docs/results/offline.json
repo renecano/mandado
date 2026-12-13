@@ -1,6 +1,6 @@
 {
   "environment": {
-    "date": "2026-12-13T21:07:17.442Z",
+    "date": "2026-12-13T22:31:02.618Z",
     "node": "v24.12.0",
     "platform": "win32 x64",
     "cpu": "Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz (8 hilos)",
@@ -21,9 +21,9 @@
     "pendingInAAtReconnect": 76
   },
   "timings": {
-    "offlineWindowMs": 14991,
-    "reconnectToQueueEmptyMs": 7173,
-    "reconnectToIdenticalStateMs": 7706
+    "offlineWindowMs": 14826,
+    "reconnectToQueueEmptyMs": 7264,
+    "reconnectToIdenticalStateMs": 7761
   },
   "checks": [
     {

@@ -1,5 +1,6 @@
 import type { Authenticator } from '@powersync/common';
 
+import { SYNC_OPTIONS } from '@/data/syncOptions';
 import { createUploader } from '@/data/upload';
 import { loadDbOwner } from '@/features/auth/lastUser';
 
@@ -35,6 +36,7 @@ const uploader = createUploader(
 export async function connectSync(): Promise<void> {
   if (!POWERSYNC_URL) return;
   await powersync.connect({
+    ...SYNC_OPTIONS,
     powerSyncEndpoint: POWERSYNC_URL,
     authenticator,
     upload: uploader,

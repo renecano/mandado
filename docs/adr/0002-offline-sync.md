@@ -56,3 +56,15 @@ Opción A. Es la única que cubre offline-first real sin que el proyecto escriba
 - Resolución de conflictos: ver [ADR 0003](0003-conflictos.md).
 - El plan gratuito desaprovisiona la instancia tras 7 días sin actividad: se documenta en el README y en el procedimiento de prueba.
 - Tamaño del bundle y de build: `op-sqlite` añade código nativo; ya se asume development build.
+
+## Transporte del sync: WebSocket (2026-12-13)
+
+**Síntoma.** En el primer build de desarrollo en un Android físico, PowerSync nunca conectaba (`Sync stream connection timed out after 30000ms`), aunque los clientes de Node sincronizaban.
+
+**Causa.** Con Expo, el SDK usa por defecto streaming HTTP sobre `expo/fetch`. En los builds de desarrollo de Android, el inspector de red de Expo lee el cuerpo de una respuesta antes de entregarla, salvo que venga en `chunked` o con ciertos tipos de contenido; espera hasta 1 MB o hasta el final. La instancia responde por HTTP/2, como `application/vnd.powersync.bson-stream`, sin `Content-Length` ni `Transfer-Encoding` (comprobado contra la instancia: menos de 1 KB en 5 s), así que las cabeceras no llegan nunca. Reportado en [expo/expo#55271](https://github.com/expo/expo/issues/55271), abierto a esta fecha.
+
+**Decisión.** `connectionMethod: WEB_SOCKET` en todos los builds (`src/data/syncOptions.ts`). Es solo JavaScript y OkHttp no aplica interceptores de red a WebSocket.
+
+**Descartado.** Desactivar el inspector (`EX_DEV_CLIENT_NETWORK_INSPECTOR=false`) exige rehacer el build y quita la inspección de red. Alterar la cabecera `Accept` para que el inspector la ignore depende de un detalle interno de Expo.
+
+**Costo.** La documentación de PowerSync prefiere HTTP cuando el cliente puede leer streams. Los builds de producción no llevan el inspector, pero no se ha probado HTTP en uno; se prefiere un solo transporte probado en desarrollo y producción. Revisar cuando Expo publique la corrección.
