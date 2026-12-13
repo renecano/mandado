@@ -23,6 +23,7 @@ import { buildSections } from '@/features/items/grouping';
 import { CATEGORY_LABELS, UNIT_LABELS } from '@/features/items/model';
 import { useUndo } from '@/features/undo/UndoProvider';
 import { t } from '@/lib/i18n';
+import { goBack } from '@/lib/navigation';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 
 export default function ListScreen() {
@@ -101,7 +102,7 @@ export default function ListScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('household.back')}
-            onPress={() => router.back()}
+            onPress={() => goBack()}
             style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, justifyContent: 'center' }}
           >
             <Text style={{ fontSize: 28, color: theme.text }}>‹</Text>

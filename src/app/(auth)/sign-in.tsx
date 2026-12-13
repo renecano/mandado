@@ -9,6 +9,7 @@ import { requestOtp } from '@/features/auth/otp';
 import { useSession } from '@/features/auth/sessionContext';
 import { isValidEmail, normalizeEmail } from '@/features/auth/validation';
 import { t } from '@/lib/i18n';
+import { goBack } from '@/lib/navigation';
 import { useTheme } from '@/lib/theme';
 
 export default function SignIn() {
@@ -60,11 +61,7 @@ export default function SignIn() {
       />
       <Button label={t('auth.sendCode')} onPress={submit} loading={busy} />
       {needsReauth ? (
-        <Button
-          variant="secondary"
-          label={t('session.keepOffline')}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        />
+        <Button variant="secondary" label={t('session.keepOffline')} onPress={() => goBack()} />
       ) : null}
     </Screen>
   );
