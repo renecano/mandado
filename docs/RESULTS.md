@@ -11,7 +11,7 @@ npm run bench:offline    # → docs/results/offline.json
 npm run check:isolation  # → docs/results/isolation.json
 ```
 
-Cada script crea usuarios y un hogar efímeros (`@example.test`) y los borra al terminar.
+Cada script crea usuarios y un hogar efímeros (`@example.test`) y los borra al terminar. Si una ejecución se interrumpe, `npm run bench:cleanup` borra los restos (solo cuentas `mandado-bench-*@example.test`).
 
 ## Método
 

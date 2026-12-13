@@ -42,6 +42,11 @@ export function loadEnv(): Env {
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+const CONNECT_TIMEOUT_MS = 30_000;
+
+/** Solo estos correos los crea (y puede borrar) la suite de mediciones. */
+export const BENCH_EMAIL = /^mandado-bench-.*@example\.test$/;
+
 export type Stats = { n: number; min: number; p50: number; p95: number; max: number; mean: number };
 
 /** Percentiles por rango más cercano (nearest-rank) sobre muestras en ms. */
@@ -169,7 +174,19 @@ export class Client {
       },
       upload: createUploader(this.sb, (d) => this.dropped.push(d)),
     });
-    await this.db.waitForFirstSync();
+    await this.waitForFirstSync();
+  }
+
+  /** Sin límite, un error de configuración (p. ej. de auth) dejaría el script colgado. */
+  private async waitForFirstSync() {
+    const signal = AbortSignal.timeout(CONNECT_TIMEOUT_MS);
+    await this.db.waitForFirstSync(signal);
+    if (!signal.aborted) return;
+    const cause = this.db.currentStatus.dataFlowStatus.downloadError?.message ?? 'sin detalle';
+    throw new Error(
+      `${this.label}: PowerSync no sincronizó en ${CONNECT_TIMEOUT_MS / 1000} s. ${cause} ` +
+        '(revisa docs/SETUP.md, sección PowerSync)',
+    );
   }
 
   async disconnect() {
