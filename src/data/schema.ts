@@ -57,7 +57,9 @@ const items = new Table(
     updated_at: column.text,
     deleted_at: column.text,
   },
-  { indexes: { list: ['list_id'] } },
+  // trackMetadata: permite marcar una operación de la cola ("sumar") con la columna
+  // `_metadata`, para que la subida llame a una RPC en lugar de mandar el valor absoluto.
+  { indexes: { list: ['list_id'] }, trackMetadata: true },
 );
 
 export const AppSchema = new Schema({ profiles, households, household_members, lists, items });

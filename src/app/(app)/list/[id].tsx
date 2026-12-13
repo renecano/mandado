@@ -8,10 +8,10 @@ import { findDuplicate } from '@/data/duplicates';
 import {
   addItem,
   clearBought,
+  incrementQuantity,
   ITEMS_QUERY,
   type ItemRow,
   setBought,
-  updateItem,
 } from '@/data/itemsRepo';
 import { useSession } from '@/features/auth/session';
 import { SyncBanner } from '@/features/sync/SyncBanner';
@@ -59,7 +59,7 @@ export default function ListScreen() {
           },
           {
             text: t('list.dupSum'),
-            onPress: () => void updateItem(db, dup.id, { quantity: dup.quantity + 1 }),
+            onPress: () => void incrementQuantity(db, dup.id, 1),
           },
         ],
       );

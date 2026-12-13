@@ -88,6 +88,20 @@ export async function updateItem(db: Db, itemId: string, patch: ItemPatch): Prom
   await db.execute(`UPDATE items SET ${sets.join(', ')} WHERE id = ?`, params);
 }
 
+/**
+ * Suma a la cantidad. Localmente actualiza el valor; a Postgres sube solo el delta (RPC
+ * atómica), así que las sumas de dos personas sin conexión se conservan (ADR 0003).
+ */
+export async function incrementQuantity(db: Db, itemId: string, delta: number): Promise<void> {
+  if (!(delta > 0)) return;
+  await db.execute(
+    `UPDATE items SET quantity = quantity + ?, updated_at = ?,
+       _metadata = json_object('op', 'increment', 'delta', ?, 'opId', uuid())
+     WHERE id = ? AND deleted_at IS NULL`,
+    [delta, now(), delta, itemId],
+  );
+}
+
 export async function softDeleteItem(db: Db, itemId: string): Promise<void> {
   const ts = now();
   await db.execute(

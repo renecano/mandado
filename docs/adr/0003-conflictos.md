@@ -33,16 +33,33 @@ Ambas suben `status: pending → bought`.
 
 ### 3. Dos editan la cantidad a la vez
 
-- **Política:** último en llegar gana el valor de `quantity` (por campo, ver principio 2). No se suman deltas.
+Hay dos intenciones distintas y se tratan distinto.
+
+#### 3a. Edición explícita ("que sean 5")
+
+Escribir la cantidad, bajarla con «−» o cambiar la unidad junto con ella.
+
+- **Política:** último en llegar gana el valor de `quantity` (por campo, ver principio 2).
 - **Por qué:** si A y B cambian 2 → 3 a la vez, sumar daría 4, que ninguno quiso. El valor absoluto es lo que cada persona vio y confirmó en pantalla.
-- **Alternativas descartadas:** relojes del cliente (desfase), CRDT de contador (ambigüedad de intención, complejidad desproporcionada para una lista familiar).
-- **Mitigación en la UI:** "sumar cantidad" desde el aviso de duplicados calcula con el valor local; si otra persona hizo lo mismo sin conexión, una de las dos sumas se pierde. Está documentado como límite.
+
+#### 3b. Suma ("agrega 1 más")
+
+"Sumar cantidad" en el aviso de duplicado, o subir la cantidad solo con «+».
+
+- **Política:** las sumas se conservan todas. Se sube el **delta**, no el valor: la RPC `increment_item_quantity(item_id, delta, op_id)` hace `quantity = quantity + delta` con la fila bloqueada. Si A suma 1 y B suma 3 sin conexión sobre un 2, el resultado es 6 en cualquier orden.
+- **Cómo viaja en la cola:** la tabla local `items` usa `trackMetadata` de PowerSync. La suma es un `UPDATE` local normal (la UI ve el nuevo valor de inmediato) que además escribe `_metadata = {op: "increment", delta, opId}`. El uploader, al ver la marca, llama a la RPC e ignora el valor absoluto. Una marca ilegible se descarta: nunca se sube como valor absoluto.
+- **Sin sumas dobles:** `op_id` queda registrado en `quantity_increments`; reintentar tras perder la respuesta no vuelve a sumar.
+- **Mezcla de suma y edición explícita:** se aplican en orden de llegada. Editar a 10 y luego sumar 1 da 11; sumar 1 y luego editar a 10 da 10.
+- **Edición desde el formulario:** se compara con los valores que había al abrirlo y solo se guardan los campos que la persona cambió, para no revertir sumas ajenas que llegaron mientras tanto.
+
+**Alternativas descartadas:** relojes del cliente (desfase); CRDT de contador (complejidad desproporcionada); una tabla de "operaciones de suma" solo-inserción en el cliente (obliga a mantener a mano el valor optimista y a sincronizar otra tabla, cuando PowerSync ya permite marcar la operación).
 
 ## Tests
 
-- **pgTAP** (`supabase/tests/`): los tres escenarios contra Postgres real, aplicando las actualizaciones en ambos órdenes de llegada.
-- **Jest** (`src/lib/__tests__`): simulación de dos clientes con una cola de operaciones local y un servidor en memoria que implementa la misma política; verifica convergencia y que el orden de reconexión produce el resultado documentado.
-- **Evidencia medida** (fin de fase): la prueba offline compara el estado final de dos clientes reales.
+- **pgTAP** (`supabase/tests/005_conflicts`, `007_increments`): los escenarios contra Postgres real, en ambos órdenes de llegada.
+- **Dos clientes** (`src/data/__tests__/conflicts.node-test.ts`): dos bases SQLite reales del SDK de PowerSync, sin conexión, cuyas colas se aplican en distinto orden a un modelo del servidor en memoria. El modelo imita los triggers; la fuente de verdad son las pruebas pgTAP.
+- **Integración** (`integration/api.itest.ts`, en CI): la cola SQLite real sube con el uploader de la app a PostgREST y Postgres locales.
+- **Evidencia medida** (`npm run bench:offline`): la prueba offline compara el estado final de dos clientes reales contra servicios reales.
 
 ## Consecuencias
 

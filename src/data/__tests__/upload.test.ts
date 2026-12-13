@@ -82,6 +82,36 @@ describe('planWrite', () => {
   });
 });
 
+describe('planWrite · sumas', () => {
+  const marked = (metadata: string, table = 'items') => ({
+    ...entry('PATCH', table, { quantity: 9, updated_at: 'x' }),
+    metadata,
+  });
+
+  it('una suma se sube como delta e ignora el valor absoluto local', () => {
+    expect(planWrite(marked('{"op":"increment","delta":2,"opId":"op-1"}'))).toEqual({
+      kind: 'increment',
+      table: 'items',
+      id: 'row-1',
+      delta: 2,
+      opId: 'op-1',
+    });
+  });
+
+  it.each([
+    ['no es JSON', 'x'],
+    ['operación desconocida', '{"op":"otra"}'],
+    ['delta no positivo', '{"op":"increment","delta":0,"opId":"a"}'],
+    ['sin opId', '{"op":"increment","delta":1}'],
+  ])('marca inválida (%s): se descarta, nunca se sube como valor absoluto', (_, metadata) => {
+    expect(planWrite(marked(metadata))).toBeNull();
+  });
+
+  it('una marca en otra tabla se descarta', () => {
+    expect(planWrite(marked('{"op":"increment","delta":1,"opId":"a"}', 'lists'))).toBeNull();
+  });
+});
+
 describe('isFatalWriteError', () => {
   it.each([
     ['23514', true], // check_violation

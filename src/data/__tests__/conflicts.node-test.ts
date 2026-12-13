@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { PowerSyncDatabase } from '@powersync/node';
 
-import { addItem, setBought, softDeleteItem, updateItem } from '../itemsRepo';
+import { addItem, incrementQuantity, setBought, softDeleteItem, updateItem } from '../itemsRepo';
 import { AppSchema } from '../schema';
 import { planWrite } from '../upload';
 import { ServerModel, type ServerItem } from '../testing/conflictModel';
@@ -174,6 +174,76 @@ describe('E3 · dos editan la cantidad a la vez', () => {
     const row = server.rows.get(id)!;
     assert.equal(row.note, 'sin lactosa');
     assert.equal(row.quantity, 4);
+  });
+});
+
+describe('E4 · dos personas suman cantidad sin conexión', () => {
+  const localQty = async (db: PowerSyncDatabase, id: string) =>
+    (await db.get<{ quantity: number }>('SELECT quantity FROM items WHERE id = ?', [id])).quantity;
+
+  for (const order of ['AB', 'BA'] as const) {
+    it(`sobreviven ambas sumas (llegada ${order})`, async () => {
+      const { a, b, id, server } = await setup(2);
+      await incrementQuantity(a, id, 1);
+      await incrementQuantity(b, id, 3);
+      // Cada quien ve su propia suma mientras está sin conexión.
+      assert.equal(await localQty(a, id), 3);
+      assert.equal(await localQty(b, id), 5);
+      const clients = { A: [a, ANA], B: [b, BETO] } as const;
+      await arrive(
+        server,
+        order.split('').map((k) => [...clients[k as 'A' | 'B']] as [PowerSyncDatabase, string]),
+      );
+      assert.equal(server.rows.get(id)!.quantity, 6); // 2 + 1 + 3
+    });
+  }
+
+  it('la cola lleva la suma como delta, no como valor absoluto', async () => {
+    const { a, id } = await setup(2);
+    await incrementQuantity(a, id, 1);
+    await incrementQuantity(a, id, 1);
+    const writes = await pendingWrites(a);
+    assert.deepEqual(
+      writes.map((w) => w.kind === 'increment' && w.delta),
+      [1, 1],
+    );
+    const opIds = writes.map((w) => (w.kind === 'increment' ? w.opId : ''));
+    assert.notEqual(opIds[0], opIds[1]);
+  });
+
+  it('la marca no se hereda: editar después de sumar es un UPDATE normal', async () => {
+    const { a, id } = await setup(2);
+    await incrementQuantity(a, id, 1);
+    await updateItem(a, id, { note: 'fría' });
+    await updateItem(a, id, { quantity: 8 });
+    const writes = await pendingWrites(a);
+    assert.deepEqual(
+      writes.map((w) => w.kind),
+      ['increment', 'update', 'update'],
+    );
+  });
+
+  it('reintentar la subida no suma dos veces', async () => {
+    const { a, id, server } = await setup(2);
+    await incrementQuantity(a, id, 1);
+    const writes = await pendingWrites(a);
+    for (const w of [...writes, ...writes]) server.apply(w, ANA);
+    assert.equal(server.rows.get(id)!.quantity, 3);
+  });
+
+  it('un artículo creado y sumado sin conexión sube primero el alta y luego la suma', async () => {
+    const { a, server } = await setup(2);
+    const id = await addItem(a, { listId: LIST, householdId: HOUSE, userId: ANA, name: 'Pan' });
+    await incrementQuantity(a, id, 2);
+    const writes = await pendingWrites(a);
+    assert.deepEqual(
+      writes.map((w) => w.kind),
+      ['insert', 'increment'],
+    );
+    server.apply(writes[0]!, ANA);
+    server.rows.get(id)!.deleted_at = null;
+    server.apply(writes[1]!, ANA);
+    assert.equal(server.rows.get(id)!.quantity, 3);
   });
 });
 

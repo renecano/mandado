@@ -114,6 +114,13 @@ async function main() {
       'RLS: Carla no puede editar artículos ajenos',
       (upd.data ?? []).length === 0 && (after as { name: string }).name === 'Secreto de Ana',
     );
+    const inc = await C.sb.rpc('increment_item_quantity', { p_item_id: secret, p_delta: 5 });
+    const { data: qty } = await h.admin.from('items').select('quantity').eq('id', secret).single();
+    check(
+      'RPC: Carla no puede sumar cantidad a artículos ajenos',
+      !!inc.error && Number((qty as { quantity: number }).quantity) === 1,
+      inc.error?.code,
+    );
     const ins = await C.sb
       .from('items')
       .insert({ list_id: h1.listId, household_id: h1.householdId, name: 'Intruso' });
