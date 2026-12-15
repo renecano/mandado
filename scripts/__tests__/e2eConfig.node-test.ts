@@ -48,7 +48,11 @@ describe('configuración E2E', () => {
   it('los flujos de Maestro apuntan al id de la app y usan solo variables de entorno para credenciales', () => {
     const appId = (JSON.parse(read('app.json')) as { expo: { android: { package: string } } }).expo
       .android.package;
-    for (const flow of ['01-recorrido-claro.yaml', '02-oscuro-y-borrar-cuenta.yaml']) {
+    for (const flow of [
+      '01-recorrido-claro.yaml',
+      '02-oscuro-y-borrar-cuenta.yaml',
+      '03-hogar-demo.yaml',
+    ]) {
       const text = read(`.maestro/${flow}`);
       assert.ok(text.includes(`appId: ${appId}`), flow);
       assert.ok(!/password\s*:\s*\S/i.test(text), `${flow} trae una contraseña`);

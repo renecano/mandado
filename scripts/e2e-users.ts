@@ -34,6 +34,9 @@ async function seedDemoHousehold(
   email: string,
   password: string,
 ) {
+  // Nombre legible para las capturas del README (por defecto sería el correo).
+  const named = await admin.from('profiles').update({ display_name: 'Ana' }).eq('id', userId);
+  if (named.error) throw new Error(`sembrar: ${named.error.message}`);
   const user = createClient(env.supabaseUrl, env.anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

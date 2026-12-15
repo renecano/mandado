@@ -21,6 +21,11 @@ maestro test .maestro/01-recorrido-claro.yaml \
   --format junit --output e2e-out/reporte-claro.xml --test-output-dir e2e-out/claro || status=$?
 
 if [ "$status" -eq 0 ]; then
+  maestro test .maestro/03-hogar-demo.yaml \
+    --format junit --output e2e-out/reporte-demo.xml --test-output-dir e2e-out/demo || status=$?
+fi
+
+if [ "$status" -eq 0 ]; then
   adb shell cmd uimode night yes
   maestro test .maestro/02-oscuro-y-borrar-cuenta.yaml \
     --format junit --output e2e-out/reporte-oscuro.xml --test-output-dir e2e-out/oscuro || status=$?
