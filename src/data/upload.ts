@@ -29,6 +29,19 @@ const INSERT_COLUMNS: Record<string, readonly string[]> = {
   notification_prefs: ['items_added', 'store_trips', 'comments'],
   // author_id lo fija el servidor (default auth.uid(); la RLS exige que sea quien sube).
   item_comments: ['item_id', 'household_id', 'body'],
+  // created_by lo fija el servidor (default auth.uid()); household_id de los renglones, el trigger.
+  receipts: ['household_id', 'store_id', 'store_text', 'purchased_on', 'total', 'source'],
+  receipt_lines: [
+    'receipt_id',
+    'household_id',
+    'position',
+    'raw_text',
+    'description',
+    'quantity',
+    'unit_price',
+    'line_total',
+    'matched_item_id',
+  ],
 };
 
 /**
@@ -63,6 +76,8 @@ const PATCH_COLUMNS: Record<string, readonly string[]> = {
   notification_prefs: ['items_added', 'store_trips', 'comments'],
   // Un comentario solo se puede borrar (no se edita).
   item_comments: ['deleted_at'],
+  // Un ticket solo se puede borrar; sus renglones no se editan.
+  receipts: ['deleted_at'],
 };
 
 export type PlannedWrite =

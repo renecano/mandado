@@ -139,6 +139,57 @@ const activity_log = new Table(
   { indexes: { household: ['household_id'] } },
 );
 
+const receipts = new Table(
+  {
+    household_id: column.text,
+    store_id: column.text,
+    store_text: column.text,
+    purchased_on: column.text,
+    total: column.real,
+    source: column.text,
+    created_by: column.text,
+    created_at: column.text,
+    updated_at: column.text,
+    deleted_at: column.text,
+  },
+  { indexes: { household: ['household_id', 'purchased_on'] } },
+);
+
+const receipt_lines = new Table(
+  {
+    receipt_id: column.text,
+    household_id: column.text,
+    position: column.integer,
+    raw_text: column.text,
+    description: column.text,
+    quantity: column.real,
+    unit_price: column.real,
+    line_total: column.real,
+    matched_item_id: column.text,
+    created_at: column.text,
+  },
+  { indexes: { receipt: ['receipt_id', 'position'], household: ['household_id'] } },
+);
+
+// Solo lectura: lo escriben triggers del servidor (no está en UPLOADABLE_TABLES).
+const purchases = new Table(
+  {
+    household_id: column.text,
+    item_key: column.text,
+    item_name: column.text,
+    store_id: column.text,
+    quantity: column.real,
+    unit_price: column.real,
+    purchased_on: column.text,
+    source: column.text,
+    receipt_id: column.text,
+    created_by: column.text,
+    created_at: column.text,
+    deleted_at: column.text,
+  },
+  { indexes: { household: ['household_id', 'item_key', 'purchased_on'] } },
+);
+
 export const AppSchema = new Schema({
   profiles,
   households,
@@ -151,6 +202,9 @@ export const AppSchema = new Schema({
   notification_prefs,
   item_comments,
   activity_log,
+  receipts,
+  receipt_lines,
+  purchases,
 });
 
 /** Tablas que el cliente puede escribir y subir (el resto es solo lectura local). */
@@ -163,5 +217,7 @@ export const UPLOADABLE_TABLES = [
   'store_trips',
   'notification_prefs',
   'item_comments',
+  'receipts',
+  'receipt_lines',
 ] as const;
 export type UploadableTable = (typeof UPLOADABLE_TABLES)[number];

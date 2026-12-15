@@ -129,6 +129,61 @@ describe('planWrite · Fase 2', () => {
     expect(planWrite(entry('PATCH', 'item_comments', { body: 'editado' }))).toBeNull();
   });
 
+  it('receipts y receipt_lines: suben solo las columnas permitidas (sin autor ni fechas del cliente)', () => {
+    expect(
+      planWrite(
+        entry('PUT', 'receipts', {
+          household_id: 'h',
+          store_id: 's',
+          store_text: null,
+          purchased_on: '2026-12-14',
+          total: 79.5,
+          source: 'scan',
+          created_by: 'otro',
+          created_at: 'x',
+        }),
+      ),
+    ).toEqual({
+      kind: 'insert',
+      table: 'receipts',
+      row: {
+        id: 'row-1',
+        household_id: 'h',
+        store_id: 's',
+        store_text: null,
+        purchased_on: '2026-12-14',
+        total: 79.5,
+        source: 'scan',
+      },
+    });
+    expect(
+      planWrite(
+        entry('PUT', 'receipt_lines', {
+          receipt_id: 'r',
+          household_id: 'h',
+          position: 0,
+          description: 'Leche',
+          quantity: 1,
+          line_total: 27.5,
+          created_at: 'x',
+        }),
+      ),
+    ).toMatchObject({ kind: 'insert', table: 'receipt_lines' });
+    expect(planWrite(entry('PATCH', 'receipts', { deleted_at: 't', total: 1 }))).toEqual({
+      kind: 'update',
+      table: 'receipts',
+      id: 'row-1',
+      patch: { deleted_at: 't' },
+    });
+    expect(planWrite(entry('PATCH', 'receipt_lines', { line_total: 1 }))).toBeNull();
+    expect(planWrite(entry('PATCH', 'receipts', { total: 1 }))).toBeNull();
+  });
+
+  it('purchases no se sube nunca (la escribe el servidor)', () => {
+    expect(planWrite(entry('PUT', 'purchases', { item_key: 'x' }))).toBeNull();
+    expect(planWrite(entry('PATCH', 'purchases', { deleted_at: 't' }))).toBeNull();
+  });
+
   it('activity_log no se sube nunca', () => {
     expect(planWrite(entry('PUT', 'activity_log', { kind: 'item_added' }))).toBeNull();
     expect(planWrite(entry('PATCH', 'activity_log', { kind: 'item_added' }))).toBeNull();
@@ -141,6 +196,8 @@ describe('planWrite · Fase 2', () => {
       'store_trips',
       'notification_prefs',
       'item_comments',
+      'receipts',
+      'receipt_lines',
     ]) {
       expect(planWrite(entry('DELETE', table))).toBeNull();
     }

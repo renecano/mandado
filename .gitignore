@@ -53,3 +53,6 @@ supabase/.branches/
 google-services.json
 *-firebase-adminsdk-*.json
 service-account*.json
+
+# set de evaluacion de tickets: fotos y etiquetas son compras reales de una familia
+eval/tickets/

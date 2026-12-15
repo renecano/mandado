@@ -58,7 +58,7 @@ El código es MIT. El catálogo semilla no es un padrón de precios ni de marcas
 
 ## IA responsable
 
-La Fase 1 no usa modelos de IA. Las fases 4 (OCR de tickets) y 5 (predicción) sí procesarán datos de compras: se documentarán ahí el tratamiento de las imágenes de tickets, los límites del OCR y la evaluación contra baselines. Pendiente — Fases 4 y 5.
+El OCR de tickets (Fase 4) corre en el teléfono, no guarda las fotos y siempre pide confirmación; la predicción (Fase 5) está pendiente. Qué datos toca cada parte, qué se guarda y sus límites: [docs/RESPONSIBLE_AI.md](docs/RESPONSIBLE_AI.md). Los resultados medidos del OCR se publicarán en [docs/EVALUACION_TICKETS.md](docs/EVALUACION_TICKETS.md); hasta entonces no se afirma ninguna precisión.
 
 ## Límites
 

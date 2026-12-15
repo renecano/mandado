@@ -153,11 +153,12 @@ Solo se agrega y se borra: el permiso de columna sobre `update` es únicamente `
 
 Limpiar lo ya comprado no se anota como "borró": la compra ya quedó registrada.
 
-### Fase 4 — tickets
+### Fase 4 — tickets y compras (migrada)
 
-- `receipts(id, household_id, store_id, uploaded_by, purchased_at, total_mxn, image_path, ocr_text, status)`
-- `receipt_lines(id, receipt_id, raw_text, quantity, unit, unit_price_mxn, line_total_mxn, matched_item_id)`
-- `purchases(id, household_id, item_name, catalog_key, store_id, quantity, unit, price_mxn, purchased_at, source[manual|receipt])`
+- **`receipts`**: `household_id`, `store_id` (o `store_text` si la tienda no es conocida), `purchased_on`, `total`, `source` (`scan`/`manual`), `created_by` (el servidor lo fija a `auth.uid()`), `deleted_at`. Se inserta y se borra (lógico); el total, la fecha y la tienda no se editan. **No guarda la foto.**
+- **`receipt_lines`**: `receipt_id`, `household_id` (lo fija el trigger desde el ticket), `position`, `raw_text`, `description`, `quantity`, `unit_price`, `line_total`, `matched_item_id`. Solo inserción: sin permisos de update ni delete.
+- **`purchases`**: historial de compras por producto, **solo lo escriben triggers** (el cliente tiene `select` y nada más). `item_key` = nombre normalizado (`public.item_key`, igual a `normalizeName` en TypeScript), `item_name`, `store_id`, `quantity`, `unit_price`, `purchased_on`, `source` (`manual`/`receipt`), `receipt_id`, `deleted_at`. Única por (hogar, producto, día): el ticket reemplaza a la compra manual del mismo día; despalomear el mismo día retira la manual; borrar el ticket retira sus compras. Fecha de las compras manuales en hora de Ciudad de México.
+- El historial de actividad suma `receipt_added`.
 
 ### Fase 5 — predicción y referencia
 

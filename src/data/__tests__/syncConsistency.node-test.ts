@@ -30,6 +30,9 @@ const HOUSEHOLD_SCOPED = [
   'store_trips',
   'item_comments',
   'activity_log',
+  'receipts',
+  'receipt_lines',
+  'purchases',
 ];
 
 describe('consistencia sync ↔ esquema ↔ RLS', () => {
@@ -85,6 +88,15 @@ describe('consistencia sync ↔ esquema ↔ RLS', () => {
     );
   });
 
+  it('purchases es solo lectura: se escribe con triggers y no se sube', () => {
+    assert.ok(!UPLOADABLE_TABLES.includes('purchases' as never));
+    assert.match(
+      sql,
+      /revoke all on public\.purchases from anon, authenticated;\s+grant select on public\.purchases to authenticated;/,
+    );
+    assert.doesNotMatch(sql, /grant (insert|update|delete)[^;]*on public\.purchases/i);
+  });
+
   it('activity_log es solo lectura: no se sube y el cliente no tiene permisos de escritura', () => {
     assert.ok(!UPLOADABLE_TABLES.includes('activity_log' as never));
     assert.match(
@@ -117,11 +129,18 @@ describe('consistencia sync ↔ esquema ↔ RLS', () => {
       'item_stores',
       'store_trips',
       'item_comments',
+      'receipts',
     ]) {
       assert.match(
         sql,
         new RegExp(`create policy \\w+ on public\\.${table}\\s+for update to authenticated`, 'i'),
       );
     }
+  });
+
+  it('receipt_lines solo se inserta: sin política ni permiso de update o delete', () => {
+    assert.match(sql, /create policy \w+ on public\.receipt_lines\s+for insert to authenticated/i);
+    assert.doesNotMatch(sql, /create policy \w+ on public\.receipt_lines\s+for (update|delete)/i);
+    assert.match(sql, /grant select, insert on public\.receipt_lines to authenticated;/);
   });
 });

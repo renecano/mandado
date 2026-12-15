@@ -24,6 +24,10 @@ streams:
       # Fase 3: comentarios por artículo e historial de actividad (solo lectura para el cliente).
       - SELECT * FROM item_comments WHERE household_id IN my_households
       - SELECT * FROM activity_log WHERE household_id IN my_households
+      # Fase 4: tickets confirmados y el historial de compras (purchases es solo lectura).
+      - SELECT * FROM receipts WHERE household_id IN my_households
+      - SELECT * FROM receipt_lines WHERE household_id IN my_households
+      - SELECT * FROM purchases WHERE household_id IN my_households
 
   # Catálogo común de tiendas: igual para todas las personas con sesión (RLS: household_id nulo).
   store_catalog:

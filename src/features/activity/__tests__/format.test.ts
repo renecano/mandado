@@ -24,6 +24,25 @@ describe('describeActivity', () => {
     ).toBe('Beto va a Costco');
   });
 
+  it('un ticket dice de qué tienda, o solo que lo registró', () => {
+    expect(
+      describeActivity({
+        kind: 'receipt_added',
+        actor_name: 'Ana',
+        item_name: null,
+        store_name: 'Costco',
+      }),
+    ).toBe('Ana registró un ticket de Costco');
+    expect(
+      describeActivity({
+        kind: 'receipt_added',
+        actor_name: 'Ana',
+        item_name: null,
+        store_name: null,
+      }),
+    ).toBe('Ana registró un ticket');
+  });
+
   it('si la persona eliminó su cuenta dice "Alguien"', () => {
     expect(describeActivity({ ...base, kind: 'item_added', actor_name: null })).toBe(
       'Alguien agregó Leche',
