@@ -1,0 +1,88 @@
+{
+  "environment": {
+    "date": "2026-12-15T22:26:16.777Z",
+    "node": "v24.22.3",
+    "platform": "linux x64",
+    "cpu": "AMD EPYC 9V45 96-Core Processor (4 hilos)",
+    "ramGB": 16
+  },
+  "method": {
+    "clients": "dos clientes headless (@powersync/node, SQLite real) en el mismo proceso y reloj",
+    "syncTransport": "web-socket",
+    "operationsPerRow": 100,
+    "warmup": 5,
+    "measuredFrom": "justo antes de escribir en SQLite local de A",
+    "measuredTo": "primer evento de consulta reactiva en B que ya contiene el cambio",
+    "path": "SQLite A → cola → PostgREST → Postgres → WAL → PowerSync → SQLite B",
+    "isolatedGapMs": 1200,
+    "burstGapMs": 30,
+    "crudUploadThrottleMs": 1000,
+    "reactiveQueryThrottleMs": 30,
+    "httpRoundTripToSupabaseMs": {
+      "n": 20,
+      "min": 49.5,
+      "p50": 60.1,
+      "p95": 79.8,
+      "max": 118.9,
+      "mean": 63.4
+    }
+  },
+  "results": [
+    {
+      "operation": "agregar artículo",
+      "direction": "A → B",
+      "spacing": "aislada",
+      "n": 100,
+      "min": 388.6,
+      "p50": 800.7,
+      "p95": 969.8,
+      "max": 1166.8,
+      "mean": 815.8
+    },
+    {
+      "operation": "agregar artículo",
+      "direction": "B → A",
+      "spacing": "aislada",
+      "n": 100,
+      "min": 624.5,
+      "p50": 789.5,
+      "p95": 956.4,
+      "max": 1008.7,
+      "mean": 797.6
+    },
+    {
+      "operation": "palomear artículo",
+      "direction": "A → B",
+      "spacing": "aislada",
+      "n": 100,
+      "min": 528.7,
+      "p50": 817.2,
+      "p95": 941.8,
+      "max": 1044.6,
+      "mean": 808.7
+    },
+    {
+      "operation": "editar cantidad",
+      "direction": "A → B",
+      "spacing": "aislada",
+      "n": 100,
+      "min": 602.7,
+      "p50": 800.2,
+      "p95": 940.4,
+      "max": 1011.1,
+      "mean": 801.3
+    },
+    {
+      "operation": "agregar artículo",
+      "direction": "A → B",
+      "spacing": "seguida",
+      "n": 100,
+      "min": 775.3,
+      "p50": 973.4,
+      "p95": 1071.8,
+      "max": 1185.5,
+      "mean": 979.3
+    }
+  ],
+  "droppedWrites": 0
+}

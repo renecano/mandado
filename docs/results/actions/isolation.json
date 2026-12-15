@@ -1,0 +1,77 @@
+{
+  "environment": {
+    "date": "2026-12-15T22:26:45.576Z",
+    "node": "v24.22.3",
+    "platform": "linux x64",
+    "cpu": "AMD EPYC 9V45 96-Core Processor (4 hilos)",
+    "ramGB": 16
+  },
+  "checks": [
+    {
+      "name": "sync: Carla no recibe artículos de otro hogar",
+      "ok": true
+    },
+    {
+      "name": "sync: Carla no recibe listas de otro hogar",
+      "ok": true
+    },
+    {
+      "name": "sync: Carla solo ve su hogar",
+      "ok": true
+    },
+    {
+      "name": "sync: Carla solo ve su membresía",
+      "ok": true
+    },
+    {
+      "name": "sync: Carla solo ve su propio perfil",
+      "ok": true
+    },
+    {
+      "name": "sync: Ana no recibe nada del hogar de Carla",
+      "ok": true
+    },
+    {
+      "name": "sync: Ana ve los perfiles de su hogar (ella y Beto)",
+      "ok": true
+    },
+    {
+      "name": "RLS: Carla lee 0 artículos de otro hogar por la API",
+      "ok": true
+    },
+    {
+      "name": "RLS: Carla no puede editar artículos ajenos",
+      "ok": true
+    },
+    {
+      "name": "RPC: Carla no puede sumar cantidad a artículos ajenos",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "name": "RPC: Carla no puede restaurar artículos ajenos",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "name": "RPC: solo el owner ve quién entró con las invitaciones del hogar",
+      "ok": true
+    },
+    {
+      "name": "RLS: Carla no puede insertar en la lista de otro hogar",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "name": "RLS: sin sesión no se lee nada",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "name": "subida: el servidor rechaza la escritura local indebida y la cola no se bloquea",
+      "ok": true,
+      "detail": "descartadas: 1"
+    }
+  ],
+  "passed": true
+}
