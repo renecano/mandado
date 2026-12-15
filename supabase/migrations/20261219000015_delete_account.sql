@@ -236,6 +236,9 @@ begin
   -- Cascada: perfil, membresías, tokens, preferencias, "voy a", descartes, usos de invitación.
   -- SET NULL: autoría de lo que se queda en hogares compartidos.
   delete from auth.users where id = uid;
+
+  -- La bandera dura solo lo que dura el borrado, aunque la transacción siga con otras cosas.
+  perform set_config('mandado.erasing', 'off', true);
 end;
 $$;
 revoke execute on function public.delete_my_account() from public, anon;
