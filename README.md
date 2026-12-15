@@ -27,13 +27,13 @@ Pasos detallados de cuentas y servicios: [docs/SETUP.md](docs/SETUP.md). Prueba 
 
 ## Resultados medidos contra alternativas simples
 
-Medido el 2026-12-13 contra servicios reales con dos clientes headless en una laptop. Método, tablas y límites en [docs/RESULTS.md](docs/RESULTS.md).
+Medido contra servicios reales (el 2026-12-15 desde un runner de GitHub Actions, por WebSocket, y el 2026-12-13 desde una laptop). Método, tablas y límites en [docs/RESULTS.md](docs/RESULTS.md); los JSON originales en [docs/results/](docs/results/).
 
-- **Latencia entre dos clientes:** p50 0.81–0.82 s y p95 0.93–0.98 s con escrituras aisladas; p50 0.98 s y p95 1.09 s con escrituras seguidas (100 muestras por fila). Medida con streaming HTTP, antes de que la app pasara a WebSocket; falta repetirla.
-- **Sin conexión:** 76 operaciones offline más 21 en línea convergen a filas idénticas en 7.8 s tras reconectar, con 0 altas perdidas y sin perder sumas concurrentes (16/16 comprobaciones).
-- **Aislamiento entre hogares:** 15/15 comprobaciones.
+- **Latencia entre dos clientes (Actions, WebSocket):** p50 0.79–0.82 s y p95 0.94–0.97 s con escrituras aisladas; p50 0.97 s y p95 1.07 s con escrituras seguidas (100 muestras por fila, 0 escrituras descartadas). En la laptop con HTTP salió casi igual (p50 0.81–0.82 s, p95 0.93–0.98 s). Falta medirla en un celular real ([guía](docs/MEDICION_CELULAR.md)).
+- **Sin conexión:** 76 operaciones offline más 21 en línea convergen a filas idénticas en 5.6 s tras reconectar (7.8 s en la laptop), con 0 altas perdidas y sin perder sumas concurrentes (16/16 comprobaciones en las dos corridas).
+- **Aislamiento entre hogares:** 15/15 comprobaciones en las dos corridas.
 
-Todavía no hay comparación medida contra alternativas (por ejemplo, un grupo de mensajes). La comparación contra baselines de predicción es de la Fase 5.
+Todavía no hay comparación medida contra alternativas (por ejemplo, un grupo de mensajes). La evaluación del OCR de tickets y de las predicciones de recompra está definida pero sin resultados: falta material real ([tickets](docs/EVALUACION_TICKETS.md), [predicciones](docs/EVALUACION_PREDICCIONES.md)).
 
 ## Mapa del repo
 

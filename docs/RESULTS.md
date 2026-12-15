@@ -1,15 +1,20 @@
-# Resultados medidos (Fase 1)
+# Resultados medidos
 
-Medido el 2026-12-13 contra un proyecto de Supabase (región `us-east-1`) y una instancia gratuita de PowerSync, desde una laptop (i5-10210U, 8 GB, Windows, Node 24). La salida completa de cada script está en [`docs/results/`](results/).
+Dos corridas contra los servicios reales (Supabase `us-east-1` y una instancia gratuita de PowerSync). La salida completa de cada script está en [`docs/results/`](results/) (laptop) y [`docs/results/actions/`](results/actions/) (GitHub Actions).
 
-| Qué se midió                                 | Resultado                                                        |
-| -------------------------------------------- | ---------------------------------------------------------------- |
-| Latencia entre clientes, escrituras aisladas | p50 0.81–0.82 s, p95 0.93–0.98 s (4 filas de 100)                |
-| Latencia, escrituras seguidas                | p50 0.98 s, p95 1.09 s (100)                                     |
-| Prueba offline                               | 16/16 comprobaciones; 0 altas perdidas; 0 escrituras descartadas |
-| Aislamiento entre hogares                    | 15/15 comprobaciones                                             |
+- **GitHub Actions, WebSocket, 2026-12-15** (la corrida vigente): runner `ubuntu-latest` (AMD EPYC 9V45, 4 hilos, 16 GB, Node 24), workflow manual `Mediciones (WebSocket)`.
+- **Laptop, 2026-12-13** (i5-10210U, 8 GB, Windows, Node 24): la latencia se midió con streaming HTTP, antes de que la app pasara a WebSocket; offline y aislamiento ya por WebSocket.
 
-> **Atención con las latencias:** se midieron con streaming HTTP, antes de que la app pasara a WebSocket. La prueba offline y la de aislamiento ya se repitieron por WebSocket. La repetición de la latencia quedó a medias porque la laptop se quedó sin memoria, y está pendiente.
+| Qué se midió                                 | GitHub Actions (WebSocket)                                                                | Laptop (2026-12-13)                         |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Latencia entre clientes, escrituras aisladas | p50 0.79–0.82 s, p95 0.94–0.97 s (4 filas de 100)                                         | p50 0.81–0.82 s, p95 0.93–0.98 s (HTTP)     |
+| Latencia, escrituras seguidas                | p50 0.97 s, p95 1.07 s (100)                                                              | p50 0.98 s, p95 1.09 s (HTTP)               |
+| Prueba offline                               | 16/16 comprobaciones; 0 altas perdidas; 0 descartadas; idénticos en 5.6 s tras reconectar | 16/16; 0 altas perdidas; idénticos en 7.8 s |
+| Aislamiento entre hogares                    | 15/15 comprobaciones                                                                      | 15/15 comprobaciones                        |
+
+Las dos corridas coinciden: la mediana de punta a punta queda cerca de 0.8 s y el p95 por debajo de 1.1 s. Gran parte de ese tiempo es la espera por diseño del SDK (la cola de subida se vacía como máximo una vez por segundo, ver Método), no la red: una ida y vuelta HTTP a Supabase desde el runner tardó p50 60 ms y p95 80 ms (20 muestras).
+
+> Estas medidas no incluyen el transporte de React Native ni un celular real; eso lo cubre la medición desde el celular (abajo), todavía sin resultados.
 
 ## Cómo reproducir
 
@@ -36,7 +41,7 @@ Cada script crea usuarios y un hogar efímeros (`@example.test`) y los borra al 
 - Cuenta de PowerSync gratuita y Supabase de desarrollo: otras regiones o planes darán otros números.
 - B se entera por una consulta reactiva con la limitación por defecto del SDK (30 ms), así que cada muestra puede incluir hasta unos 30 ms de esa espera. La app usa el mismo valor por defecto.
 - "Sin conexión" se simula desconectando el cliente de PowerSync, no cortando la red del sistema: no cubre redes intermitentes ni el cierre de la app a media subida.
-- Una sola corrida por script, el mismo día: no hay datos de variación entre días ni con hogares grandes o muchos clientes a la vez.
+- Una corrida por script y por entorno (laptop el 2026-12-13, Actions el 2026-12-15): no hay datos de variación entre días ni con hogares grandes o muchos clientes a la vez.
 
 ## Cómo medir desde el celular
 
@@ -44,11 +49,23 @@ Implementado: pantalla de medición (solo en el build `measure`) y script de la 
 
 ## Mediciones desde GitHub Actions
 
-El workflow manual `Mediciones (WebSocket)` (`.github/workflows/bench.yml`) repite latencia, offline y aislamiento por WebSocket desde un runner de GitHub (otra red y otro CPU que la laptop) y sube los JSON como artefacto. Necesita los secretos del repositorio descritos en [TESTING.md](TESTING.md). **Pendiente de correr**; hasta entonces las latencias de abajo siguen siendo las de streaming HTTP.
+El workflow manual `Mediciones (WebSocket)` (`.github/workflows/bench.yml`) repite latencia, offline y aislamiento por WebSocket desde un runner de GitHub (otra red y otro CPU que la laptop) y sube los JSON como artefacto. Necesita los secretos del repositorio descritos en [TESTING.md](TESTING.md). **Corrido el 2026-12-15** (resultados en la tabla del principio y en [`results/actions/`](results/actions/)).
 
 ## Latencia de sincronización
 
-Con streaming HTTP (ver la nota del principio). Milisegundos, 100 muestras por fila, 0 escrituras descartadas.
+Milisegundos, 100 muestras por fila, 0 escrituras descartadas. Primero GitHub Actions por WebSocket (2026-12-15) y debajo la laptop por streaming HTTP (2026-12-13).
+
+**GitHub Actions, WebSocket**
+
+| Operación         | Sentido | Situación | mín. | p50 | p95  | máx. |
+| ----------------- | ------- | --------- | ---- | --- | ---- | ---- |
+| Agregar artículo  | A → B   | aislada   | 389  | 801 | 970  | 1167 |
+| Agregar artículo  | B → A   | aislada   | 625  | 790 | 956  | 1009 |
+| Palomear artículo | A → B   | aislada   | 529  | 817 | 942  | 1045 |
+| Editar cantidad   | A → B   | aislada   | 603  | 800 | 940  | 1011 |
+| Agregar artículo  | A → B   | seguida   | 775  | 973 | 1072 | 1186 |
+
+**Laptop, streaming HTTP**
 
 | Operación         | Sentido | Situación | p50 | p95  | máx. |
 | ----------------- | ------- | --------- | --- | ---- | ---- |
@@ -65,7 +82,7 @@ Con streaming HTTP (ver la nota del principio). Milisegundos, 100 muestras por f
 
 A hizo **76 operaciones sin conexión** (40 altas, 10 palomeos, 10 ediciones, 5 borrados, 5 de conflicto y 6 sumas) mientras B hacía 21 en línea.
 
-- Al reconectar, la cola de A quedó vacía en **7.3 s** y los tres estados (A, B y servidor) fueron idénticos en **7.8 s** (80 filas). Se midió un solo tamaño de cola.
+- Al reconectar, la cola de A quedó vacía en **5.2 s** y los tres estados (A, B y servidor) fueron idénticos en **5.6 s** (80 filas) en GitHub Actions; en la laptop fueron 7.3 s y 7.8 s. Se midió un solo tamaño de cola (76 operaciones).
 - 0 altas perdidas (40 de A y 10 de B) y 0 escrituras descartadas por el servidor.
 
 | Caso de conflicto                                | Resultado observado                                     |
