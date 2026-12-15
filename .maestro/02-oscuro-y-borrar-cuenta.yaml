@@ -1,0 +1,35 @@
+# Sigue con la sesión del recorrido claro, con el sistema en modo oscuro (lo cambia el workflow con adb),
+# y termina borrando la cuenta desde la app (prueba el flujo de la Fase 6 de punta a punta).
+appId: mx.mandado.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Casa E2E'
+    timeout: 60000
+- takeScreenshot: 08-inicio-oscuro
+- tapOn: 'Casa E2E'
+- tapOn: 'Casa'
+- extendedWaitUntil:
+    visible: 'Huevo'
+    timeout: 30000
+- takeScreenshot: 09-lista-oscuro
+- back
+- back
+- tapOn: 'Tu perfil'
+- extendedWaitUntil:
+    visible: 'Borrar mi cuenta'
+    timeout: 20000
+- takeScreenshot: 10-perfil-oscuro
+- scrollUntilVisible:
+    element: 'Borrar mi cuenta'
+- tapOn: 'Borrar mi cuenta'
+- assertVisible: 'Esto no se puede deshacer.*'
+- takeScreenshot: 11-borrar-cuenta-oscuro
+- tapOn: 'Escribe BORRAR para confirmar'
+- inputText: 'BORRAR'
+- hideKeyboard
+- tapOn: 'Borrar mi cuenta para siempre'
+- extendedWaitUntil:
+    visible: 'Entra a Mandado'
+    timeout: 60000
+- takeScreenshot: 12-cuenta-borrada

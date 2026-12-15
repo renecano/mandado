@@ -38,16 +38,13 @@ Cada script crea usuarios y un hogar efímeros (`@example.test`) y los borra al 
 - "Sin conexión" se simula desconectando el cliente de PowerSync, no cortando la red del sistema: no cubre redes intermitentes ni el cierre de la app a media subida.
 - Una sola corrida por script, el mismo día: no hay datos de variación entre días ni con hogares grandes o muchos clientes a la vez.
 
-## Cómo medir desde el celular (propuesta, sin implementar)
+## Cómo medir desde el celular
 
-No se pueden restar marcas de tiempo de dos aparatos: sus relojes no coinciden. Conviene medir ida y vuelta con el reloj del celular.
+Implementado: pantalla de medición (solo en el build `measure`) y script de la laptop. Pasos, método y límites en [MEDICION_CELULAR.md](MEDICION_CELULAR.md). **Todavía no hay resultados**: faltan las corridas con el celular real (Wi-Fi y datos móviles).
 
-1. Una pantalla solo de desarrollo escribe un artículo marcado y guarda `performance.now()`.
-2. Un script en la laptop, miembro de un hogar de prueba, lo palomea en cuanto lo recibe y registra cuánto tardó en responder.
-3. El celular anota cuándo su consulta reactiva lo ve palomeado. La muestra es esa diferencia, menos el tiempo de respuesta del script.
-4. 100 muestras separadas 1.2 s, exportadas como JSON con `Share` de React Native (sin dependencias nativas), por separado en Wi-Fi y con datos móviles, e idealmente en un build de producción.
+## Mediciones desde GitHub Actions
 
-El resultado incluiría `op-sqlite`, Hermes, el WebSocket de React Native y la red real. Es una ida y vuelta: dividirla entre dos sería una estimación, no una medición.
+El workflow manual `Mediciones (WebSocket)` (`.github/workflows/bench.yml`) repite latencia, offline y aislamiento por WebSocket desde un runner de GitHub (otra red y otro CPU que la laptop) y sube los JSON como artefacto. Necesita los secretos del repositorio descritos en [TESTING.md](TESTING.md). **Pendiente de correr**; hasta entonces las latencias de abajo siguen siendo las de streaming HTTP.
 
 ## Latencia de sincronización
 

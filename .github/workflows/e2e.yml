@@ -1,0 +1,83 @@
+name: E2E (Maestro en emulador)
+
+# Manual. Compila la app con el interruptor EXPO_PUBLIC_E2E=1 (entrada con contraseña solo para estas pruebas),
+# crea una cuenta efímera mandado-e2e-*@example.test, corre los flujos de .maestro/ en un emulador de Android y
+# sube capturas y reporte. Los builds de EAS NO llevan ese interruptor. Secretos necesarios:
+#   MANDADO_SUPABASE_URL, MANDADO_SUPABASE_ANON_KEY, MANDADO_POWERSYNC_URL, MANDADO_SUPABASE_SERVICE_ROLE_KEY
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    name: recorrido en emulador
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    if: github.actor == github.repository_owner
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.MANDADO_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.MANDADO_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_POWERSYNC_URL: ${{ secrets.MANDADO_POWERSYNC_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.MANDADO_SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+
+      - name: Cuenta efímera de pruebas
+        run: npm run --silent e2e:users -- create | tee /tmp/e2e-user.txt | grep '^::add-mask::' || true
+      - name: Guardar la cuenta en el entorno del job
+        run: grep '^E2E_' /tmp/e2e-user.txt >> "$GITHUB_ENV"
+
+      - name: Generar el proyecto nativo
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilar (x86_64, release con firma de depuración)
+        env:
+          EXPO_PUBLIC_E2E: '1'
+          NODE_ENV: production
+        working-directory: android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -Dorg.gradle.jvmargs="-Xmx4g"
+
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Instalar Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Emulador y flujos
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash scripts/e2e-run.sh
+
+      - name: Borrar la cuenta efímera y sus hogares (por si un flujo falló antes de borrarla)
+        if: always()
+        run: npm run --silent e2e:users -- cleanup
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-capturas-y-reporte
+          path: |
+            e2e-out/
+          if-no-files-found: warn

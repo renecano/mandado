@@ -27,6 +27,7 @@ import {
   inviteShareMessage,
   revokeInvitation,
 } from '@/features/households/invites';
+import { MEASURE_ENABLED } from '@/features/measure/enabled';
 import { t } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
@@ -149,6 +150,15 @@ export default function HouseholdDetail() {
           router.push({ pathname: '/activity/[householdId]', params: { householdId: id } })
         }
       />
+      {MEASURE_ENABLED ? (
+        <Button
+          variant="secondary"
+          label="Medir ida y vuelta (solo pruebas)"
+          onPress={() =>
+            router.push({ pathname: '/measure/[householdId]', params: { householdId: id } })
+          }
+        />
+      ) : null}
 
       <Text
         accessibilityRole="header"

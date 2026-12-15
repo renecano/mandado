@@ -5,6 +5,8 @@ import { Text } from 'react-native';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
+import { E2E_PASSWORD_LOGIN } from '@/features/auth/e2e';
+import { E2ESignIn } from '@/features/auth/E2ESignIn';
 import { requestOtp } from '@/features/auth/otp';
 import { useSession } from '@/features/auth/sessionContext';
 import { isValidEmail, normalizeEmail } from '@/features/auth/validation';
@@ -60,6 +62,7 @@ export default function SignIn() {
         error={error}
       />
       <Button label={t('auth.sendCode')} onPress={submit} loading={busy} />
+      {E2E_PASSWORD_LOGIN ? <E2ESignIn /> : null}
       {needsReauth ? (
         <Button variant="secondary" label={t('session.keepOffline')} onPress={() => goBack()} />
       ) : null}

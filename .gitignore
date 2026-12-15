@@ -56,3 +56,5 @@ service-account*.json
 
 # set de evaluacion de tickets: fotos y etiquetas son compras reales de una familia
 eval/tickets/
+.maestro-tmp/
+e2e-out/
