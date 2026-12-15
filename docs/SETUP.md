@@ -16,7 +16,35 @@ Estos pasos requieren tus cuentas. Ninguna llave se sube al repo: van en `.env` 
    ```
 
 4. Verifica en _Authentication → Email Templates_ que "Magic Link" y "Confirm signup" muestren `{{ .Token }}` (el código de 6 dígitos). Si `config push` no los aplicó, pega `supabase/templates/otp.html`.
-5. El SMTP integrado de Supabase tiene un límite bajo de correos por hora: alcanza para probar con dos celulares. Para uso real configura SMTP propio (_Authentication → SMTP Settings_).
+5. **Correo con SMTP propio (Resend). Es obligatorio, no opcional.** En el plan gratuito de Supabase no se pueden cambiar las plantillas de correo sin SMTP propio, y el SMTP integrado solo envía 2 correos por hora. La app inicia sesión con un código de 6 dígitos que va en esa plantilla. Se usa Resend con el subdominio `mail.renecano.com`:
+
+   1. En <https://resend.com> → _Domains_ → _Add Domain_ → escribe `mail.renecano.com`, región cercana (us-east-1 está bien).
+   2. Resend muestra registros DNS (DKIM, SPF y MX de retorno). Agrégalos en el panel DNS de `renecano.com`, tal cual. Si el DNS está en Cloudflare, deja los CNAME en "solo DNS" (nube gris, sin proxy). Pulsa _Verify DNS Records_; puede tardar de minutos a unas horas.
+   3. _API Keys_ → _Create API Key_ → permiso **Sending access**, dominio `mail.renecano.com`. Copia la llave (solo se muestra una vez; no la subas al repo).
+   4. En Supabase → _Authentication → Emails → SMTP Settings_ → activa _Enable custom SMTP_ y llena: **Sender email** una dirección de `mail.renecano.com` (por ejemplo `hola@mail.renecano.com`), **Sender name** `Mandado`, **Host** `smtp.resend.com`, **Port** `465`, **Username** `resend`, **Password** la llave del paso 3. Guarda.
+   5. En _Authentication → Rate Limits_ deja _Rate limit for sending emails_ en **30** por hora. `supabase/config.jsonc` ya declara `email_sent: 30` para que `config push` lo aplique.
+   6. Los datos del SMTP (contraseña incluida) se capturan en el panel y **no** van en el repo. `npx supabase config push` deja intactas las propiedades que `config.jsonc` no declara.
+   7. En Resend, en la configuración del dominio, deja desactivados el seguimiento de clics y de aperturas: reescribirían el enlace del correo y Supabase lo desaconseja con SMTP propio.
+
+   Para probarlo, pide un código desde la pantalla de inicio de sesión: debe llegar de `Mandado <hola@mail.renecano.com>` y no de Supabase.
+
+## 1b. Firebase (push en Android, Fase 2)
+
+Android no entrega notificaciones sin FCM. Son tres archivos/credenciales distintos; ninguno va al repo:
+
+1. <https://console.firebase.google.com> → _Add project_ → nombre `mandado` → Google Analytics puede ir apagado.
+2. Dentro del proyecto: ícono de engrane → _Project settings_ → pestaña _General_ → _Your apps_ → ícono de Android → **Android package name** `mx.mandado.app` → _Register app_ → _Download google-services.json_. Sáltate los pasos siguientes del asistente.
+3. Súbelo a EAS como variable de archivo (así no queda en el repo):
+
+   ```bash
+   npx eas-cli@latest env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment development --visibility sensitive
+   ```
+
+   (Si prefieres, déjalo en la raíz del repo como `google-services.json`: está en `.gitignore` y `app.config.js` lo toma.)
+
+4. Llave de cuenta de servicio para que Expo pueda enviar: en Firebase → _Project settings_ → pestaña _Service accounts_ → _Generate new private key_ → se descarga un `.json`. **Es un secreto: no lo subas al repo ni lo pegues en chats.**
+5. Súbela a Expo: en <https://expo.dev> → proyecto `mandado` → _Credentials_ → _Android_ → identificador `mx.mandado.app` → _FCM V1 service account key_ → _Add a service account key_ → sube el `.json` del paso 4. (Por consola: `npx eas-cli@latest credentials` → Android → _Google Service Account_ → _Manage your Google Service Account Key for Push Notifications (FCM V1)_.)
+6. Borra el `.json` de tu carpeta de descargas cuando termines.
 
 ## 2. PowerSync (plan gratuito)
 

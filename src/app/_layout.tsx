@@ -30,11 +30,12 @@ function RootNavigator() {
     <View style={{ flex: 1 }}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="invite/[code]" />
-        <Stack.Protected guard={!!userId}>
+        {/* Sin sesión, cualquier ruta de la app lleva a iniciar sesión (expo-router 58.1+; el nombre de ruta evita el enlace obsoleto). */}
+        <Stack.Protected guard={!!userId} redirectTo="(auth)">
           <Stack.Screen name="(app)" />
         </Stack.Protected>
         {/* Con la sesión vencida se puede volver a entrar sin salir de la app. */}
-        <Stack.Protected guard={!userId || needsReauth}>
+        <Stack.Protected guard={!userId || needsReauth} redirectTo="(app)">
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
       </Stack>
