@@ -27,4 +27,12 @@ Este documento dice qué hace con modelos o heurísticas automáticas cada fase 
 
 ## Fase 5 — predicciones
 
-Pendiente: se documenta al implementarse (qué datos usa, incertidumbre, que el dataset de evaluación no es mexicano).
+**Qué hace.** Sugiere "se te está acabando X (≈2 días)" a partir de las fechas en que el hogar compró ese producto. No es un modelo entrenado con datos de otras personas: es una mediana de intervalos mezclada con un valor típico por categoría (reglas y estadística simple, calculadas en el teléfono).
+
+**Qué datos usa.** Solo el historial de compras del propio hogar (`purchases`) y los descartes. Nada sale del teléfono para calcularlo.
+
+**Incertidumbre.** Se muestra como rango ("probablemente entre 1 y 4 días") y, cuando hay una sola compra, se avisa que es un estimado por categoría.
+
+**Control de la persona.** Cada sugerencia se puede agregar o descartar; los descartes se registran y hacen que ese producto calle varios días (y más si se repite). Nunca se agrega nada solo a la lista.
+
+**Límites.** Los valores típicos por categoría son manuales, no medidos con datos mexicanos. Un cambio de hábito (vacaciones, visitas, dieta) produce sugerencias equivocadas hasta que el historial se ajusta. El backtest usa un dataset de EE. UU. que no representa a una familia mexicana (ver [EVALUACION_PREDICCIONES.md](EVALUACION_PREDICCIONES.md) y [DATOS_EXTERNOS.md](DATOS_EXTERNOS.md)); mientras sus resultados digan "pendiente", no se afirma ninguna precisión.

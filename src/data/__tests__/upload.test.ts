@@ -179,6 +179,25 @@ describe('planWrite · Fase 2', () => {
     expect(planWrite(entry('PATCH', 'receipts', { total: 1 }))).toBeNull();
   });
 
+  it('restock_dismissals: sube solo hogar y nombre (clave, autor y día los pone el servidor); no se edita', () => {
+    expect(
+      planWrite(
+        entry('PUT', 'restock_dismissals', {
+          household_id: 'h',
+          item_name: 'Leche',
+          item_key: 'x',
+          dismissed_by: 'otro',
+          dismissed_on: '2000-01-01',
+        }),
+      ),
+    ).toEqual({
+      kind: 'insert',
+      table: 'restock_dismissals',
+      row: { id: 'row-1', household_id: 'h', item_name: 'Leche' },
+    });
+    expect(planWrite(entry('PATCH', 'restock_dismissals', { item_name: 'x' }))).toBeNull();
+  });
+
   it('purchases no se sube nunca (la escribe el servidor)', () => {
     expect(planWrite(entry('PUT', 'purchases', { item_key: 'x' }))).toBeNull();
     expect(planWrite(entry('PATCH', 'purchases', { deleted_at: 't' }))).toBeNull();

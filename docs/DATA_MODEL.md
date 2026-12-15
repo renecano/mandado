@@ -160,7 +160,13 @@ Limpiar lo ya comprado no se anota como "borró": la compra ya quedó registrada
 - **`purchases`**: historial de compras por producto, **solo lo escriben triggers** (el cliente tiene `select` y nada más). `item_key` = nombre normalizado (`public.item_key`, igual a `normalizeName` en TypeScript), `item_name`, `store_id`, `quantity`, `unit_price`, `purchased_on`, `source` (`manual`/`receipt`), `receipt_id`, `deleted_at`. Única por (hogar, producto, día): el ticket reemplaza a la compra manual del mismo día; despalomear el mismo día retira la manual; borrar el ticket retira sus compras. Fecha de las compras manuales en hora de Ciudad de México.
 - El historial de actividad suma `receipt_added`.
 
-### Fase 5 — predicción y referencia
+### Fase 5 — sugerencias de recompra (migrada)
+
+- **`restock_dismissals`**: `household_id`, `item_name`, `item_key` (el servidor la calcula con `public.item_key`), `dismissed_by` (= `auth.uid()`), `dismissed_on` (el servidor lo fija, hora de Ciudad de México). Solo inserción; se purgan a los 120 días.
+- Las **predicciones no se guardan**: se calculan en el teléfono a partir de `purchases` (ver [EVALUACION_PREDICCIONES.md](EVALUACION_PREDICCIONES.md)). Las tablas `restock_predictions` y `prediction_backtests` del diseño original no existen.
+- `profeco_reference_prices`: **no existe** (los datos de Profeco no se pudieron verificar; ver [DATOS_EXTERNOS.md](DATOS_EXTERNOS.md)).
+
+### Diseño original de la Fase 5 (referencia)
 
 - `restock_predictions(id, household_id, catalog_key, predicted_at, predicted_next_date, method, interval_days, model_version)`
 - `prediction_backtests(id, run_at, method, baseline, horizon_days, mae_days, n_items)`

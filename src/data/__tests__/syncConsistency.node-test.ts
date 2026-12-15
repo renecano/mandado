@@ -33,6 +33,7 @@ const HOUSEHOLD_SCOPED = [
   'receipts',
   'receipt_lines',
   'purchases',
+  'restock_dismissals',
 ];
 
 describe('consistencia sync ↔ esquema ↔ RLS', () => {
@@ -136,6 +137,18 @@ describe('consistencia sync ↔ esquema ↔ RLS', () => {
         new RegExp(`create policy \\w+ on public\\.${table}\\s+for update to authenticated`, 'i'),
       );
     }
+  });
+
+  it('restock_dismissals solo se inserta: sin política ni permiso de update o delete', () => {
+    assert.match(
+      sql,
+      /create policy \w+ on public\.restock_dismissals\s+for insert to authenticated/i,
+    );
+    assert.doesNotMatch(
+      sql,
+      /create policy \w+ on public\.restock_dismissals\s+for (update|delete)/i,
+    );
+    assert.match(sql, /grant select, insert on public\.restock_dismissals to authenticated;/);
   });
 
   it('receipt_lines solo se inserta: sin política ni permiso de update o delete', () => {

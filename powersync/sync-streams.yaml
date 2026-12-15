@@ -28,6 +28,8 @@ streams:
       - SELECT * FROM receipts WHERE household_id IN my_households
       - SELECT * FROM receipt_lines WHERE household_id IN my_households
       - SELECT * FROM purchases WHERE household_id IN my_households
+      # Fase 5: sugerencias de recompra descartadas.
+      - SELECT * FROM restock_dismissals WHERE household_id IN my_households
 
   # Catálogo común de tiendas: igual para todas las personas con sesión (RLS: household_id nulo).
   store_catalog:

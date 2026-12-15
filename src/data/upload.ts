@@ -31,6 +31,8 @@ const INSERT_COLUMNS: Record<string, readonly string[]> = {
   item_comments: ['item_id', 'household_id', 'body'],
   // created_by lo fija el servidor (default auth.uid()); household_id de los renglones, el trigger.
   receipts: ['household_id', 'store_id', 'store_text', 'purchased_on', 'total', 'source'],
+  // La clave del producto, el autor y el día los fija el servidor.
+  restock_dismissals: ['household_id', 'item_name'],
   receipt_lines: [
     'receipt_id',
     'household_id',

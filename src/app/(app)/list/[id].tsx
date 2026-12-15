@@ -16,6 +16,7 @@ import {
   setBought,
 } from '@/data/itemsRepo';
 import { useSession } from '@/features/auth/session';
+import { RestockSuggestions } from '@/features/restock/components/RestockSuggestions';
 import { ActiveTripsBanner } from '@/features/stores/components/ActiveTripsBanner';
 import { SyncBanner } from '@/features/sync/SyncBanner';
 import { AddItemBar, type NewItemInput } from '@/features/items/components/AddItemBar';
@@ -120,6 +121,9 @@ export default function ListScreen() {
         <SyncBanner />
         {list ? <ActiveTripsBanner householdId={list.household_id} userId={userId} /> : null}
         <AddItemBar onSubmit={add} />
+        {list ? (
+          <RestockSuggestions householdId={list.household_id} listId={listId} userId={userId} />
+        ) : null}
         {list ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <View style={{ flex: 1 }}>

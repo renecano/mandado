@@ -61,6 +61,7 @@
     "bench:offline": "tsx scripts/bench-offline.ts",
     "bench:cleanup": "tsx --tsconfig tsconfig.json scripts/cleanup-bench.ts",
     "check:isolation": "tsx scripts/check-isolation.ts",
+    "backtest:restock": "tsx --tsconfig tsconfig.json scripts/backtest-restock.ts",
     "eval:split": "tsx --tsconfig tsconfig.json scripts/split-ocr-dump.ts",
     "eval:tickets": "tsx --tsconfig tsconfig.json scripts/eval-tickets.ts"
   },
