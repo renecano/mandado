@@ -6,6 +6,11 @@ set -euo pipefail
 APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
 mkdir -p e2e-out
 
+# El emulador de CI es lento y el lanzador a veces muestra «no responde» encima de la app; ocultar esos
+# diálogos y esperar a que el sistema se asiente antes de empezar.
+adb shell settings put global hide_error_dialogs 1 || true
+sleep 20
+
 adb install -r "$APK"
 adb shell cmd uimode night no
 adb logcat -c || true

@@ -3,6 +3,11 @@ appId: mx.mandado.app
 ---
 - clearState
 - launchApp
+- runFlow:
+    when:
+      visible: '.*isn.t responding.*'
+    commands:
+      - tapOn: 'Wait'
 - assertVisible: 'Entra a Mandado'
 - takeScreenshot: 01-iniciar-sesion
 - tapOn:

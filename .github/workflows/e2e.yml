@@ -42,14 +42,30 @@ jobs:
       - name: Guardar la cuenta en el entorno del job
         run: grep '^E2E_' /tmp/e2e-user.txt >> "$GITHUB_ENV"
 
+      # El APK solo depende del código de la app: si únicamente cambian los flujos de Maestro o los
+      # scripts, se reutiliza el de la corrida anterior (la caché es privada del repositorio).
+      - name: APK en caché
+        id: apk
+        uses: actions/cache/restore@v4
+        with:
+          path: android/app/build/outputs/apk/release
+          key: e2e-apk-${{ hashFiles('src/**', 'modules/**', 'assets/**', 'app.json', 'package-lock.json', 'eas.json') }}
       - name: Generar el proyecto nativo
+        if: steps.apk.outputs.cache-hit != 'true'
         run: npx expo prebuild --platform android --no-install
       - name: Compilar (x86_64, release con firma de depuración)
+        if: steps.apk.outputs.cache-hit != 'true'
         env:
           EXPO_PUBLIC_E2E: '1'
           NODE_ENV: production
         working-directory: android
         run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -Dorg.gradle.jvmargs="-Xmx4g"
+      - name: Guardar el APK en caché
+        if: steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: android/app/build/outputs/apk/release
+          key: e2e-apk-${{ hashFiles('src/**', 'modules/**', 'assets/**', 'app.json', 'package-lock.json', 'eas.json') }}
 
       - name: Activar KVM
         run: |
@@ -69,6 +85,9 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 8192M
           script: bash scripts/e2e-run.sh
 
       - name: Borrar la cuenta efímera y sus hogares (por si un flujo falló antes de borrarla)
