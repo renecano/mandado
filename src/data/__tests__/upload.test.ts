@@ -102,8 +102,46 @@ describe('planWrite · Fase 2', () => {
     });
   });
 
+  it('item_comments: se sube el texto sin autor (lo pone el servidor) y solo se puede borrar', () => {
+    expect(
+      planWrite(
+        entry('PUT', 'item_comments', {
+          item_id: 'i',
+          household_id: 'h',
+          body: 'hola',
+          author_id: 'otro',
+          created_at: 'x',
+        }),
+      ),
+    ).toEqual({
+      kind: 'insert',
+      table: 'item_comments',
+      row: { id: 'row-1', item_id: 'i', household_id: 'h', body: 'hola' },
+    });
+    expect(
+      planWrite(entry('PATCH', 'item_comments', { deleted_at: 't', body: 'editado' })),
+    ).toEqual({
+      kind: 'update',
+      table: 'item_comments',
+      id: 'row-1',
+      patch: { deleted_at: 't' },
+    });
+    expect(planWrite(entry('PATCH', 'item_comments', { body: 'editado' }))).toBeNull();
+  });
+
+  it('activity_log no se sube nunca', () => {
+    expect(planWrite(entry('PUT', 'activity_log', { kind: 'item_added' }))).toBeNull();
+    expect(planWrite(entry('PATCH', 'activity_log', { kind: 'item_added' }))).toBeNull();
+  });
+
   it('el borrado físico no se sube en ninguna tabla nueva', () => {
-    for (const table of ['stores', 'item_stores', 'store_trips', 'notification_prefs']) {
+    for (const table of [
+      'stores',
+      'item_stores',
+      'store_trips',
+      'notification_prefs',
+      'item_comments',
+    ]) {
       expect(planWrite(entry('DELETE', table))).toBeNull();
     }
   });

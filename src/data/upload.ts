@@ -27,6 +27,8 @@ const INSERT_COLUMNS: Record<string, readonly string[]> = {
   item_stores: ['item_id', 'store_id', 'household_id', 'price', 'price_date', 'deleted_at'],
   store_trips: ['household_id', 'store_id'],
   notification_prefs: ['items_added', 'store_trips', 'comments'],
+  // author_id lo fija el servidor (default auth.uid(); la RLS exige que sea quien sube).
+  item_comments: ['item_id', 'household_id', 'body'],
 };
 
 /**
@@ -59,6 +61,8 @@ const PATCH_COLUMNS: Record<string, readonly string[]> = {
   item_stores: ['price', 'price_date', 'deleted_at'],
   store_trips: ['ended_at'],
   notification_prefs: ['items_added', 'store_trips', 'comments'],
+  // Un comentario solo se puede borrar (no se edita).
+  item_comments: ['deleted_at'],
 };
 
 export type PlannedWrite =

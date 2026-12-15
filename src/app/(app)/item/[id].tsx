@@ -1,5 +1,5 @@
 import { usePowerSync, useQuery } from '@powersync/react';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
@@ -144,6 +144,11 @@ function ItemForm({ item }: { item: Item }) {
         onChangeText={setNote}
         maxLength={280}
         multiline
+      />
+      <Button
+        variant="secondary"
+        label={t('comments.button')}
+        onPress={() => router.push({ pathname: '/comments/[itemId]', params: { itemId: item.id } })}
       />
       <ItemStoresSection itemId={item.id} householdId={item.household_id} unit={unit} />
       <Button label={t('common.save')} onPress={save} />

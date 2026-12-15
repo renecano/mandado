@@ -125,14 +125,33 @@ Una fila por (artículo, tienda). `id` determinista (XOR de los dos uuid).
 
 ### Internas del reparto de avisos (F2, no se sincronizan ni se exponen)
 
-`push_tokens(token, user_id, platform)`, `notification_outbox(kind, group_key, household_id, actor_id, item_id, store_id, quiet_seconds, claimed_at, attempts)` y `push_receipts(ticket_id, token)`. Solo las RPC `register_push_token` / `unregister_push_token` son accesibles para el cliente.
+`push_tokens(token, user_id, platform)`, `notification_outbox(kind, group_key, household_id, actor_id, item_id, comment_id, store_id, quiet_seconds, claimed_at, attempts)` y `push_receipts(ticket_id, token)`. Solo las RPC `register_push_token` / `unregister_push_token` son accesibles para el cliente.
 
 ## Fases posteriores (diseño, sin migrar)
 
-### Fase 3 — conversación e historial
+### Fase 3 — conversación e historial (migrada)
 
-- `item_comments(id, item_id, household_id, author_id, parent_id, body, created_at, deleted_at)`
-- `activity_log(id, household_id, actor_id, entity, entity_id, action, payload jsonb, created_at)` — append-only, escrito por triggers
+#### `item_comments` (F3)
+
+| Columna                | Tipo        | Notas                                                              |
+| ---------------------- | ----------- | ------------------------------------------------------------------ |
+| id                     | uuid PK     | generado en el cliente                                             |
+| item_id                | uuid        | FK a `items` (se borra con el artículo)                            |
+| household_id           | uuid        | lo fija el trigger a partir del artículo (el cliente no decide)    |
+| author_id              | uuid        | por defecto `auth.uid()`; la RLS exige que sea quien sube          |
+| body                   | text        | 1–1000 caracteres tras recortar espacios                           |
+| created_at, updated_at | timestamptz |                                                                    |
+| deleted_at             | timestamptz | borrado lógico; solo quien escribió lo pone y no se puede deshacer |
+
+Solo se agrega y se borra: el permiso de columna sobre `update` es únicamente `deleted_at`, así que el texto no se edita (un trigger lo exige también por si cambian los permisos). Sin hilos anidados: es una conversación plana por artículo.
+
+#### `activity_log` (F3)
+
+`id`, `household_id`, `actor_id` (nulo si la persona eliminó su cuenta), `kind` (`item_added`, `item_bought`, `item_deleted`, `item_restored`, `comment_added`, `store_trip`), `item_id`/`item_name`, `store_id`/`store_name` (nombres al momento del hecho) y `created_at`.
+
+**Solo lo escriben triggers del servidor** (`SECURITY DEFINER`, la función `log_activity` no es ejecutable por el cliente). El cliente tiene `select` y nada más: no hay `insert`, `update` ni `delete`, y la tabla no está en `UPLOADABLE_TABLES`. La autoría sale de `added_by`, `bought_by`, `deleted_by`, `author_id` y `user_id`, que a su vez salen de `auth.uid()`, no del cuerpo de la petición. Se conservan 90 días (`purge_activity`, diario con pg_cron).
+
+Limpiar lo ya comprado no se anota como "borró": la compra ya quedó registrada.
 
 ### Fase 4 — tickets
 

@@ -111,6 +111,34 @@ const notification_prefs = new Table({
   updated_at: column.text,
 });
 
+const item_comments = new Table(
+  {
+    item_id: column.text,
+    household_id: column.text,
+    author_id: column.text,
+    body: column.text,
+    created_at: column.text,
+    updated_at: column.text,
+    deleted_at: column.text,
+  },
+  { indexes: { item: ['item_id'], household: ['household_id'] } },
+);
+
+// Solo lectura: lo escriben triggers del servidor (no está en UPLOADABLE_TABLES).
+const activity_log = new Table(
+  {
+    household_id: column.text,
+    actor_id: column.text,
+    kind: column.text,
+    item_id: column.text,
+    item_name: column.text,
+    store_id: column.text,
+    store_name: column.text,
+    created_at: column.text,
+  },
+  { indexes: { household: ['household_id'] } },
+);
+
 export const AppSchema = new Schema({
   profiles,
   households,
@@ -121,6 +149,8 @@ export const AppSchema = new Schema({
   item_stores,
   store_trips,
   notification_prefs,
+  item_comments,
+  activity_log,
 });
 
 /** Tablas que el cliente puede escribir y subir (el resto es solo lectura local). */
@@ -132,5 +162,6 @@ export const UPLOADABLE_TABLES = [
   'item_stores',
   'store_trips',
   'notification_prefs',
+  'item_comments',
 ] as const;
 export type UploadableTable = (typeof UPLOADABLE_TABLES)[number];

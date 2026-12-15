@@ -165,6 +165,9 @@ export default function ListScreen() {
             item={item}
             onToggle={(it) => void setBought(db, it.id, it.status !== 'bought', userId)}
             onEdit={(it) => router.push({ pathname: '/item/[id]', params: { id: it.id } })}
+            onComments={(it) =>
+              router.push({ pathname: '/comments/[itemId]', params: { itemId: it.id } })
+            }
           />
         )}
         ListFooterComponent={

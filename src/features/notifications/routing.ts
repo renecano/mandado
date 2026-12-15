@@ -10,7 +10,7 @@ type Db = Pick<CommonPowerSyncDatabase, 'getOptional'>;
  */
 export async function hrefForNotification(db: Db, data: unknown): Promise<Href | null> {
   if (typeof data !== 'object' || data === null) return null;
-  const { type, householdId, storeId } = data as Record<string, unknown>;
+  const { type, householdId, storeId, itemId } = data as Record<string, unknown>;
   if (typeof householdId !== 'string' || !UUID.test(householdId)) return null;
 
   if (type === 'store_trip' && typeof storeId === 'string' && UUID.test(storeId)) {
@@ -18,6 +18,9 @@ export async function hrefForNotification(db: Db, data: unknown): Promise<Href |
       pathname: '/shop/[householdId]/[storeId]',
       params: { householdId, storeId },
     } as Href;
+  }
+  if (type === 'comment' && typeof itemId === 'string' && UUID.test(itemId)) {
+    return { pathname: '/comments/[itemId]', params: { itemId } } as Href;
   }
   if (type === 'items_added' || type === 'comment') {
     const list = await db.getOptional<{ id: string }>(
