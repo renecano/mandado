@@ -1,6 +1,6 @@
 # ADR 0009 — Identidad visual (ícono, splash, color)
 
-- Estado: **propuesta, esperando elección del dueño del proyecto.** No se ha aplicado nada: los íconos actuales del repo siguen siendo los provisionales.
+- Estado: **dirección C elegida (2026-12-15); falta escoger una de tres variantes.** No se ha aplicado nada: los íconos actuales del repo siguen siendo los provisionales.
 - Fecha: 2026-12-19
 
 ## Contexto
@@ -35,4 +35,14 @@ Para publicar en Google Play hacen falta ícono adaptable (primer plano, fondo y
 
 ## Decisión
 
-Pendiente.
+Dirección **C** (monograma con asa). Los tres bocetos de arriba se descartaron por genéricos y se trabajaron tres variantes nuevas, con una M dibujada a medida (postes de 52 en una cuadrícula de 512, picos planos, valle con muesca), el asa integrada a los postes, profundidad sutil (degradado, filo de luz y sombra suave) y revisadas a 48 px sobre fondos claro y oscuro:
+
+| Variante                                                                  | Idea                                                                              |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **C1 asa afinada** ([svg](../identidad/c1-asa-afinada.svg))               | M nítida; el asa nace del borde exterior de cada poste y se adelgaza hacia arriba |
+| **C2 cinta plegada** ([svg](../identidad/c2-cinta-plegada.svg))           | Arco más bajo y ancho; la V se lee como un pliegue de cinta con dos tonos         |
+| **C3 canasta con remaches** ([svg](../identidad/c3-canasta-remaches.svg)) | Postes abiertos hacia arriba como canasta y asa delgada y alta unida con remaches |
+
+Hoja comparativa (mosaico oscuro y claro, y 48 px sobre fondo claro y oscuro): [`variantes-c.png`](../identidad/variantes-c.png).
+
+Pendiente: elegir variante. Al aplicarla se generan los PNG del ícono, el adaptativo, el monocromo, el splash y el ícono de notificación con `sharp`, y se revisa el contraste.
