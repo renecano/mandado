@@ -190,6 +190,18 @@ const purchases = new Table(
   { indexes: { household: ['household_id', 'item_key', 'purchased_on'] } },
 );
 
+const restock_dismissals = new Table(
+  {
+    household_id: column.text,
+    item_key: column.text,
+    item_name: column.text,
+    dismissed_by: column.text,
+    dismissed_on: column.text,
+    created_at: column.text,
+  },
+  { indexes: { household: ['household_id', 'item_key'] } },
+);
+
 export const AppSchema = new Schema({
   profiles,
   households,
@@ -205,6 +217,7 @@ export const AppSchema = new Schema({
   receipts,
   receipt_lines,
   purchases,
+  restock_dismissals,
 });
 
 /** Tablas que el cliente puede escribir y subir (el resto es solo lectura local). */
@@ -219,5 +232,6 @@ export const UPLOADABLE_TABLES = [
   'item_comments',
   'receipts',
   'receipt_lines',
+  'restock_dismissals',
 ] as const;
 export type UploadableTable = (typeof UPLOADABLE_TABLES)[number];

@@ -9,6 +9,8 @@ type Props = {
   disabled?: boolean;
   loading?: boolean;
   accessibilityHint?: string;
+  /** Si el texto visible es ambiguo ('Agregar' repetido), el nombre completo para lector de pantalla. */
+  accessibilityLabel?: string;
 };
 
 export function Button({
@@ -18,6 +20,7 @@ export function Button({
   disabled,
   loading,
   accessibilityHint,
+  accessibilityLabel,
 }: Props) {
   const theme = useTheme();
   const bg =
@@ -27,7 +30,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       disabled={inactive}
