@@ -1,7 +1,5 @@
 import { supabase } from '@/lib/supabase';
 
-import { webInviteLink } from './links';
-
 export type Invitation = { id: string; code: string; expires_at: string };
 
 export type AcceptStatus =
@@ -33,13 +31,8 @@ export function parseInviteLink(url: string): string | null {
   return code ? code.toUpperCase() : null;
 }
 
-export function inviteShareMessage(
-  householdName: string,
-  code: string,
-  webBase: string | undefined = process.env.EXPO_PUBLIC_INVITE_WEB_BASE,
-): string {
-  const link = webBase ? webInviteLink(webBase, code) : inviteLink(code);
-  return `Te invito a "${householdName}" en Mandado. Código: ${code}\n${link}`;
+export function inviteShareMessage(householdName: string, code: string): string {
+  return `Te invito a "${householdName}" en Mandado. Código: ${code}\n${inviteLink(code)}`;
 }
 
 export async function createInvitation(householdId: string): Promise<Invitation> {

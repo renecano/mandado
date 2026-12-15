@@ -1,6 +1,6 @@
 -- Fase 6 · Borrar la cuenta (requisito de las tiendas de apps)
 --
--- Qué se borra y qué se conserva (decisión documentada en docs/PRIVACIDAD.md):
+-- Qué se borra y qué se conserva (decisión documentada en docs/DATOS.md):
 --   * Se BORRA lo personal: la cuenta, el perfil, la pertenencia a hogares, los tokens de aviso y
 --     preferencias, sus avisos de "voy a", sus descartes de sugerencias.
 --   * Los hogares en los que era la ÚNICA persona se borran completos (listas, artículos,
