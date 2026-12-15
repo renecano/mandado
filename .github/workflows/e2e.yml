@@ -94,6 +94,7 @@ jobs:
         if: always()
         run: |
           if [ -f e2e-out/demo.mp4 ]; then
+            command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg
             ffmpeg -loglevel error -y -i e2e-out/demo.mp4 \
               -vf "setpts=PTS/2,fps=8,scale=300:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
               e2e-out/demo.gif
