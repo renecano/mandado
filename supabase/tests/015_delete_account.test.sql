@@ -74,7 +74,9 @@ insert into public.item_comments (item_id, household_id, body) values ('aaaaaaaa
 select tests.as_admin();
 
 -- ============================================================ antes de borrar
+select tests.as_anon();
 select throws_ok($$ select public.delete_my_account() $$, '42501', null, 'sin sesión no se puede borrar una cuenta');
+select tests.as_admin();
 
 -- ============================================================ Ana borra su cuenta
 select tests.as_user('00000000-0000-0000-0000-0000000000a1');
