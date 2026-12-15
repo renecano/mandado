@@ -121,16 +121,32 @@ export default function ListScreen() {
         {list ? <ActiveTripsBanner householdId={list.household_id} userId={userId} /> : null}
         <AddItemBar onSubmit={add} />
         {list ? (
-          <Button
-            variant="secondary"
-            label={t('trip.button')}
-            onPress={() =>
-              router.push({
-                pathname: '/shop/[householdId]',
-                params: { householdId: list.household_id },
-              })
-            }
-          />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flex: 1 }}>
+              <Button
+                variant="secondary"
+                label={t('trip.button')}
+                onPress={() =>
+                  router.push({
+                    pathname: '/shop/[householdId]',
+                    params: { householdId: list.household_id },
+                  })
+                }
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                variant="secondary"
+                label={t('receipts.scan')}
+                onPress={() =>
+                  router.push({
+                    pathname: '/tickets/[householdId]',
+                    params: { householdId: list.household_id },
+                  })
+                }
+              />
+            </View>
+          </View>
         ) : null}
       </View>
 

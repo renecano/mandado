@@ -5,6 +5,7 @@ export const ACTIVITY_KINDS = [
   'item_restored',
   'comment_added',
   'store_trip',
+  'receipt_added',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -22,12 +23,17 @@ const VERB: Record<ActivityKind, string> = {
   item_restored: 'recuperó',
   comment_added: 'comentó en',
   store_trip: 'va a',
+  receipt_added: 'registró un ticket de',
 };
 
 /** "Ana agregó Leche", "Beto va a Costco". Sin nombre (cuenta eliminada) dice "Alguien". */
 export function describeActivity(entry: Entry): string {
   const who = entry.actor_name?.trim() || 'Alguien';
-  const what = entry.kind === 'store_trip' ? entry.store_name : entry.item_name;
+  const what =
+    entry.kind === 'store_trip' || entry.kind === 'receipt_added'
+      ? entry.store_name
+      : entry.item_name;
+  if (entry.kind === 'receipt_added' && !what?.trim()) return `${who} registró un ticket`;
   return `${who} ${VERB[entry.kind]} ${what?.trim() || '…'}`;
 }
 

@@ -137,6 +137,13 @@ export default function HouseholdDetail() {
       />
       <Button
         variant="secondary"
+        label={t('receipts.open')}
+        onPress={() =>
+          router.push({ pathname: '/tickets/[householdId]', params: { householdId: id } })
+        }
+      />
+      <Button
+        variant="secondary"
         label={t('activity.open')}
         onPress={() =>
           router.push({ pathname: '/activity/[householdId]', params: { householdId: id } })

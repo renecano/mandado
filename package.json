@@ -60,7 +60,9 @@
     "bench:latency": "tsx scripts/bench-latency.ts",
     "bench:offline": "tsx scripts/bench-offline.ts",
     "bench:cleanup": "tsx --tsconfig tsconfig.json scripts/cleanup-bench.ts",
-    "check:isolation": "tsx scripts/check-isolation.ts"
+    "check:isolation": "tsx scripts/check-isolation.ts",
+    "eval:split": "tsx --tsconfig tsconfig.json scripts/split-ocr-dump.ts",
+    "eval:tickets": "tsx --tsconfig tsconfig.json scripts/eval-tickets.ts"
   },
   "private": true,
   "license": "MIT"
