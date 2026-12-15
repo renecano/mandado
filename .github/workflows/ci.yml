@@ -22,6 +22,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Edge Functions (tipos de Deno)
+        run: deno check supabase/functions/send-notifications/index.ts
       - run: npm run format:check
       - run: npm run test:ci
       - name: Pruebas de datos (SQLite real con el SDK de PowerSync)

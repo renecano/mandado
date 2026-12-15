@@ -1,13 +1,15 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { incrementQuantity, restoreItem, softDeleteItem, updateItem } from '@/data/itemsRepo';
 import { planItemSave } from '@/features/items/editPlan';
+import { ItemStoresSection } from '@/features/stores/components/ItemStoresSection';
 import { formatQuantity, parseQuantity } from '@/features/items/format';
 import {
   CATEGORIES,
@@ -21,7 +23,7 @@ import {
 import { useUndo } from '@/features/undo/UndoProvider';
 import { t } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
-import { MIN_TOUCH, useTheme } from '@/lib/theme';
+import { useTheme } from '@/lib/theme';
 
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,39 +32,6 @@ export default function ItemScreen() {
   if (!item) return null;
   // `key` reinicia el formulario si cambia el artículo.
   return <ItemForm key={item.id} item={item} />;
-}
-
-function Chip({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={label}
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={{
-        minHeight: MIN_TOUCH,
-        minWidth: MIN_TOUCH,
-        paddingHorizontal: 14,
-        borderRadius: 22,
-        borderWidth: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderColor: selected ? theme.primary : theme.border,
-        backgroundColor: selected ? theme.primary : theme.surface,
-      }}
-    >
-      <Text style={{ color: selected ? theme.onPrimary : theme.text, fontSize: 16 }}>{label}</Text>
-    </Pressable>
-  );
 }
 
 function ItemForm({ item }: { item: Item }) {
@@ -176,6 +145,7 @@ function ItemForm({ item }: { item: Item }) {
         maxLength={280}
         multiline
       />
+      <ItemStoresSection itemId={item.id} householdId={item.household_id} unit={unit} />
       <Button label={t('common.save')} onPress={save} />
       <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />
       <Button

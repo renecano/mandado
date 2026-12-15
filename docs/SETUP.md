@@ -46,6 +46,30 @@ Android no entrega notificaciones sin FCM. Son tres archivos/credenciales distin
 5. Súbela a Expo: en <https://expo.dev> → proyecto `mandado` → _Credentials_ → _Android_ → identificador `mx.mandado.app` → _FCM V1 service account key_ → _Add a service account key_ → sube el `.json` del paso 4. (Por consola: `npx eas-cli@latest credentials` → Android → _Google Service Account_ → _Manage your Google Service Account Key for Push Notifications (FCM V1)_.)
 6. Borra el `.json` de tu carpeta de descargas cuando termines.
 
+## 1c. Despertador de avisos (Fase 2, una vez)
+
+La migración `20261215000011_push_notifications.sql` programa un trabajo de `pg_cron` que, cuando hay avisos vencidos, llama a la Edge Function `send-notifications`. La URL y la llave de esa llamada se guardan en Vault (no en el repo, porque cambian por entorno):
+
+1. Despliega la función (lo hace quien administra el proyecto, con la sesión de `supabase login`):
+
+   ```bash
+   npx supabase functions deploy send-notifications --use-api --project-ref <ref-del-proyecto>
+   ```
+
+2. En Supabase → _SQL Editor_ → _New query_ pega esto, cambiando solo `<ANON_KEY>` por la llave **anon / publishable** de _Project Settings → API_ (la misma de `EXPO_PUBLIC_SUPABASE_ANON_KEY`), y pulsa _Run_:
+
+   ```sql
+   select vault.create_secret(
+     'https://<ref-del-proyecto>.supabase.co/functions/v1/send-notifications', 'push_function_url');
+   select vault.create_secret('<ANON_KEY>', 'push_function_key');
+   ```
+
+   Si más adelante cambias la llave: _Project Settings → Vault_ → editar el secreto `push_function_key`.
+
+3. Comprueba que corre: _Database → Cron Jobs_ muestra `mandado-dispatch-notifications` cada 30 segundos, y _Edge Functions → send-notifications → Logs_ muestra una línea `dispatch` cuando hay avisos.
+
+Sin los dos secretos el despertador simplemente no hace nada (la base y la app siguen funcionando).
+
 ## 2. PowerSync (plan gratuito)
 
 1. Crea cuenta en <https://dashboard.powersync.com>, un proyecto y una instancia (Cloud).

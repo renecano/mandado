@@ -11,6 +11,104 @@ const entry = (
   opData: opData as never,
 });
 
+describe('planWrite · Fase 2', () => {
+  it('item_stores: el PUT se mezcla (ids deterministas) y solo lleva columnas escribibles', () => {
+    const w = planWrite(
+      entry('PUT', 'item_stores', {
+        item_id: 'i',
+        store_id: 's',
+        household_id: 'h',
+        price: 38.5,
+        price_date: '2026-12-10',
+        price_by: 'forjado',
+        created_at: 'x',
+      }),
+    );
+    expect(w).toEqual({
+      kind: 'insert',
+      table: 'item_stores',
+      merge: true,
+      row: {
+        id: 'row-1',
+        item_id: 'i',
+        store_id: 's',
+        household_id: 'h',
+        price: 38.5,
+        price_date: '2026-12-10',
+      },
+    });
+  });
+
+  it('item_stores: el PATCH del precio solo sube precio, fecha y borrado', () => {
+    const w = planWrite(
+      entry('PATCH', 'item_stores', { price: 41, price_date: '2026-12-15', store_id: 'otra' }),
+    );
+    expect(w).toEqual({
+      kind: 'update',
+      table: 'item_stores',
+      id: 'row-1',
+      patch: { price: 41, price_date: '2026-12-15' },
+    });
+  });
+
+  it('stores: no se sube created_by (lo pone el servidor)', () => {
+    const w = planWrite(
+      entry('PUT', 'stores', {
+        household_id: 'h',
+        name: 'Tianguis',
+        kind: 'mercado',
+        created_by: 'otro',
+        slug: 'costco',
+      }),
+    );
+    expect(w).toEqual({
+      kind: 'insert',
+      table: 'stores',
+      row: { id: 'row-1', household_id: 'h', name: 'Tianguis', kind: 'mercado' },
+    });
+  });
+
+  it('store_trips: no se sube user_id y solo se puede terminar el viaje', () => {
+    expect(
+      planWrite(entry('PUT', 'store_trips', { household_id: 'h', store_id: 's', user_id: 'x' })),
+    ).toEqual({
+      kind: 'insert',
+      table: 'store_trips',
+      row: { id: 'row-1', household_id: 'h', store_id: 's' },
+    });
+    expect(planWrite(entry('PATCH', 'store_trips', { ended_at: 't', store_id: 'otra' }))).toEqual({
+      kind: 'update',
+      table: 'store_trips',
+      id: 'row-1',
+      patch: { ended_at: 't' },
+    });
+  });
+
+  it('notification_prefs: los 0/1 de SQLite viajan como boolean', () => {
+    expect(
+      planWrite(
+        entry('PUT', 'notification_prefs', { items_added: 0, store_trips: 1, comments: 1 }),
+      ),
+    ).toEqual({
+      kind: 'insert',
+      table: 'notification_prefs',
+      row: { id: 'row-1', items_added: false, store_trips: true, comments: true },
+    });
+    expect(planWrite(entry('PATCH', 'notification_prefs', { store_trips: 0 }))).toEqual({
+      kind: 'update',
+      table: 'notification_prefs',
+      id: 'row-1',
+      patch: { store_trips: false },
+    });
+  });
+
+  it('el borrado físico no se sube en ninguna tabla nueva', () => {
+    for (const table of ['stores', 'item_stores', 'store_trips', 'notification_prefs']) {
+      expect(planWrite(entry('DELETE', table))).toBeNull();
+    }
+  });
+});
+
 describe('planWrite', () => {
   it('PUT de items → insert solo con columnas escribibles', () => {
     const w = planWrite(

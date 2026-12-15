@@ -22,6 +22,23 @@ const INSERT_COLUMNS: Record<string, readonly string[]> = {
     'bought_at',
     'deleted_at',
   ],
+  // Fase 2. created_by / user_id / price_by los pone el servidor (default auth.uid() o trigger).
+  stores: ['household_id', 'name', 'kind', 'deleted_at'],
+  item_stores: ['item_id', 'store_id', 'household_id', 'price', 'price_date', 'deleted_at'],
+  store_trips: ['household_id', 'store_id'],
+  notification_prefs: ['items_added', 'store_trips', 'comments'],
+};
+
+/**
+ * Filas cuyo id es determinista (mismo artículo + misma tienda desde dos teléfonos): la segunda
+ * inserción se mezcla con la primera en lugar de descartarse, para no perder el precio que
+ * puso la segunda persona.
+ */
+const MERGE_ON_INSERT: ReadonlySet<string> = new Set(['item_stores']);
+
+/** SQLite guarda los booleanos como 0/1; Postgres los espera como boolean. */
+const BOOLEAN_COLUMNS: Record<string, readonly string[]> = {
+  notification_prefs: ['items_added', 'store_trips', 'comments'],
 };
 
 const PATCH_COLUMNS: Record<string, readonly string[]> = {
@@ -38,10 +55,14 @@ const PATCH_COLUMNS: Record<string, readonly string[]> = {
     'bought_at',
     'deleted_at',
   ],
+  stores: ['name', 'kind', 'deleted_at'],
+  item_stores: ['price', 'price_date', 'deleted_at'],
+  store_trips: ['ended_at'],
+  notification_prefs: ['items_added', 'store_trips', 'comments'],
 };
 
 export type PlannedWrite =
-  | { kind: 'insert'; table: string; row: Record<string, unknown> }
+  | { kind: 'insert'; table: string; row: Record<string, unknown>; merge?: boolean }
   | { kind: 'update'; table: string; id: string; patch: Record<string, unknown> }
   | { kind: 'increment'; table: 'items'; id: string; delta: number; opId: string }
   | { kind: 'restore'; table: 'items'; id: string };
@@ -68,6 +89,15 @@ function pick(data: Record<string, unknown> | undefined, columns: readonly strin
   return out;
 }
 
+function toPostgresTypes(table: string, row: Record<string, unknown>) {
+  for (const column of BOOLEAN_COLUMNS[table] ?? []) {
+    if (column in row && row[column] !== null && row[column] !== undefined) {
+      row[column] = Boolean(row[column]);
+    }
+  }
+  return row;
+}
+
 /** Traduce una operación de la cola a una escritura; null si no está permitida (se descarta). */
 export function planWrite(
   entry: Pick<CrudEntry, 'op' | 'table' | 'id' | 'opData' | 'metadata'>,
@@ -76,7 +106,10 @@ export function planWrite(
   if (entry.op === 'PUT') {
     const cols = INSERT_COLUMNS[entry.table];
     if (!cols) return null;
-    return { kind: 'insert', table: entry.table, row: { id: entry.id, ...pick(data, cols) } };
+    const row = toPostgresTypes(entry.table, { id: entry.id, ...pick(data, cols) });
+    return MERGE_ON_INSERT.has(entry.table)
+      ? { kind: 'insert', table: entry.table, row, merge: true }
+      : { kind: 'insert', table: entry.table, row };
   }
   if (entry.op === 'PATCH') {
     if (entry.metadata) {
@@ -89,7 +122,7 @@ export function planWrite(
     }
     const cols = PATCH_COLUMNS[entry.table];
     if (!cols) return null;
-    const patch = pick(data, cols);
+    const patch = toPostgresTypes(entry.table, pick(data, cols));
     if (Object.keys(patch).length === 0) return null;
     return { kind: 'update', table: entry.table, id: entry.id, patch };
   }
@@ -119,8 +152,9 @@ export async function applyWrite(
 
 function send(client: SupabaseClient, w: PlannedWrite) {
   if (w.kind === 'insert') {
-    // ON CONFLICT DO NOTHING: reintentar tras una subida parcial es idempotente.
-    return client.from(w.table).upsert(w.row, { onConflict: 'id', ignoreDuplicates: true });
+    // ON CONFLICT DO NOTHING: reintentar tras una subida parcial es idempotente. Con `merge`
+    // (ids deterministas) la fila existente se actualiza con las columnas mandadas.
+    return client.from(w.table).upsert(w.row, { onConflict: 'id', ignoreDuplicates: !w.merge });
   }
   if (w.kind === 'increment') {
     return client.rpc('increment_item_quantity', {

@@ -36,8 +36,11 @@ const SIGNED_OUT: SessionState = { ...INITIAL_SESSION, loading: false };
 export function SessionProvider({
   children,
   localStore,
+  onBeforeSignOut,
 }: {
   children: ReactNode;
+  /** Se llama (con la sesión todavía válida) al cerrar sesión; no debe tardar ni fallar. */
+  onBeforeSignOut?: () => Promise<void>;
   localStore: LocalStore;
 }) {
   const [state, setState] = useState<SessionState>(INITIAL_SESSION);
@@ -128,6 +131,7 @@ export function SessionProvider({
   const signOut = useCallback(async () => {
     signingOut.current = true;
     try {
+      await onBeforeSignOut?.().catch(() => undefined);
       // `local`: cierra este teléfono aunque no haya red.
       await supabase.auth.signOut({ scope: 'local' });
       await enqueue(async () => {
@@ -140,7 +144,7 @@ export function SessionProvider({
     } finally {
       signingOut.current = false;
     }
-  }, [enqueue, localStore]);
+  }, [enqueue, localStore, onBeforeSignOut]);
 
   const confirmAccountSwitch = useCallback(
     () =>
