@@ -1,0 +1,70 @@
+name: Mediciones (WebSocket)
+
+# Manual. Corre contra el proyecto de desarrollo de Supabase y la instancia de PowerSync, con cuentas y hogares
+# efímeros (mandado-bench-*@example.test) que se borran al terminar. Necesita secretos del repositorio:
+#   MANDADO_SUPABASE_URL, MANDADO_SUPABASE_ANON_KEY, MANDADO_POWERSYNC_URL, MANDADO_SUPABASE_SERVICE_ROLE_KEY
+# La llave service_role solo se usa aquí para crear y borrar cuentas de prueba; no llega a ninguna app.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench
+  cancel-in-progress: false
+
+jobs:
+  bench:
+    name: latencia, offline y aislamiento
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Solo la persona dueña del repositorio puede gastar los secretos.
+    if: github.actor == github.repository_owner
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.MANDADO_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.MANDADO_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_POWERSYNC_URL: ${{ secrets.MANDADO_POWERSYNC_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.MANDADO_SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Latencia entre dos clientes (WebSocket)
+        id: latency
+        continue-on-error: true
+        run: npm run bench:latency
+      - name: Offline y reconexión
+        id: offline
+        continue-on-error: true
+        run: npm run bench:offline
+      - name: Aislamiento entre hogares
+        id: isolation
+        continue-on-error: true
+        run: npm run check:isolation
+      - name: Limpiar restos
+        if: always()
+        run: npm run bench:cleanup
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-mediciones
+          path: docs/results/
+          if-no-files-found: warn
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo "### Mediciones"
+            echo "- latencia: \`${{ steps.latency.outcome }}\`"
+            echo "- offline: \`${{ steps.offline.outcome }}\`"
+            echo "- aislamiento: \`${{ steps.isolation.outcome }}\`"
+            echo
+            echo "Las cifras salen en los JSON del artefacto \`resultados-mediciones\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Falla si alguna medición falló
+        if: steps.latency.outcome != 'success' || steps.offline.outcome != 'success' || steps.isolation.outcome != 'success'
+        run: exit 1

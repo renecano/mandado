@@ -60,6 +60,8 @@
     "bench:latency": "tsx scripts/bench-latency.ts",
     "bench:offline": "tsx scripts/bench-offline.ts",
     "bench:cleanup": "tsx --tsconfig tsconfig.json scripts/cleanup-bench.ts",
+    "measure:phone": "tsx --tsconfig tsconfig.json scripts/measure-phone.ts",
+    "e2e:users": "tsx --tsconfig tsconfig.json scripts/e2e-users.ts",
     "check:isolation": "tsx scripts/check-isolation.ts",
     "backtest:restock": "tsx --tsconfig tsconfig.json scripts/backtest-restock.ts",
     "eval:split": "tsx --tsconfig tsconfig.json scripts/split-ocr-dump.ts",

@@ -1,0 +1,61 @@
+# Recorrido principal en tema claro. Variables: E2E_EMAIL, E2E_PASSWORD (las crea scripts/e2e-users.ts).
+appId: mx.mandado.app
+---
+- clearState
+- launchApp
+- assertVisible: 'Entra a Mandado'
+- takeScreenshot: 01-iniciar-sesion
+- tapOn:
+    id: e2e-email
+- inputText: ${E2E_EMAIL}
+- tapOn:
+    id: e2e-password
+- inputText: ${E2E_PASSWORD}
+- hideKeyboard
+- tapOn: 'E2E entrar'
+- extendedWaitUntil:
+    visible: 'Aún no tienes hogares.*'
+    timeout: 60000
+- takeScreenshot: 02-inicio-vacio
+
+# Crear hogar
+- tapOn: 'Crear hogar'
+- tapOn: 'Familia Pérez'
+- inputText: 'Casa E2E'
+- hideKeyboard
+- tapOn: 'Guardar'
+- extendedWaitUntil:
+    visible: 'Casa E2E'
+    timeout: 30000
+- takeScreenshot: 03-hogar
+
+# Lista: agregar y palomear
+- tapOn: 'Casa'
+- extendedWaitUntil:
+    visible: 'Agregar artículo (ej. leche)'
+    timeout: 30000
+- tapOn: 'Agregar artículo (ej. leche)'
+- inputText: 'Leche'
+- pressKey: Enter
+- tapOn: 'Agregar artículo (ej. leche)'
+- inputText: 'Huevo'
+- pressKey: Enter
+- tapOn: 'Agregar artículo (ej. leche)'
+- inputText: 'Tortillas'
+- pressKey: Enter
+- assertVisible: 'Leche'
+- assertVisible: 'Huevo'
+- takeScreenshot: 04-lista
+- tapOn: 'Marcar Leche como comprado'
+- assertVisible: 'Comprados'
+- takeScreenshot: 05-lista-palomeada
+
+# Entradas nuevas de la app
+- tapOn: 'Escanear ticket'
+- extendedWaitUntil:
+    visible: '.*[Tt]ickets.*'
+    timeout: 20000
+- takeScreenshot: 06-tickets
+- back
+- back
+- takeScreenshot: 07-hogar-de-vuelta
