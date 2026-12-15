@@ -23,8 +23,10 @@ const mockAuth = {
     return { data: { subscription: { unsubscribe: jest.fn() } } };
   }),
 };
+const mockRpc = jest.fn();
 jest.mock('@/lib/supabase', () => ({
   supabase: {
+    rpc: (...args: unknown[]) => mockRpc(...args),
     get auth() {
       return mockAuth;
     },
@@ -56,11 +58,17 @@ function Probe() {
           .filter(Boolean)
           .join(' ')}
       </Text>
-      {(['signOut', 'confirmAccountSwitch', 'cancelAccountSwitch'] as const).map((action) => (
-        <Pressable key={action} accessibilityRole="button" onPress={() => void s[action]()}>
-          <Text>{action}</Text>
-        </Pressable>
-      ))}
+      {(['signOut', 'deleteAccount', 'confirmAccountSwitch', 'cancelAccountSwitch'] as const).map(
+        (action) => (
+          <Pressable
+            key={action}
+            accessibilityRole="button"
+            onPress={() => void s[action]().catch(() => undefined)}
+          >
+            <Text>{action}</Text>
+          </Pressable>
+        ),
+      )}
     </View>
   );
 }
@@ -95,6 +103,7 @@ beforeEach(() => {
   mockSecure.clear();
   pending = 0;
   jest.clearAllMocks();
+  mockRpc.mockResolvedValue({ data: null, error: null });
   mockAuth.getSession.mockResolvedValue(noSession());
   mockAuth.signOut.mockImplementation(async () => {
     mockListener('SIGNED_OUT', null);
@@ -204,5 +213,29 @@ describe('cerrar sesión a propósito', () => {
     expect(store.wipe).toHaveBeenCalled();
     expect(state()).toBe('listo - sin-sesion');
     expect([...mockSecure.keys()]).toEqual([]);
+  });
+});
+
+describe('borrar la cuenta', () => {
+  it('borra en el servidor y luego cierra sesión y borra los datos locales', async () => {
+    phoneOfAna();
+    mockAuth.getSession.mockResolvedValue({ data: { session: session('ana') }, error: null });
+    await open();
+    await press('deleteAccount');
+    expect(mockRpc).toHaveBeenCalledWith('delete_my_account');
+    expect(store.wipe).toHaveBeenCalled();
+    expect(state()).toBe('listo - sin-sesion');
+    expect([...mockSecure.keys()]).toEqual([]);
+  });
+
+  it('si el servidor falla (sin red) no se cierra nada: la cuenta y los datos siguen', async () => {
+    phoneOfAna();
+    mockAuth.getSession.mockResolvedValue({ data: { session: session('ana') }, error: null });
+    mockRpc.mockResolvedValue({ data: null, error: { message: 'Network request failed' } });
+    await open();
+    await press('deleteAccount');
+    expect(store.wipe).not.toHaveBeenCalled();
+    expect(mockAuth.signOut).not.toHaveBeenCalled();
+    expect(state()).toBe('listo ana con-sesion');
   });
 });

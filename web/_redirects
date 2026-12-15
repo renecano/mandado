@@ -1,0 +1,2 @@
+# Cloudflare Pages / Netlify: cualquier código cae en la misma página.
+/mandado/invitar/*  /mandado/invitar/index.html  200
