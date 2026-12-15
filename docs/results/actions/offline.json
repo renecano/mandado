@@ -1,0 +1,101 @@
+{
+  "environment": {
+    "date": "2026-12-15T22:26:36.330Z",
+    "node": "v24.22.3",
+    "platform": "linux x64",
+    "cpu": "AMD EPYC 9V45 96-Core Processor (4 hilos)",
+    "ramGB": 16
+  },
+  "method": {
+    "seedItems": 30,
+    "offlineOperationsInA": 76,
+    "offlineBreakdown": {
+      "add": 40,
+      "toggle": 10,
+      "edit": 10,
+      "delete": 5,
+      "conflict": 5,
+      "sum": 6
+    },
+    "concurrentOnlineOperationsInB": 21,
+    "pendingInAAtReconnect": 76
+  },
+  "timings": {
+    "offlineWindowMs": 11598,
+    "reconnectToQueueEmptyMs": 5152,
+    "reconnectToIdenticalStateMs": 5576
+  },
+  "checks": [
+    {
+      "name": "A, B y el servidor terminan con estado idéntico",
+      "ok": true,
+      "detail": "80 filas"
+    },
+    {
+      "name": "cola de A vacía tras reconectar",
+      "ok": true
+    },
+    {
+      "name": "ninguna escritura descartada por el servidor",
+      "ok": true,
+      "detail": "0 descartadas"
+    },
+    {
+      "name": "0 pérdidas: 40 altas offline de A + 10 de B presentes",
+      "ok": true,
+      "detail": "0 faltan"
+    },
+    {
+      "name": "las altas de A llegaron a B y las de B a A",
+      "ok": true
+    },
+    {
+      "name": "palomeos offline aplicados (10)",
+      "ok": true
+    },
+    {
+      "name": "ediciones de cantidad offline aplicadas (10)",
+      "ok": true
+    },
+    {
+      "name": "borrados offline aplicados (5)",
+      "ok": true
+    },
+    {
+      "name": "E1 palomeo simultáneo: gana quien llegó primero (B)",
+      "ok": true
+    },
+    {
+      "name": "E2 editar vs borrar: queda borrado (la edición de A se guarda en la fila oculta)",
+      "ok": true
+    },
+    {
+      "name": "E3 cantidad simultánea: gana el último en llegar (A=7)",
+      "ok": true
+    },
+    {
+      "name": "E3 campos distintos no se pisan (nota de A y cantidad de B)",
+      "ok": true
+    },
+    {
+      "name": "E4 sumas concurrentes: sobreviven las 10 sumas (2 + 5·1 + 5·2)",
+      "ok": true,
+      "detail": "cantidad final 17"
+    },
+    {
+      "name": "E4 sumas con decimales (2 + 0.5 + 1)",
+      "ok": true,
+      "detail": "cantidad final 3.5"
+    },
+    {
+      "name": "deshacer borrado sincronizado: vuelve visible en B con la edición hecha mientras tanto",
+      "ok": true
+    },
+    {
+      "name": "limpiar comprados se propaga a B",
+      "ok": true,
+      "detail": "12 limpiados"
+    }
+  ],
+  "passed": true
+}
