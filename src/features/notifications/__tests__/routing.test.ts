@@ -20,6 +20,23 @@ describe('hrefForNotification', () => {
     });
   });
 
+  it('un comentario abre el hilo del artículo', async () => {
+    const ITEM = '44444444-4444-4444-8444-444444444444';
+    expect(
+      await hrefForNotification(db(null), { type: 'comment', householdId: HOUSE, itemId: ITEM }),
+    ).toEqual({ pathname: '/comments/[itemId]', params: { itemId: ITEM } });
+  });
+
+  it('un comentario con id de artículo inválido cae a la lista del hogar', async () => {
+    expect(
+      await hrefForNotification(db({ id: LIST }), {
+        type: 'comment',
+        householdId: HOUSE,
+        itemId: '../x',
+      }),
+    ).toEqual({ pathname: '/list/[id]', params: { id: LIST } });
+  });
+
   it('artículos nuevos abre la primera lista del hogar', async () => {
     expect(
       await hrefForNotification(db({ id: LIST }), { type: 'items_added', householdId: HOUSE }),

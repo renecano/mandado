@@ -14,6 +14,7 @@ import { MIN_TOUCH, useTheme } from '@/lib/theme';
 const KINDS: { key: PrefKey; label: TranslationKey; hint: TranslationKey }[] = [
   { key: 'items_added', label: 'notifications.itemsAdded', hint: 'notifications.itemsAddedHint' },
   { key: 'store_trips', label: 'notifications.storeTrips', hint: 'notifications.storeTripsHint' },
+  { key: 'comments', label: 'notifications.comments', hint: 'notifications.commentsHint' },
 ];
 
 export default function NotificationsScreen() {

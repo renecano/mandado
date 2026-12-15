@@ -24,8 +24,12 @@ const row = (over: Partial<ClaimRow> = {}): ClaimRow => ({
   store_id: null,
   store_name: null,
   store_pending: 0,
+  item_id: null,
+  item_name: null,
   item_names: ['Leche'],
   item_count: 1,
+  comment_count: 0,
+  comment_preview: null,
   recipient_id: 'beto',
   token: 'ExponentPushToken[beto]',
   event_ids: [1],
@@ -95,6 +99,48 @@ describe('composeMessage', () => {
       composeMessage(row({ ...base, store_pending: 1 })).body,
       'Ana va a Oxxo. Hay 1 pendiente ahí. ¿Falta algo más?',
     );
+  });
+
+  it('un comentario dice quién, en qué artículo y el comienzo de lo que escribió', () => {
+    const m = composeMessage(
+      row({
+        kind: 'comment',
+        item_id: 'i1',
+        item_name: 'Leche',
+        comment_count: 1,
+        comment_preview: '¿Compro la de 6?',
+        item_names: [],
+        item_count: 0,
+      }),
+    );
+    assert.equal(m.body, 'Ana en Leche: «¿Compro la de 6?»');
+    assert.deepEqual(m.data, { type: 'comment', householdId: 'h1', itemId: 'i1' });
+  });
+
+  it('varios comentarios seguidos se cuentan en un solo aviso', () => {
+    const m = composeMessage(
+      row({
+        kind: 'comment',
+        item_id: 'i1',
+        item_name: 'Leche',
+        comment_count: 3,
+        comment_preview: 'Ya la compré',
+      }),
+    );
+    assert.equal(m.body, 'Ana comentó 3 veces en Leche: «Ya la compré»');
+  });
+
+  it('un comentario muy largo se recorta en la vista previa', () => {
+    const m = composeMessage(
+      row({
+        kind: 'comment',
+        item_id: 'i1',
+        item_name: 'Leche',
+        comment_count: 1,
+        comment_preview: 'a'.repeat(300),
+      }),
+    );
+    assert.ok(m.body.length < 140);
   });
 
   it('el mensaje cabe en las reglas de Expo (data pequeña, prioridad alta, canal default)', () => {

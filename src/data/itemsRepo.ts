@@ -133,10 +133,16 @@ export async function restoreItem(db: Db, itemId: string): Promise<void> {
   );
 }
 
-export type ItemRow = Item & { added_by_name: string | null; bought_by_name: string | null };
+export type ItemRow = Item & {
+  added_by_name: string | null;
+  bought_by_name: string | null;
+  comment_count: number;
+};
 
 export const ITEMS_QUERY = `
-  SELECT i.*, a.display_name AS added_by_name, b.display_name AS bought_by_name
+  SELECT i.*, a.display_name AS added_by_name, b.display_name AS bought_by_name,
+         (SELECT COUNT(*) FROM item_comments c
+          WHERE c.item_id = i.id AND c.deleted_at IS NULL) AS comment_count
   FROM items i
   LEFT JOIN profiles a ON a.id = i.added_by
   LEFT JOIN profiles b ON b.id = i.bought_by

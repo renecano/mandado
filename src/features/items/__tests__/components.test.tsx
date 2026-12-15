@@ -71,6 +71,7 @@ const row = (over: Partial<ItemRow>): ItemRow => ({
   deleted_at: null,
   added_by_name: 'Ana',
   bought_by_name: null,
+  comment_count: 0,
   ...over,
 });
 
@@ -99,5 +100,35 @@ describe('ItemRowView', () => {
       screen.getByRole('checkbox', { name: 'Marcar Leche como pendiente', checked: true }),
     ).toBeTruthy();
     expect(screen.getByText(/Compró Beto/)).toBeTruthy();
+  });
+});
+
+describe('ItemRowView · comentarios', () => {
+  it('sin onComments no muestra el botón', async () => {
+    await render(<ItemRowView item={row({})} onToggle={jest.fn()} onEdit={jest.fn()} />);
+    expect(screen.queryByRole('button', { name: /comentarios/i })).toBeNull();
+  });
+
+  it('muestra cuántos comentarios hay y abre el hilo', async () => {
+    const onComments = jest.fn();
+    await render(
+      <ItemRowView
+        item={row({ comment_count: 3 })}
+        onToggle={jest.fn()}
+        onEdit={jest.fn()}
+        onComments={onComments}
+      />,
+    );
+    expect(screen.getByText('3')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Leche: 3 comentarios' }));
+    expect(onComments).toHaveBeenCalledWith(expect.objectContaining({ id: 'i1' }));
+  });
+
+  it('sin comentarios el botón invita a comentar y no muestra número', async () => {
+    await render(
+      <ItemRowView item={row({})} onToggle={jest.fn()} onEdit={jest.fn()} onComments={jest.fn()} />,
+    );
+    expect(screen.getByRole('button', { name: 'Comentar en Leche' })).toBeTruthy();
+    expect(screen.queryByText('0')).toBeNull();
   });
 });

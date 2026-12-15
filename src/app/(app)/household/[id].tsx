@@ -128,6 +128,21 @@ export default function HouseholdDetail() {
         </Text>
       ) : null}
 
+      <Button
+        variant="secondary"
+        label={t('trip.button')}
+        onPress={() =>
+          router.push({ pathname: '/shop/[householdId]', params: { householdId: id } })
+        }
+      />
+      <Button
+        variant="secondary"
+        label={t('activity.open')}
+        onPress={() =>
+          router.push({ pathname: '/activity/[householdId]', params: { householdId: id } })
+        }
+      />
+
       <Text
         accessibilityRole="header"
         style={{ fontSize: 20, fontWeight: '600', color: theme.text }}

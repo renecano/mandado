@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { AppSchema } from '../schema';
+import { AppSchema, UPLOADABLE_TABLES } from '../schema';
 
 const root = join(__dirname, '..', '..', '..');
 const yaml = readFileSync(join(root, 'powersync', 'sync-streams.yaml'), 'utf8');
@@ -28,6 +28,8 @@ const HOUSEHOLD_SCOPED = [
   'items',
   'item_stores',
   'store_trips',
+  'item_comments',
+  'activity_log',
 ];
 
 describe('consistencia sync ↔ esquema ↔ RLS', () => {
@@ -83,6 +85,15 @@ describe('consistencia sync ↔ esquema ↔ RLS', () => {
     );
   });
 
+  it('activity_log es solo lectura: no se sube y el cliente no tiene permisos de escritura', () => {
+    assert.ok(!UPLOADABLE_TABLES.includes('activity_log' as never));
+    assert.match(
+      sql,
+      /revoke all on public\.activity_log from anon, authenticated;\s+grant select on public\.activity_log to authenticated;/,
+    );
+    assert.doesNotMatch(sql, /grant (insert|update|delete)[^;]*on public\.activity_log/i);
+  });
+
   it('las tablas internas del reparto de avisos no se sincronizan ni se exponen', () => {
     for (const table of ['push_tokens', 'notification_outbox', 'push_receipts']) {
       assert.ok(!schemaTables.includes(table), `${table} no debe estar en el esquema local`);
@@ -99,7 +110,14 @@ describe('consistencia sync ↔ esquema ↔ RLS', () => {
   });
 
   it('las tablas que el cliente puede subir tienen RLS de escritura para miembros', () => {
-    for (const table of ['lists', 'items', 'stores', 'item_stores', 'store_trips']) {
+    for (const table of [
+      'lists',
+      'items',
+      'stores',
+      'item_stores',
+      'store_trips',
+      'item_comments',
+    ]) {
       assert.match(
         sql,
         new RegExp(`create policy \\w+ on public\\.${table}\\s+for update to authenticated`, 'i'),

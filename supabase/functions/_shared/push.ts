@@ -11,8 +11,13 @@ export type ClaimRow = {
   store_id: string | null;
   store_name: string | null;
   store_pending: number;
+  /** Solo en comentarios: el artículo del hilo. */
+  item_id: string | null;
+  item_name: string | null;
   item_names: string[];
   item_count: number;
+  comment_count: number;
+  comment_preview: string | null;
   recipient_id: string;
   token: string;
   event_ids: number[];
@@ -67,7 +72,13 @@ export function composeMessage(row: ClaimRow): PushMessage {
           } ahí. ¿Falta algo más?`
         : `${actor} va a ${store}. ¿Quieres encargarle algo?`;
   } else {
-    body = `${actor} comentó`;
+    const item = clean(row.item_name ?? 'un artículo');
+    const preview = clean(row.comment_preview ?? '', 90);
+    if (row.item_id) data.itemId = row.item_id;
+    body =
+      row.comment_count > 1
+        ? `${actor} comentó ${row.comment_count} veces en ${item}: «${preview}»`
+        : `${actor} en ${item}: «${preview}»`;
   }
   return {
     to: row.token,
