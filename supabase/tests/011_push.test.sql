@@ -289,7 +289,7 @@ values ('store_trip', 'trip:wake', '11111111-1111-1111-1111-111111111111',
         '00000000-0000-0000-0000-0000000000a1', (select id from public.stores where slug = 'oxxo'));
 select lives_ok($$ select public.dispatch_notifications() $$,
   'sin URL ni llave en Vault, el despertador no hace nada ni falla');
-select is((select count(*)::int from cron.job where jobname like 'mandado-%'), 2,
+select is((select count(*)::int from cron.job where jobname in ('mandado-dispatch-notifications', 'mandado-purge-notifications')), 2,
   'están programados el despertador (cada 30 s) y la limpieza diaria');
 
 select * from finish();
