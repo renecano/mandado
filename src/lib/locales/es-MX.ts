@@ -29,6 +29,25 @@ export const es = {
   'profile.saved': 'Perfil guardado',
   'profile.avatarLabel': 'Avatar de {name}',
   'profile.colorOption': 'Color {index}',
+  'privacy.open': 'Aviso de privacidad',
+  'account.delete.open': 'Borrar mi cuenta',
+  'account.delete.title': 'Borrar mi cuenta',
+  'account.delete.intro': 'Esto no se puede deshacer. Antes de borrar, esto es lo que pasa:',
+  'account.delete.goesAway': 'Se borra',
+  'account.delete.goesAwayBody':
+    'Tu cuenta, tu perfil, tus avisos y preferencias, tus viajes a tiendas y tus descartes de sugerencias. Tu correo se elimina de nuestros servidores.',
+  'account.delete.erased':
+    'Los hogares donde eres la única persona se borran completos, con sus listas, comentarios, tickets y compras: {names}.',
+  'account.delete.staysBehind': 'Se queda para los demás',
+  'account.delete.kept':
+    'En los hogares con más personas se queda lo que agregaste (artículos, comentarios, tickets), pero sin tu nombre. Si eras la única persona que administraba, pasa a administrar quien lleva más tiempo en el hogar: {names}.',
+  'account.delete.keptNone': 'No estás en hogares con más personas.',
+  'account.delete.pending': 'Tienes {count} cambios sin subir. Se perderán.',
+  'account.delete.needsNetwork': 'Necesitas conexión a internet para borrar tu cuenta.',
+  'account.delete.typeToConfirm': 'Escribe {word} para confirmar',
+  'account.delete.confirm': 'Borrar mi cuenta para siempre',
+  'account.delete.failed':
+    'No se pudo borrar la cuenta. Revisa tu conexión e inténtalo de nuevo; no se borró nada.',
   'home.empty': 'Aún no tienes hogares. Crea el primero o únete con un código.',
   'home.create': 'Crear hogar',
   'home.join': 'Tengo un código',

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Opción A: bolsa con palomita">
+  <rect width="512" height="512" rx="112" fill="#0F766E"/>
+  <path d="M148 205h216l18 190a24 24 0 0 1-24 26H154a24 24 0 0 1-24-26z" fill="#FAFAF7"/>
+  <path d="M200 205v-30a56 56 0 0 1 112 0v30" fill="none" stroke="#FAFAF7" stroke-width="22" stroke-linecap="round"/>
+  <path d="M206 308l38 38 66-76" fill="none" stroke="#0F766E" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

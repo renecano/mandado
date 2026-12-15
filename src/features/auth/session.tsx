@@ -146,6 +146,13 @@ export function SessionProvider({
     }
   }, [enqueue, localStore, onBeforeSignOut]);
 
+  const deleteAccount = useCallback(async () => {
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) throw new Error(error.message);
+    // La cuenta ya no existe: se cierra este teléfono y se borran sus datos locales.
+    await signOut();
+  }, [signOut]);
+
   const confirmAccountSwitch = useCallback(
     () =>
       enqueue(async () => {
@@ -168,8 +175,8 @@ export function SessionProvider({
   }, [enqueue, lose]);
 
   const value = useMemo(
-    () => ({ ...state, signOut, confirmAccountSwitch, cancelAccountSwitch }),
-    [state, signOut, confirmAccountSwitch, cancelAccountSwitch],
+    () => ({ ...state, signOut, deleteAccount, confirmAccountSwitch, cancelAccountSwitch }),
+    [state, signOut, deleteAccount, confirmAccountSwitch, cancelAccountSwitch],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

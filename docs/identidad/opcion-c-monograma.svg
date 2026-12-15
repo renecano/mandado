@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Opción C: M como canasta">
+  <rect width="512" height="512" rx="112" fill="#1C1B19"/>
+  <path d="M110 372V190a14 14 0 0 1 25-9l121 134 121-134a14 14 0 0 1 25 9v182" fill="none" stroke="#F59E0B" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M170 150a86 60 0 0 1 172 0" fill="none" stroke="#FAFAF7" stroke-width="22" stroke-linecap="round"/>
+</svg>

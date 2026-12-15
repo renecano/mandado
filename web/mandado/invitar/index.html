@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Te invitaron a Mandado</title>
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      :root {
+        --bg: #fafaf7;
+        --fg: #1c1b19;
+        --muted: #5b5750;
+        --accent: #0f766e;
+        --on: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121110;
+          --fg: #f3f1ec;
+          --muted: #b5b0a5;
+          --accent: #5eead4;
+          --on: #04201d;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          1.125rem/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      main {
+        max-width: 26rem;
+        padding: 1.5rem;
+        text-align: center;
+      }
+      .code {
+        font:
+          700 2.4rem/1.2 ui-monospace,
+          Consolas,
+          monospace;
+        letter-spacing: 0.25em;
+        margin: 1rem 0;
+      }
+      a.button {
+        display: inline-block;
+        min-height: 3rem;
+        line-height: 3rem;
+        padding: 0 1.5rem;
+        border-radius: 0.75rem;
+        background: var(--accent);
+        color: var(--on);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Te invitaron a Mandado</h1>
+      <p>
+        Mandado es la lista del súper en familia. Instala la app y escribe este código en
+        <em>Unirme a un hogar</em>:
+      </p>
+      <p class="code" id="code" aria-live="polite">······</p>
+      <p><a class="button" id="open" href="#">Abrir en la app</a></p>
+      <p class="muted">
+        Si ya tienes la app, el botón la abre con el código puesto. El código vence a los 7 días.
+      </p>
+    </main>
+    <script>
+      // Último tramo de la ruta: /mandado/invitar/ABC234
+      var code = (location.pathname.replace(/\/+$/, '').split('/').pop() || '').toUpperCase();
+      var valid = /^[A-HJ-NP-Z2-9]{6}$/.test(code);
+      document.getElementById('code').textContent = valid ? code : '······';
+      document.getElementById('open').href = valid ? 'mandado://invite/' + code : 'mandado://';
+    </script>
+  </body>
+</html>

@@ -17,6 +17,11 @@ export type SessionState = {
 export type SessionValue = SessionState & {
   /** Cierre de sesión voluntario: borra los datos locales. */
   signOut: () => Promise<void>;
+  /**
+   * Borra la cuenta en el servidor (necesita red) y luego cierra la sesión y los datos locales.
+   * Lanza si el servidor no pudo: en ese caso no se cierra nada.
+   */
+  deleteAccount: () => Promise<void>;
   confirmAccountSwitch: () => Promise<void>;
   cancelAccountSwitch: () => Promise<void>;
 };
@@ -34,6 +39,7 @@ const noop = () => Promise.resolve();
 export const SessionContext = createContext<SessionValue>({
   ...INITIAL_SESSION,
   signOut: noop,
+  deleteAccount: noop,
   confirmAccountSwitch: noop,
   cancelAccountSwitch: noop,
 });
