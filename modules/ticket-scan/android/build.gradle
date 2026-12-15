@@ -1,0 +1,22 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'mx.mandado.ticketscan'
+version = '1.0.0'
+
+android {
+  namespace "mx.mandado.ticketscan"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // Modelo de texto latino incluido en la app: reconoce sin red y sin descargas.
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+  // Escáner de documentos de Google: recorta y endereza el ticket. Corre en Google Play services.
+  implementation 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0'
+}
