@@ -90,6 +90,15 @@ jobs:
           disk-size: 8192M
           script: bash scripts/e2e-run.sh
 
+      - name: GIF del recorrido (a 2x, 8 cuadros por segundo)
+        if: always()
+        run: |
+          if [ -f e2e-out/demo.mp4 ]; then
+            ffmpeg -loglevel error -y -i e2e-out/demo.mp4 \
+              -vf "setpts=PTS/2,fps=8,scale=300:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
+              e2e-out/demo.gif
+            ls -l e2e-out/demo.gif
+          fi
       - name: Borrar la cuenta efímera y sus hogares (por si un flujo falló antes de borrarla)
         if: always()
         run: npm run --silent e2e:users -- cleanup

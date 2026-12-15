@@ -21,8 +21,16 @@ maestro test .maestro/01-recorrido-claro.yaml \
   --format junit --output e2e-out/reporte-claro.xml --test-output-dir e2e-out/claro || status=$?
 
 if [ "$status" -eq 0 ]; then
+  # Se graba la pantalla del emulador durante este recorrido (screenrecord corta a los 180 s).
+  adb shell "screenrecord --size 540x1200 --bit-rate 2500000 --time-limit 170 /sdcard/demo.mp4" &
+  REC=$!
+  sleep 2
   maestro test .maestro/03-hogar-demo.yaml \
     --format junit --output e2e-out/reporte-demo.xml --test-output-dir e2e-out/demo || status=$?
+  adb shell pkill -2 screenrecord || true
+  sleep 3
+  wait "$REC" || true
+  adb pull /sdcard/demo.mp4 e2e-out/demo.mp4 || true
 fi
 
 if [ "$status" -eq 0 ]; then
