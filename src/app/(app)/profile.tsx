@@ -1,4 +1,5 @@
 import { usePowerSync } from '@powersync/react';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
@@ -91,6 +92,11 @@ function ProfileForm({ profile }: { profile: Profile }) {
           />
         ))}
       </View>
+      <Button
+        variant="secondary"
+        label={t('notifications.open')}
+        onPress={() => router.push('/notifications')}
+      />
       <Button label={t('common.save')} onPress={save} />
       {saved ? <Text style={{ color: theme.success }}>{t('profile.saved')}</Text> : null}
       <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />

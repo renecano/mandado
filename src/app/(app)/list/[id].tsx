@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Alert, Pressable, SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/Button';
 import { findDuplicate } from '@/data/duplicates';
 import {
   addItem,
@@ -15,6 +16,7 @@ import {
   setBought,
 } from '@/data/itemsRepo';
 import { useSession } from '@/features/auth/session';
+import { ActiveTripsBanner } from '@/features/stores/components/ActiveTripsBanner';
 import { SyncBanner } from '@/features/sync/SyncBanner';
 import { AddItemBar, type NewItemInput } from '@/features/items/components/AddItemBar';
 import { ItemRowView } from '@/features/items/components/ItemRowView';
@@ -116,7 +118,20 @@ export default function ListScreen() {
           </Text>
         </View>
         <SyncBanner />
+        {list ? <ActiveTripsBanner householdId={list.household_id} userId={userId} /> : null}
         <AddItemBar onSubmit={add} />
+        {list ? (
+          <Button
+            variant="secondary"
+            label={t('trip.button')}
+            onPress={() =>
+              router.push({
+                pathname: '/shop/[householdId]',
+                params: { householdId: list.household_id },
+              })
+            }
+          />
+        ) : null}
       </View>
 
       <SectionList

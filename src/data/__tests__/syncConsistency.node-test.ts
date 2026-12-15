@@ -21,7 +21,14 @@ const schemaTables = (AppSchema.toJSON() as { tables: { name: string }[] }).tabl
   .sort();
 const streamQueries = [...yaml.matchAll(/FROM (\w+)/g)].map((m) => m[1]!);
 const streamTables = [...new Set(streamQueries)].sort();
-const HOUSEHOLD_SCOPED = ['households', 'household_members', 'lists', 'items'];
+const HOUSEHOLD_SCOPED = [
+  'households',
+  'household_members',
+  'lists',
+  'items',
+  'item_stores',
+  'store_trips',
+];
 
 describe('consistencia sync ↔ esquema ↔ RLS', () => {
   it('las tablas del esquema local son exactamente las que sincronizan las streams', () => {
@@ -31,7 +38,12 @@ describe('consistencia sync ↔ esquema ↔ RLS', () => {
   it('la publicación de Postgres replica las mismas tablas', () => {
     const m = /create publication powersync for table([^;]+);/i.exec(sql);
     assert.ok(m, 'falta la publicación powersync');
-    const tables = [...m[1]!.matchAll(/public\.(\w+)/g)].map((x) => x[1]!).sort();
+    const added = [...sql.matchAll(/alter publication powersync add table([^;]+);/gi)].map(
+      (x) => x[1]!,
+    );
+    const tables = [m[1]!, ...added]
+      .flatMap((list) => [...list.matchAll(/public\.(\w+)/g)].map((x) => x[1]!))
+      .sort();
     assert.deepEqual(tables, schemaTables);
   });
 
@@ -54,6 +66,31 @@ describe('consistencia sync ↔ esquema ↔ RLS', () => {
     });
   }
 
+  it('stores: la stream del hogar y la del catálogo coinciden con su RLS de lectura', () => {
+    assert.match(yaml, /FROM stores WHERE household_id IN my_households/);
+    assert.match(yaml, /FROM stores WHERE household_id IS NULL/);
+    assert.match(
+      sql,
+      /create policy stores_select on public\.stores\s+for select to authenticated\s+using \(household_id is null or public\.is_household_member\(household_id\)\)/i,
+    );
+  });
+
+  it('notification_prefs: se sincroniza solo la fila propia, igual que su RLS', () => {
+    assert.match(yaml, /FROM notification_prefs WHERE id = auth\.user_id\(\)/);
+    assert.match(
+      sql,
+      /create policy notification_prefs_select_own on public\.notification_prefs\s+for select to authenticated using \(id = \(select auth\.uid\(\)\)\)/i,
+    );
+  });
+
+  it('las tablas internas del reparto de avisos no se sincronizan ni se exponen', () => {
+    for (const table of ['push_tokens', 'notification_outbox', 'push_receipts']) {
+      assert.ok(!schemaTables.includes(table), `${table} no debe estar en el esquema local`);
+      assert.doesNotMatch(yaml, new RegExp(`FROM ${table}\\b`));
+      assert.match(sql, new RegExp(`revoke all on public\\.${table} from anon, authenticated`));
+    }
+  });
+
   it('la función de pertenencia de RLS usa household_members y auth.uid()', () => {
     const m = /function public\.is_household_member[\s\S]*?\$\$;/.exec(sql);
     assert.ok(m);
@@ -62,7 +99,7 @@ describe('consistencia sync ↔ esquema ↔ RLS', () => {
   });
 
   it('las tablas que el cliente puede subir tienen RLS de escritura para miembros', () => {
-    for (const table of ['lists', 'items']) {
+    for (const table of ['lists', 'items', 'stores', 'item_stores', 'store_trips']) {
       assert.match(
         sql,
         new RegExp(`create policy \\w+ on public\\.${table}\\s+for update to authenticated`, 'i'),

@@ -5,5 +5,8 @@ const prettier = require('eslint-config-prettier/flat');
 module.exports = defineConfig([
   expoConfig,
   prettier,
-  { ignores: ['dist/*', '.expo/*', 'node_modules/*', 'coverage/*'] },
+  // Las Edge Functions corren en Deno (imports npm: y globales propios); se revisan con `deno check`.
+  {
+    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'coverage/*', 'supabase/functions/*/index.ts'],
+  },
 ]);

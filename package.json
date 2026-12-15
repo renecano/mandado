@@ -56,7 +56,7 @@
     "test": "jest",
     "test:ci": "jest --ci --coverage",
     "test:integration": "tsx --tsconfig tsconfig.json --test \"integration/**/*.itest.ts\"",
-    "test:data": "tsx --tsconfig tsconfig.json --test \"src/**/*.node-test.ts\" \"scripts/**/*.node-test.ts\"",
+    "test:data": "tsx --tsconfig tsconfig.json --test \"src/**/*.node-test.ts\" \"scripts/**/*.node-test.ts\" \"supabase/functions/**/*.node-test.ts\"",
     "bench:latency": "tsx scripts/bench-latency.ts",
     "bench:offline": "tsx scripts/bench-offline.ts",
     "bench:cleanup": "tsx --tsconfig tsconfig.json scripts/cleanup-bench.ts",

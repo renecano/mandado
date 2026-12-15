@@ -33,6 +33,18 @@ jest.mock('@/lib/supabase', () => ({
   },
 }));
 jest.mock('@/lib/powersync', () => ({ powersync: {} }));
+// Los avisos push necesitan módulos nativos que Jest no tiene: se prueban aparte.
+jest.mock('expo-notifications', () => ({
+  useLastNotificationResponse: () => undefined,
+  DEFAULT_ACTION_IDENTIFIER: 'expo.modules.notifications.actions.DEFAULT',
+}));
+jest.mock('@/features/notifications/push', () => ({
+  installForegroundHandler: () => undefined,
+  refreshPushRegistration: async () => undefined,
+  unregisterPush: async () => undefined,
+  getPushPermission: async () => 'undetermined',
+  enablePush: async () => ({ ok: false, reason: 'denied' }),
+}));
 jest.mock('@/features/auth/localStore', () => ({
   localStore: { pendingCount: async () => 0, wipe: async () => undefined },
 }));

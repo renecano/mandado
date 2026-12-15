@@ -6,6 +6,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AccountSwitchScreen } from '@/features/auth/AccountSwitchScreen';
 import { localStore } from '@/features/auth/localStore';
 import { SessionProvider, useSession } from '@/features/auth/session';
+import { unregisterPush } from '@/features/notifications/push';
 import { SyncManager } from '@/features/sync/SyncManager';
 import { t } from '@/lib/i18n';
 import { powersync } from '@/lib/powersync';
@@ -50,7 +51,7 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <SessionProvider localStore={localStore}>
+    <SessionProvider localStore={localStore} onBeforeSignOut={unregisterPush}>
       <PowerSyncContext.Provider value={powersync}>
         <StatusBar style="auto" />
         <SyncManager />

@@ -14,8 +14,8 @@ erDiagram
   households ||--o{ invitations : emite
   lists ||--o{ items : contiene
   households ||--o{ stores : "conoce (F2)"
-  items ||--o{ item_store_prices : "precio por tienda (F2)"
-  stores ||--o{ item_store_prices : ""
+  items ||--o{ item_stores : "tiendas y último precio (F2)"
+  stores ||--o{ item_stores : ""
   households ||--o{ store_trips : "voy a (F2)"
   items ||--o{ item_comments : "hilo (F3)"
   households ||--o{ activity_log : "historial (F3)"
@@ -87,15 +87,47 @@ Quién se unió con cada invitación (`invitation_id`, `user_id`, `joined_at`; P
 
 `src/features/items/catalog.ts` contiene ~200 productos comunes en México con categoría y unidad por defecto. **Lo curó el proyecto a mano** a partir del conocimiento del autor sobre compras de despensa en México; no proviene de una fuente oficial ni de un conjunto de datos externo, no está validado contra ninguna tienda y no refleja marcas ni presentaciones. Se usa para autocompletar; el usuario siempre puede escribir un nombre libre. Categorías: Frutas y verduras, Carnes y pescados, Lácteos y huevo, Panadería y tortillas, Despensa, Abarrotes y enlatados, Bebidas, Botanas y dulces, Congelados, Limpieza, Higiene y farmacia, Bebés y mascotas, Otros.
 
+## Fase 2 (migradas)
+
+Decisiones y límites en [ADR 0005](adr/0005-tiendas-precios-avisos.md).
+
+### `stores` (F2)
+
+| Columna                                        | Tipo      | Notas                                                             |
+| ---------------------------------------------- | --------- | ----------------------------------------------------------------- |
+| id                                             | uuid PK   |                                                                   |
+| household_id                                   | uuid null | null = catálogo común (11 tiendas, solo lo escribe una migración) |
+| slug                                           | text null | solo en el catálogo (`costco`, `sams-club`, …)                    |
+| name                                           | text      | 1–40 caracteres; único por hogar sin importar mayúsculas          |
+| kind                                           | text      | `supermercado`, `club`, `mercado`, `tienda`, `conveniencia`       |
+| created_by, created_at, updated_at, deleted_at |           |                                                                   |
+
+### `item_stores` (F2)
+
+Una fila por (artículo, tienda). `id` determinista (XOR de los dos uuid).
+
+| Columna                            | Tipo               | Notas                                                                  |
+| ---------------------------------- | ------------------ | ---------------------------------------------------------------------- |
+| item_id, store_id                  | uuid               | únicos juntos; inmutables                                              |
+| household_id                       | uuid               | lo fija el trigger desde el artículo                                   |
+| price                              | numeric(10,2) null | MXN por la unidad del artículo; 0 ≤ precio < 1,000,000                 |
+| price_date                         | date null          | día en que se vio; `price` y `price_date` van juntos (ambos o ninguno) |
+| price_by                           | uuid null          | lo fija el servidor                                                    |
+| created_at, updated_at, deleted_at |                    |                                                                        |
+
+### `store_trips` (F2)
+
+"Ana va a Costco". `user_id` siempre es quien hace la petición; solo se puede terminar (`ended_at`).
+
+### `notification_prefs` (F2)
+
+`id` = id de la persona. `items_added`, `store_trips`, `comments` (boolean, por defecto `true`). Sin fila todo está activado.
+
+### Internas del reparto de avisos (F2, no se sincronizan ni se exponen)
+
+`push_tokens(token, user_id, platform)`, `notification_outbox(kind, group_key, household_id, actor_id, item_id, store_id, quiet_seconds, claimed_at, attempts)` y `push_receipts(ticket_id, token)`. Solo las RPC `register_push_token` / `unregister_push_token` son accesibles para el cliente.
+
 ## Fases posteriores (diseño, sin migrar)
-
-### Fase 2 — tiendas y precios
-
-- `stores(id, household_id, name, kind[supermercado|club|mercado|tienda], created_at, deleted_at)`
-- `item_store_prices(id, item_id, store_id, price_mxn, unit_basis, observed_at, observed_by)`
-- `item_stores(item_id, store_id)` — tiendas candidatas del artículo
-- `store_trips(id, household_id, store_id, user_id, started_at, ended_at)` — "X va a Costco"
-- `push_tokens(id, user_id, expo_push_token, platform, updated_at)`, `notification_prefs(user_id, household_id, mode)`
 
 ### Fase 3 — conversación e historial
 

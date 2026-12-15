@@ -62,8 +62,75 @@ const items = new Table(
   { indexes: { list: ['list_id'] }, trackMetadata: true },
 );
 
-export const AppSchema = new Schema({ profiles, households, household_members, lists, items });
+const stores = new Table(
+  {
+    household_id: column.text,
+    slug: column.text,
+    name: column.text,
+    kind: column.text,
+    created_by: column.text,
+    created_at: column.text,
+    updated_at: column.text,
+    deleted_at: column.text,
+  },
+  { indexes: { household: ['household_id'] } },
+);
+
+const item_stores = new Table(
+  {
+    item_id: column.text,
+    store_id: column.text,
+    household_id: column.text,
+    price: column.real,
+    price_date: column.text,
+    price_by: column.text,
+    created_at: column.text,
+    updated_at: column.text,
+    deleted_at: column.text,
+  },
+  { indexes: { item: ['item_id'], store: ['store_id'], household: ['household_id'] } },
+);
+
+const store_trips = new Table(
+  {
+    household_id: column.text,
+    store_id: column.text,
+    user_id: column.text,
+    created_at: column.text,
+    ended_at: column.text,
+  },
+  { indexes: { household: ['household_id'] } },
+);
+
+// Booleanos como 0/1 (SQLite).
+const notification_prefs = new Table({
+  items_added: column.integer,
+  store_trips: column.integer,
+  comments: column.integer,
+  created_at: column.text,
+  updated_at: column.text,
+});
+
+export const AppSchema = new Schema({
+  profiles,
+  households,
+  household_members,
+  lists,
+  items,
+  stores,
+  item_stores,
+  store_trips,
+  notification_prefs,
+});
 
 /** Tablas que el cliente puede escribir y subir (el resto es solo lectura local). */
-export const UPLOADABLE_TABLES = ['profiles', 'lists', 'items'] as const;
+export const UPLOADABLE_TABLES = [
+  'profiles',
+  'lists',
+  'items',
+  'stores',
+  'item_stores',
+  'store_trips',
+  'notification_prefs',
+] as const;
 export type UploadableTable = (typeof UPLOADABLE_TABLES)[number];
