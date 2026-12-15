@@ -78,7 +78,8 @@ select is((select created_by from public.purchases where item_key = 'leche enter
   '00000000-0000-0000-0000-0000000000b2'::uuid, 'a nombre de quien palomeó');
 
 select tests.as_user('00000000-0000-0000-0000-0000000000b2');
-update public.items set status = 'pending' where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+update public.items set status = 'pending', bought_by = null, bought_at = null
+where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 select tests.as_admin();
 select isnt((select deleted_at from public.purchases where item_key = 'leche entera'), null,
   'despalomear el mismo día retira la compra manual');
