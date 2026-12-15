@@ -29,7 +29,6 @@ export const es = {
   'profile.saved': 'Perfil guardado',
   'profile.avatarLabel': 'Avatar de {name}',
   'profile.colorOption': 'Color {index}',
-  'privacy.open': 'Aviso de privacidad',
   'account.delete.open': 'Borrar mi cuenta',
   'account.delete.title': 'Borrar mi cuenta',
   'account.delete.intro': 'Esto no se puede deshacer. Antes de borrar, esto es lo que pasa:',

@@ -1,7 +1,7 @@
 import { usePowerSync } from '@powersync/react';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
@@ -15,9 +15,6 @@ import { t } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
 import { usePendingChanges } from '@/features/sync/useSyncIndicator';
 import { AVATAR_COLORS, MIN_TOUCH, useTheme } from '@/lib/theme';
-
-/** Aviso de privacidad publicado (web/mandado/privacidad). Sin la variable no se muestra el botón. */
-const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? '';
 
 export default function ProfileScreen() {
   const { profile } = useProfile();
@@ -103,13 +100,6 @@ function ProfileForm({ profile }: { profile: Profile }) {
       <Button label={t('common.save')} onPress={save} />
       {saved ? <Text style={{ color: theme.success }}>{t('profile.saved')}</Text> : null}
       <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />
-      {PRIVACY_URL ? (
-        <Button
-          variant="secondary"
-          label={t('privacy.open')}
-          onPress={() => void Linking.openURL(PRIVACY_URL)}
-        />
-      ) : null}
       <Button
         variant="secondary"
         label={t('account.delete.open')}

@@ -63,7 +63,7 @@ El OCR de tickets (Fase 4) corre en el teléfono, no guarda las fotos y siempre 
 ## Límites
 
 - Una invitación vale para varias personas hasta que expire (7 días) o se revoque. Quien es owner ve quién entró con cada una, pero no puede limitar cuántas personas la usan.
-- Los enlaces `mandado://invite/CODE` solo abren la app si ya está instalada; Universal Links / App Links requieren un dominio y quedan para la Fase 6.
+- Los enlaces `mandado://invite/CODE` solo abren la app si ya está instalada; no hay enlaces web (la app no se publica, ver «Qué faltaría para publicarla»).
 - Resolución de conflictos: ver [ADR 0003](docs/adr/0003-conflictos.md) (por ejemplo, el borrado gana a la edición, y dos ediciones simultáneas de cantidad se resuelven por el último en llegar al servidor).
 - Si la sesión se revoca, los datos ya descargados siguen visibles en ese teléfono (la cuenta no puede sincronizar hasta volver a entrar). Cerrar sesión en el teléfono sí los borra.
 - Deshacer un borrado solo está disponible unos segundos; no hay papelera.
@@ -74,6 +74,17 @@ El OCR de tickets (Fase 4) corre en el teléfono, no guarda las fotos y siempre 
 ## Siguiente paso
 
 Fase 2: tiendas por artículo con precio por tienda, vista "voy a [tienda]" y notificaciones agrupadas. Ver [ROADMAP](docs/ROADMAP.md).
+
+## Qué faltaría para publicarla
+
+Mandado **no se publica**: es un proyecto de portafolio que usamos mi familia y yo con APKs instalados a mano ([ADR 0010](docs/adr/0010-distribucion-personal.md)). Es una decisión, no un olvido. Si algún día se publicara, faltaría:
+
+- **Aviso de privacidad público** y un correo para derechos ARCO (LFPDPPP). El inventario técnico que lo respaldaría ya existe en [docs/DATOS.md](docs/DATOS.md).
+- **Formulario de seguridad de datos de Google Play** (qué se recolecta y para qué), a partir de ese mismo inventario.
+- **App Links** (`assetlinks.json` con la huella de firma en un dominio) para que las invitaciones abran la app desde un enlace https; hoy se usa `mandado://invite/CÓDIGO` y el código de 6 caracteres.
+- **Entorno de producción**: proyecto Supabase e instancia PowerSync separados de `mandado-dev`, perfil `production` en EAS con sus variables y pipeline de migraciones hacia ese entorno.
+- **Cuentas de tienda** (Google Play Console; pago único) y revisión de la política de permisos de cámara y notificaciones.
+- Revisar el nombre «Mandado» y el identificador `mx.mandado.app`.
 
 ## Licencia y atribución
 

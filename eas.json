@@ -18,8 +18,6 @@
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "environment": "preview"
-    },
-    "production": { "autoIncrement": true, "environment": "production" }
-  },
-  "submit": { "production": {} }
+    }
+  }
 }
