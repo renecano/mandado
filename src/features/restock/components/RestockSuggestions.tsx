@@ -20,13 +20,18 @@ import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 
 import { buildProducts } from '../products';
-import { dayNumber, suggest, whenText } from '../suggest';
+import { dayNumber, displayRange, suggest, whenText } from '../suggest';
 
 const SHOWN = 3;
 
 type Props = { householdId: string; listId: string; userId: string | null };
 
 /** Sugerencias de recompra: lo que probablemente se te acaba, con "Agregar" y "Descartar". */
+function rangeText(s: { low: number; high: number }): string {
+  const range = displayRange(s.low, s.high);
+  return range ? t('restock.range', range) : '';
+}
+
 export function RestockSuggestions({ householdId, listId, userId }: Props) {
   const theme = useTheme();
   const db = usePowerSync();
@@ -87,11 +92,7 @@ export function RestockSuggestions({ householdId, listId, userId }: Props) {
             </Text>
           ) : null}
           <Text style={{ fontSize: 14, color: theme.textMuted }}>
-            {s.intervals === 0
-              ? t('restock.byCategory')
-              : s.high - s.low >= 2
-                ? t('restock.range', { low: s.low, high: s.high })
-                : ''}
+            {s.intervals === 0 ? t('restock.byCategory') : rangeText(s)}
           </Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <View style={{ flex: 1 }}>
