@@ -52,7 +52,7 @@ jobs:
             echo "PS_SUPABASE_JWT_SECRET=$JWT_SECRET"
           } >> "$GITHUB_ENV"
       - name: PowerSync autoalojado con las reglas del commit
-        run: scripts/ci-powersync-up.sh
+        run: bash scripts/ci-powersync-up.sh
 
       - name: Cuenta de pruebas con «Casa Demo» sembrada
         run: npm run --silent e2e:users -- create | tee /tmp/e2e-user.txt | grep '^::add-mask::' || true
