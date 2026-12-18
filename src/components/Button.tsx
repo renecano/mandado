@@ -39,7 +39,7 @@ export function Button({
         styles.base,
         {
           backgroundColor: bg,
-          borderColor: variant === 'secondary' ? theme.border : bg,
+          borderColor: variant === 'secondary' ? theme.borderStrong : bg,
           opacity: inactive ? 0.5 : pressed ? 0.85 : 1,
         },
       ]}

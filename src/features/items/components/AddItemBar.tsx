@@ -44,7 +44,7 @@ export function AddItemBar({ onSubmit }: Props) {
           maxLength={120}
           style={[
             styles.input,
-            { color: theme.text, backgroundColor: theme.surface, borderColor: theme.border },
+            { color: theme.text, backgroundColor: theme.surface, borderColor: theme.borderStrong },
           ]}
         />
         <Pressable
@@ -71,7 +71,10 @@ export function AddItemBar({ onSubmit }: Props) {
                 onSubmit({ name: s.name, unit: s.unit, category: s.category });
                 setText('');
               }}
-              style={[styles.chip, { borderColor: theme.border, backgroundColor: theme.surface }]}
+              style={[
+                styles.chip,
+                { borderColor: theme.borderStrong, backgroundColor: theme.surface },
+              ]}
             >
               <Text style={{ color: theme.text, fontSize: 16 }}>{s.name}</Text>
             </Pressable>
