@@ -1,7 +1,7 @@
 -- Auditoría de seguridad en el catálogo: pruebas que fallan si una migración futura abre algo por descuido.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(12);
 
 -- 1. Toda tabla de public tiene RLS.
 select is(
@@ -19,6 +19,13 @@ select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind = 'S' and has_sequence_privilege('anon', c.oid, 'usage,select,update')),
   0, 'anon no tiene privilegios sobre secuencias de public');
+
+-- authenticated solo puede usar select/insert/update/delete (TRUNCATE ignora RLS).
+select is(
+  (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p')
+      and has_table_privilege('authenticated', c.oid, 'truncate,references,trigger')),
+  0, 'authenticated no tiene TRUNCATE, REFERENCES ni TRIGGER en ninguna tabla de public');
 
 -- 3. Ninguna política admite a anon ni a PUBLIC.
 select is(

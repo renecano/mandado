@@ -4,6 +4,10 @@
 -- (PostgREST) `item_key` y `pick_avatar_color`, y PUBLIC conserva EXECUTE sobre las funciones de trigger. Ninguna
 -- expone datos (son puras o solo se pueden llamar como trigger), pero la superficie pública debe ser la mínima.
 --
+-- Segundo hallazgo: `authenticated` tenía TRUNCATE sobre `profiles` (una concesión por defecto olvidada). La API no
+-- expone TRUNCATE, así que no era explotable por ahí, pero TRUNCATE ignora RLS; se revoca junto con REFERENCES y
+-- TRIGGER, que ninguna persona usuaria necesita.
+--
 -- Qué hace:
 --   1. Quita EXECUTE a PUBLIC y a anon en todas las funciones de `public`.
 --   2. Devuelve EXECUTE a `authenticated` solo en lo que la app o las políticas RLS invocan como persona
@@ -35,3 +39,6 @@ grant execute on function
 to authenticated;
 
 alter default privileges in schema public revoke execute on functions from anon;
+
+revoke truncate, references, trigger on all tables in schema public from anon, authenticated;
+alter default privileges in schema public revoke truncate, references, trigger on tables from anon, authenticated;
