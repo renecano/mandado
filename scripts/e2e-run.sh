@@ -11,6 +11,10 @@ mkdir -p e2e-out
 adb shell settings put global hide_error_dialogs 1 || true
 sleep 20
 
+# La app apunta a http://127.0.0.1:54321 (Supabase) y :8080 (PowerSync): en el emulador eso es el host del runner.
+adb reverse tcp:54321 tcp:54321
+adb reverse tcp:8080 tcp:8080
+
 adb install -r "$APK"
 adb shell cmd uimode night no
 adb logcat -c || true

@@ -26,7 +26,15 @@ describe('configuración E2E', () => {
     }
   });
 
-  it('los workflows con secretos no corren en pull requests ni en push', () => {
+  it('el E2E es hermético: no usa secretos y el permiso http local no está en las configuraciones de EAS', () => {
+    assert.ok(!read('.github/workflows/e2e.yml').includes('secrets.'));
+    for (const file of ['eas.json', 'app.json', '.env.example']) {
+      assert.ok(!read(file).includes('E2E_CLEARTEXT'), `${file} fija E2E_CLEARTEXT`);
+    }
+    assert.match(read('app.config.js'), /E2E_CLEARTEXT === '1'/);
+  });
+
+  it('los workflows pesados son manuales: no corren en pull requests ni en push', () => {
     for (const file of ['e2e.yml', 'bench.yml']) {
       const text = read(`.github/workflows/${file}`);
       assert.ok(!/^\s+(pull_request|push|pull_request_target):/m.test(text), file);

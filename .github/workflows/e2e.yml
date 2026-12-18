@@ -1,9 +1,12 @@
-name: E2E (Maestro en emulador)
+name: E2E hermético (Maestro en emulador)
 
-# Manual. Compila la app con el interruptor EXPO_PUBLIC_E2E=1 (entrada con contraseña solo para estas pruebas),
-# crea una cuenta efímera mandado-e2e-*@example.test, corre los flujos de .maestro/ en un emulador de Android y
-# sube capturas y reporte. Los builds de EAS NO llevan ese interruptor. Secretos necesarios:
-#   MANDADO_SUPABASE_URL, MANDADO_SUPABASE_ANON_KEY, MANDADO_POWERSYNC_URL, MANDADO_SUPABASE_SERVICE_ROLE_KEY
+# Manual. NO usa los servicios de la persona dueña ni ningún secreto: levanta Supabase local (supabase start con
+# las migraciones del commit) y el servicio PowerSync autoalojado (imagen oficial de Docker, edición abierta) con
+# powersync/sync-streams.yaml del commit, compila la app apuntando a ellos (127.0.0.1 vía `adb reverse`), crea una
+# cuenta de pruebas con el historial sembrado y corre los flujos de .maestro/ en un emulador de Android.
+# El interruptor EXPO_PUBLIC_E2E=1 (entrada con contraseña) y el permiso http local solo existen en este build;
+# los builds de EAS no los llevan. Las mediciones contra servicios reales están aparte en bench.yml.
+# Detalles y límites: docs/adr/0011-e2e-hermetico.md.
 on:
   workflow_dispatch:
 
@@ -18,13 +21,8 @@ jobs:
   e2e:
     name: recorrido en emulador
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     if: github.actor == github.repository_owner
-    env:
-      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.MANDADO_SUPABASE_URL }}
-      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.MANDADO_SUPABASE_ANON_KEY }}
-      EXPO_PUBLIC_POWERSYNC_URL: ${{ secrets.MANDADO_POWERSYNC_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.MANDADO_SUPABASE_SERVICE_ROLE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,21 +35,42 @@ jobs:
           java-version: 17
       - run: npm ci
 
-      - name: Cuenta efímera de pruebas
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Supabase local (db, auth y API) con las migraciones del commit
+        run: supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Variables del Supabase local
+        run: |
+          supabase status -o env > /tmp/supabase.env
+          set -a; . /tmp/supabase.env; set +a
+          {
+            echo "EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321"
+            echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "EXPO_PUBLIC_POWERSYNC_URL=http://127.0.0.1:8080"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "PS_SUPABASE_JWT_SECRET=$JWT_SECRET"
+          } >> "$GITHUB_ENV"
+      - name: PowerSync autoalojado con las reglas del commit
+        run: scripts/ci-powersync-up.sh
+
+      - name: Cuenta de pruebas con «Casa Demo» sembrada
         run: npm run --silent e2e:users -- create | tee /tmp/e2e-user.txt | grep '^::add-mask::' || true
       - name: Guardar la cuenta en el entorno del job
         run: grep '^E2E_' /tmp/e2e-user.txt >> "$GITHUB_ENV"
 
-      # El APK solo depende del código de la app: si únicamente cambian los flujos de Maestro o los
-      # scripts, se reutiliza el de la corrida anterior (la caché es privada del repositorio).
+      # El APK solo depende del código de la app y de las llaves locales: si únicamente cambian los flujos de
+      # Maestro o los scripts, se reutiliza el de la corrida anterior (la caché es privada del repositorio).
       - name: APK en caché
         id: apk
         uses: actions/cache/restore@v4
         with:
           path: android/app/build/outputs/apk/release
-          key: e2e-apk-${{ hashFiles('src/**', 'modules/**', 'assets/**', 'app.json', 'package-lock.json', 'eas.json') }}
+          key: e2e-apk-local-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'assets/**', 'app.json', 'app.config.js', 'package-lock.json', 'eas.json', 'supabase/config.jsonc') }}
       - name: Generar el proyecto nativo
         if: steps.apk.outputs.cache-hit != 'true'
+        env:
+          E2E_CLEARTEXT: '1'
         run: npx expo prebuild --platform android --no-install
       - name: Compilar (x86_64, release con firma de depuración)
         if: steps.apk.outputs.cache-hit != 'true'
@@ -65,7 +84,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: android/app/build/outputs/apk/release
-          key: e2e-apk-${{ hashFiles('src/**', 'modules/**', 'assets/**', 'app.json', 'package-lock.json', 'eas.json') }}
+          key: e2e-apk-local-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'assets/**', 'app.json', 'app.config.js', 'package-lock.json', 'eas.json', 'supabase/config.jsonc') }}
 
       - name: Activar KVM
         run: |
@@ -90,6 +109,12 @@ jobs:
           disk-size: 8192M
           script: bash scripts/e2e-run.sh
 
+      - name: Registros de los servicios
+        if: always()
+        run: |
+          mkdir -p e2e-out
+          docker logs mandado-powersync > e2e-out/powersync.log 2>&1 || true
+          docker logs supabase_auth_mandado > e2e-out/auth.log 2>&1 || true
       - name: GIF del recorrido (a 2x, 8 cuadros por segundo)
         if: always()
         run: |
@@ -100,9 +125,6 @@ jobs:
               e2e-out/demo.gif
             ls -l e2e-out/demo.gif
           fi
-      - name: Borrar la cuenta efímera y sus hogares (por si un flujo falló antes de borrarla)
-        if: always()
-        run: npm run --silent e2e:users -- cleanup
       - uses: actions/upload-artifact@v4
         if: always()
         with:
