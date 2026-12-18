@@ -49,7 +49,6 @@ jobs:
             echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
             echo "EXPO_PUBLIC_POWERSYNC_URL=http://127.0.0.1:8080"
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
-            echo "PS_SUPABASE_JWT_SECRET=$JWT_SECRET"
           } >> "$GITHUB_ENV"
       - name: PowerSync autoalojado con las reglas del commit
         run: bash scripts/ci-powersync-up.sh

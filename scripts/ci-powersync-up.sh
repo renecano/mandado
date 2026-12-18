@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Levanta el servicio PowerSync autoalojado contra el Supabase local (ya iniciado con `supabase start`).
-# Lo usa .github/workflows/e2e.yml. Variables: PS_SUPABASE_JWT_SECRET (secreto JWT del Supabase local).
+# Lo usa .github/workflows/e2e.yml.
 set -euo pipefail
 
 DB_CONTAINER="supabase_db_mandado"
@@ -17,8 +17,7 @@ docker rm -f mandado-powersync >/dev/null 2>&1 || true
 docker run -d --name mandado-powersync --network host \
   -e PS_DATA_SOURCE_URI="postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
   -e PS_STORAGE_URI="postgresql://postgres:postgres@127.0.0.1:54322/powersync_storage" \
-  -e PS_SUPABASE_JWT_SECRET="$PS_SUPABASE_JWT_SECRET" \
-  -e POWERSYNC_CONFIG_PATH=/config/service.yaml \
+    -e POWERSYNC_CONFIG_PATH=/config/service.yaml \
   -e NODE_OPTIONS=--max-old-space-size=1000 \
   -v "$PWD/powersync/self-hosted/service.yaml:/config/service.yaml:ro" \
   -v "$PWD/powersync/sync-streams.yaml:/config/sync-config.yaml:ro" \
