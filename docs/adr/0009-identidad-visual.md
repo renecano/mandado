@@ -1,6 +1,6 @@
 # ADR 0009 — Identidad visual (ícono, splash, color)
 
-- Estado: **dirección C elegida (2026-12-15); falta escoger una de tres variantes.** No se ha aplicado nada: los íconos actuales del repo siguen siendo los provisionales.
+- Estado: **dirección C elegida (2026-12-15); C2 aplicada de forma provisional (2026-12-17) a la espera de la elección definitiva.** Cambiar de variante es un solo ajuste: ver [docs/identidad/README.md](../identidad/README.md).
 - Fecha: 2026-12-19
 
 ## Contexto
@@ -45,4 +45,4 @@ Dirección **C** (monograma con asa). Los tres bocetos de arriba se descartaron 
 
 Hoja comparativa (mosaico oscuro y claro, y 48 px sobre fondo claro y oscuro): [`variantes-c.png`](../identidad/variantes-c.png).
 
-Pendiente: elegir variante. Al aplicarla se generan los PNG del ícono, el adaptativo, el monocromo, el splash y el ícono de notificación con `sharp`, y se revisa el contraste.
+Provisional: **C2** aplicada con `npm run assets:icons` (ícono, adaptativo, monocromo, splash claro y oscuro, notificación y favicon, con contraste ≥ 3:1 comprobado por el script). Se agregó la variante `c3-pliegue` (C3 con el pliegue en dos tonos de C2) para compararla; la hoja con las cuatro está en [`variantes.png`](../identidad/variantes.png). Pendiente: elección definitiva.
