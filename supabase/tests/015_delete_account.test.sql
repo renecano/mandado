@@ -57,11 +57,11 @@ update public.items set status = 'bought', bought_by = '00000000-0000-0000-0000-
 update public.items set deleted_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000002';
 insert into public.item_comments (item_id, household_id, body) values ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'Comentario de Ana');
 insert into public.receipts (id, household_id, purchased_on, total)
-values ('eeeeeeee-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', current_date, 50);
+values ('eeeeeeee-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', (now() at time zone 'America/Mexico_City')::date, 50);
 insert into public.receipt_lines (receipt_id, description, line_total, matched_item_id)
 values ('eeeeeeee-0000-0000-0000-000000000001', 'Leche', 50, 'aaaaaaaa-0000-0000-0000-000000000001');
 insert into public.item_stores (item_id, store_id, household_id, price, price_date)
-values ('aaaaaaaa-0000-0000-0000-000000000001', (select id from public.stores where slug = 'costco'), '11111111-1111-1111-1111-111111111111', 25, current_date);
+values ('aaaaaaaa-0000-0000-0000-000000000001', (select id from public.stores where slug = 'costco'), '11111111-1111-1111-1111-111111111111', 25, (now() at time zone 'America/Mexico_City')::date);
 insert into public.restock_dismissals (household_id, item_name) values ('11111111-1111-1111-1111-111111111111', 'Pan');
 insert into public.notification_prefs (id, comments) values ('00000000-0000-0000-0000-0000000000a1', false);
 select tests.as_admin();
