@@ -25,6 +25,10 @@ jobs:
     if: github.actor == github.repository_owner
     steps:
       - uses: actions/checkout@v4
+      # La clave se calcula una sola vez, antes de que `expo prebuild` o `npm ci` toquen archivos.
+      - name: Clave de la caché del APK
+        id: key
+        run: echo "apk=e2e-apk-local-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'assets/**', 'app.json', 'app.config.js', 'package-lock.json', 'eas.json', 'supabase/config.jsonc') }}" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -65,7 +69,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: android/app/build/outputs/apk/release
-          key: e2e-apk-local-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'assets/**', 'app.json', 'app.config.js', 'package-lock.json', 'eas.json', 'supabase/config.jsonc') }}
+          key: ${{ steps.key.outputs.apk }}
       - name: Generar el proyecto nativo
         if: steps.apk.outputs.cache-hit != 'true'
         env:
@@ -83,7 +87,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: android/app/build/outputs/apk/release
-          key: e2e-apk-local-${{ hashFiles('src/**', 'modules/**', 'plugins/**', 'assets/**', 'app.json', 'app.config.js', 'package-lock.json', 'eas.json', 'supabase/config.jsonc') }}
+          key: ${{ steps.key.outputs.apk }}
 
       - name: Activar KVM
         run: |
