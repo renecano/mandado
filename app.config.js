@@ -4,9 +4,19 @@ const fs = require('node:fs');
 //  - google-services.json (Firebase, para push en Android) si existe: en EAS llega como variable de tipo
 //    archivo `GOOGLE_SERVICES_JSON`, y en la laptop se puede dejar como ./google-services.json (ignorado
 //    por git). Sin él, el build compila pero no puede registrar push. Ver docs/SETUP.md.
+//  - el build de medición (perfil EAS `measure`, EXPO_PUBLIC_MEASURE=1) usa otro applicationId, nombre y
+//    esquema para convivir en el mismo celular con el APK normal (`preview`) sin pisarlo.
 //  - el permiso de http:// local, solo si E2E_CLEARTEXT=1 (E2E hermético en GitHub Actions; EAS no lo fija).
 module.exports = ({ config }) => {
   let out = config;
+  if (process.env.EXPO_PUBLIC_MEASURE === '1') {
+    out = {
+      ...out,
+      name: 'Mandado (medición)',
+      scheme: 'mandado-medicion',
+      android: { ...out.android, package: `${out.android.package}.measure` },
+    };
+  }
   const googleServicesFile =
     process.env.GOOGLE_SERVICES_JSON ??
     (fs.existsSync('./google-services.json') ? './google-services.json' : undefined);
