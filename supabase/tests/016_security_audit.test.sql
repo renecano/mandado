@@ -17,7 +17,8 @@ select is(
   0, 'anon no tiene privilegios sobre ninguna tabla o vista de public');
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
-    where n.nspname = 'public' and c.relkind = 'S' and has_sequence_privilege('anon', c.oid, 'usage,select,update')),
+    where n.nspname = 'public' and c.relkind = 'S'
+      and case when c.relkind = 'S' then has_sequence_privilege('anon', c.oid, 'usage,select,update') else false end),
   0, 'anon no tiene privilegios sobre secuencias de public');
 
 -- authenticated solo puede usar select/insert/update/delete (TRUNCATE ignora RLS).
