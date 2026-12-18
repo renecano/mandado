@@ -1,5 +1,5 @@
 import { usePowerSync, useQuery } from '@powersync/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -103,6 +103,8 @@ export function ItemStoresSection({ itemId, householdId, unit }: Props) {
   );
 }
 
+const AUTOSAVE_MS = 700;
+
 function PriceRow({
   link,
   unit,
@@ -117,10 +119,21 @@ function PriceRow({
   const [error, setError] = useState<string | null>(null);
   const today = localDate();
 
+  // Último precio ya mandado a guardar: evita repetir la escritura (campo + temporizador + salida).
+  const persisted = useRef<number | null>(link.price);
+  useEffect(() => {
+    persisted.current = link.price;
+  }, [link.price]);
+  async function persist(price: number | null) {
+    if (persisted.current === price) return;
+    persisted.current = price;
+    await onSave(price);
+  }
+
   async function commit() {
     if (text.trim() === '') {
       setError(null);
-      if (link.price !== null) await onSave(null);
+      await persist(null);
       return;
     }
     const price = parsePrice(text);
@@ -130,8 +143,29 @@ function PriceRow({
     }
     setError(null);
     setText(String(price));
-    if (price !== link.price) await onSave(price);
+    await persist(price);
   }
+
+  // «Se guarda al momento»: el teclado de Android se cierra con «atrás» sin soltar el campo, y entonces
+  // `onEndEditing` no corre. Por eso también se guarda sola unos instantes después de escribir un
+  // precio válido y, si se sale de la pantalla antes, al desmontar.
+  const latest = useRef({ text, persist });
+  useEffect(() => {
+    latest.current = { text, persist };
+  });
+  useEffect(() => {
+    const price = parsePrice(text);
+    if (text.trim() === '' || price === null) return;
+    const timer = setTimeout(() => void latest.current.persist(price), AUTOSAVE_MS);
+    return () => clearTimeout(timer);
+  }, [text]);
+  useEffect(
+    () => () => {
+      const price = parsePrice(latest.current.text);
+      if (latest.current.text.trim() !== '' && price !== null) void latest.current.persist(price);
+    },
+    [],
+  );
 
   const stale = link.price_date !== null && isStalePrice(link.price_date, today);
   const note =

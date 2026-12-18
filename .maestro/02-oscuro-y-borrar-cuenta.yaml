@@ -3,6 +3,11 @@
 appId: mx.mandado.app
 ---
 - launchApp
+- runFlow:
+    when:
+      visible: '.*isn.t responding.*'
+    commands:
+      - tapOn: 'Wait'
 - extendedWaitUntil:
     visible: 'Casa E2E'
     timeout: 60000

@@ -1,0 +1,39 @@
+# Configuración del servicio PowerSync autoalojado (edición abierta) que usa el E2E hermético de GitHub Actions
+# (.github/workflows/e2e.yml). La instancia gratuita de PowerSync Cloud NO se toca. Las reglas de sincronización
+# son las del commit: scripts/ci-powersync-up.sh monta powersync/sync-streams.yaml como /config/sync-config.yaml.
+# Detalles y límites: docs/adr/0011-e2e-hermetico.md.
+telemetry:
+  disable_telemetry_sharing: true
+
+replication:
+  connections:
+    - type: postgresql
+      uri: !env PS_DATA_SOURCE_URI
+      sslmode: disable
+
+storage:
+  type: postgresql
+  uri: !env PS_STORAGE_URI
+  sslmode: disable
+
+port: 8080
+
+sync_config:
+  path: /config/sync-config.yaml
+
+# El Supabase local firma los tokens con claves asimétricas (ES256, con `kid`): se leen de su JWKS.
+# `block_local_jwks: false` permite una dirección local (en CI el Supabase está en el mismo host).
+client_auth:
+  jwks_uri: http://127.0.0.1:54321/auth/v1/.well-known/jwks.json
+  block_local_jwks: false
+  audience: ['authenticated']
+
+healthcheck:
+  probes:
+    use_http: true
+    use_filesystem: false
+
+system:
+  logging:
+    level: info
+    format: text

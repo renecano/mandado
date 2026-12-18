@@ -1,4 +1,11 @@
-import { dayNumber, type ProductHistory, silencedUntil, suggest, whenText } from '../suggest';
+import {
+  dayNumber,
+  displayRange,
+  type ProductHistory,
+  silencedUntil,
+  suggest,
+  whenText,
+} from '../suggest';
 
 const TODAY = dayNumber('2026-12-15');
 const product = (over: Partial<ProductHistory> = {}): ProductHistory => ({
@@ -98,4 +105,17 @@ describe('whenText', () => {
     [1, 'mañana'],
     [2, '≈2 días'],
   ])('%i → %s', (n, text) => expect(whenText(n)).toBe(text));
+});
+
+describe('displayRange', () => {
+  it('nunca empieza antes de hoy', () => {
+    expect(displayRange(-2, 6)).toEqual({ low: 0, high: 6 });
+  });
+  it('deja el rango tal cual cuando ya es válido', () => {
+    expect(displayRange(2, 9)).toEqual({ low: 2, high: 9 });
+  });
+  it('no muestra rangos de menos de 2 días ni ya vencidos', () => {
+    expect(displayRange(3, 4)).toBeNull();
+    expect(displayRange(-5, 1)).toBeNull();
+  });
 });

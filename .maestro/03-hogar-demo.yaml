@@ -1,0 +1,95 @@
+# Recorrido por las funciones de las Fases 2 a 5 en «Casa Demo» (la siembra scripts/e2e-users.ts le deja
+# historial de compras). Sigue con la sesión del recorrido claro y con el sistema en modo claro.
+appId: mx.mandado.app
+---
+- launchApp
+- runFlow:
+    when:
+      visible: '.*isn.t responding.*'
+    commands:
+      - tapOn: 'Wait'
+- extendedWaitUntil:
+    visible: 'Casa Demo'
+    timeout: 60000
+- takeScreenshot: 20-inicio-dos-hogares
+- tapOn: 'Casa Demo'
+- extendedWaitUntil:
+    visible: 'Súper'
+    timeout: 30000
+- takeScreenshot: 21-hogar
+- tapOn: 'Súper'
+
+# Fase 5: sugerencias de recompra calculadas con el historial sembrado
+- extendedWaitUntil:
+    visible: 'Se te está acabando'
+    timeout: 30000
+- takeScreenshot: 22-sugerencias
+- tapOn: 'Agregar Leche a la lista'
+- extendedWaitUntil:
+    visible: 'Leche'
+    timeout: 20000
+- takeScreenshot: 23-sugerencia-agregada
+
+# Fase 2: tiendas y precio por tienda
+- tapOn: 'Leche'
+- extendedWaitUntil:
+    visible: 'Editar artículo'
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'Tiendas y precios'
+    timeout: 30000
+- scrollUntilVisible:
+    element: 'Conseguir en Costco'
+    timeout: 30000
+- tapOn: 'Conseguir en Costco'
+- scrollUntilVisible:
+    element: 'Precio en Costco.*'
+    timeout: 30000
+- tapOn: 'Precio en Costco.*'
+- inputText: '38.50'
+- hideKeyboard
+- takeScreenshot: 24-tiendas-y-precios
+- back
+
+# Fase 3: comentarios del artículo
+- tapOn: 'Comentar en Leche'
+- extendedWaitUntil:
+    visible: 'Escribe un comentario'
+    timeout: 20000
+- tapOn: 'Escribe un comentario'
+- inputText: 'Que sea deslactosada'
+- tapOn: 'Enviar'
+- extendedWaitUntil:
+    visible: 'Que sea deslactosada'
+    timeout: 20000
+- takeScreenshot: 25-comentarios
+- back
+
+# Fase 2: «Voy a una tienda» con total estimado
+- back
+- tapOn: 'Voy a una tienda'
+- extendedWaitUntil:
+    visible: 'Voy a…'
+    timeout: 20000
+- takeScreenshot: 26-elegir-tienda
+- tapOn: 'Costco.*'
+- extendedWaitUntil:
+    visible: 'Total estimado'
+    timeout: 20000
+- takeScreenshot: 27-voy-a-costco
+- back
+- back
+
+# Fase 3: historial del hogar
+- runFlow:
+    when:
+      notVisible: 'Historial del hogar'
+    commands:
+      - back
+- tapOn: 'Historial del hogar'
+- extendedWaitUntil:
+    visible: 'Historial'
+    timeout: 20000
+- takeScreenshot: 28-historial
+- back
+- takeScreenshot: 29-hogar-final

@@ -105,3 +105,12 @@ export function whenText(daysLeft: number): string {
   if (daysLeft === 1) return 'mañana';
   return `≈${daysLeft} días`;
 }
+
+/**
+ * Rango de días que se muestra: nunca empieza antes de hoy («entre -2 y 6 días» no se entiende)
+ * y solo se muestra si es lo bastante ancho para decir algo (≥ 2 días).
+ */
+export function displayRange(low: number, high: number): { low: number; high: number } | null {
+  const lo = Math.max(0, low);
+  return high - lo >= 2 ? { low: lo, high } : null;
+}
