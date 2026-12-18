@@ -39,7 +39,7 @@ No se encontró ninguna tabla sin RLS, ningún privilegio de lectura o escritura
 
 - Revoca `EXECUTE` a `PUBLIC` y a `anon` en toda `public` y lo devuelve a `authenticated` solo en las 16 funciones que se usan.
 - Revoca `TRUNCATE`, `REFERENCES` y `TRIGGER` a los roles de cliente, y todo a `anon` sobre secuencias.
-- Cambia los privilegios por defecto del esquema para que lo nuevo no nazca abierto a `anon`. `PUBLIC` no se puede quitar por esquema: lo vigila la prueba (si alguien crea una función sin `revoke`, CI falla).
+- Cambia los privilegios por defecto del esquema para que lo nuevo nazca cerrado (cada función de la API se da a `authenticated` de forma explícita). `PUBLIC` no se puede quitar por esquema: lo vigila la prueba (si alguien crea una función sin `revoke`, CI falla).
 
 ## Edge Function `send-notifications`
 
