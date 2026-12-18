@@ -36,3 +36,22 @@ La laptop de desarrollo tiene 8 GB y no corre emuladores ni mediciones largas, a
 **Por qué hay una entrada con contraseña en las pruebas E2E.** Maestro no puede leer el correo con el código. El interruptor `EXPO_PUBLIC_E2E=1` se fija al compilar y solo lo pone el workflow; ni `eas.json` ni `app.json` lo tienen (también se prueba). En la app que se instala esa puerta no existe.
 
 **Límites del E2E.** Es un emulador x86_64 en un runner compartido: sirve para el recorrido y las capturas, no para rendimiento. El escaneo de tickets con la cámara no se puede automatizar en el emulador (se prueba que la pantalla abre; el OCR se evalúa con fotos reales, ver [EVALUACION_TICKETS.md](EVALUACION_TICKETS.md)).
+
+## Cobertura y huecos conocidos (2026-12-17)
+
+`npm run test:ci` (Jest, con cobertura): 46 suites, 501 pruebas; 85.6 % de sentencias, 82.3 % de ramas, 81.0 % de funciones y 86.7 % de líneas **de lo que mide Jest**.
+
+Lo que Jest no ve, y por qué el número engaña en las capas de datos:
+
+- `src/data/*Repo.ts` y `upload.ts` se prueban con **SQLite real** en `npm run test:data` (pruebas `*.node-test.ts`), no en Jest; por eso Jest los muestra con 9 a 59 % aunque tienen pruebas de escritura, conflictos y subida.
+- Las reglas del servidor (RLS, funciones, triggers, permisos) se prueban con pgTAP en CI (`supabase/tests/`, 16 archivos) y la auditoría de permisos está en [AUDITORIA_SEGURIDAD.md](AUDITORIA_SEGURIDAD.md).
+- La sincronización de punta a punta, el modo sin conexión y el aislamiento se miden en los workflows de mediciones; el recorrido de pantallas, en el E2E con emulador.
+
+Huecos que sí quedan (honestos, no cubiertos por ninguna capa automática):
+
+- Pantallas `verify.tsx` (48 %) y `profile.tsx` (61 %): faltan las ramas de error de red y de cambio de color de avatar.
+- `review.tsx` de tickets (84 %): ramas de edición manual de renglones inválidos.
+- La cámara y el OCR real (se evalúan con fotos reales, no automáticamente) y las notificaciones push en un teléfono (requieren Firebase y un dispositivo).
+- El comportamiento en teléfonos físicos distintos al de desarrollo.
+
+No hay umbral mínimo de cobertura en CI: un porcentaje obliga a probar líneas fáciles; se prefieren pruebas por comportamiento.
