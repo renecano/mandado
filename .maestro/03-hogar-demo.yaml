@@ -81,6 +81,11 @@ appId: mx.mandado.app
 - back
 
 # Fase 3: historial del hogar
+- runFlow:
+    when:
+      notVisible: 'Historial del hogar'
+    commands:
+      - back
 - tapOn: 'Historial del hogar'
 - extendedWaitUntil:
     visible: 'Historial'
