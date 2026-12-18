@@ -27,7 +27,7 @@ export function Chip({ label, selected, onPress, role = 'radio', accessibilityLa
         borderWidth: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        borderColor: selected ? theme.primary : theme.border,
+        borderColor: selected ? theme.primary : theme.borderStrong,
         backgroundColor: selected ? theme.primary : theme.surface,
       }}
     >

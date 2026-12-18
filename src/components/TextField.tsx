@@ -17,7 +17,7 @@ export function TextField({ label, error, style, ...rest }: Props) {
           {
             color: theme.text,
             backgroundColor: theme.surface,
-            borderColor: error ? theme.danger : theme.border,
+            borderColor: error ? theme.danger : theme.borderStrong,
           },
           style,
         ]}

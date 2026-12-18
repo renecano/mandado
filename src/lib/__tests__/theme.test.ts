@@ -26,6 +26,14 @@ describe('contraste (WCAG AA ≥ 4.5:1)', () => {
     expect(contrast(th.onPrimary, th.danger)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each([
+    ['claro', lightTheme],
+    ['oscuro', darkTheme],
+  ])('tema %s: los contornos de campos y botones llegan a 3:1 (WCAG 1.4.11)', (_name, th) => {
+    expect(contrast(th.borderStrong, th.background)).toBeGreaterThanOrEqual(3);
+    expect(contrast(th.borderStrong, th.surface)).toBeGreaterThanOrEqual(3);
+  });
+
   it('la inicial blanca se lee sobre todos los colores de avatar', () => {
     for (const c of AVATAR_COLORS) expect(contrast('#FFFFFF', c)).toBeGreaterThanOrEqual(4.5);
   });
