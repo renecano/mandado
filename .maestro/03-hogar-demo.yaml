@@ -43,9 +43,9 @@ appId: mx.mandado.app
     timeout: 30000
 - tapOn: 'Conseguir en Costco'
 - scrollUntilVisible:
-    element: 'Precio en Costco'
+    element: 'Precio en Costco.*'
     timeout: 30000
-- tapOn: 'Precio en Costco'
+- tapOn: 'Precio en Costco.*'
 - inputText: '38.50'
 - hideKeyboard
 - takeScreenshot: 24-tiendas-y-precios
