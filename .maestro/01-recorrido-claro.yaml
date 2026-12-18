@@ -19,9 +19,9 @@ appId: mx.mandado.app
 - hideKeyboard
 - tapOn: 'E2E entrar'
 - extendedWaitUntil:
-    visible: 'Aún no tienes hogares.*'
+    visible: 'Casa Demo'
     timeout: 60000
-- takeScreenshot: 02-inicio-vacio
+- takeScreenshot: 02-inicio-con-hogar-sembrado
 
 # Crear hogar
 - tapOn: 'Crear hogar'
