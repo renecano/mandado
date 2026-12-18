@@ -38,7 +38,21 @@ grant execute on function
   public.unregister_push_token(text)
 to authenticated;
 
-alter default privileges in schema public revoke execute on functions from anon;
+-- Las funciones de trigger solo las dispara Postgres: nadie necesita EXECUTE sobre ellas.
+do $$
+declare r record;
+begin
+  for r in
+    select p.oid::regprocedure as sig
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and pg_get_function_result(p.oid) = 'trigger'
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', r.sig);
+  end loop;
+end $$;
+
+-- Lo nuevo nace cerrado: cada función de la API debe darse a `authenticated` de forma explícita.
+alter default privileges in schema public revoke execute on functions from anon, authenticated;
 
 revoke truncate, references, trigger on all tables in schema public from anon, authenticated;
 alter default privileges in schema public revoke truncate, references, trigger on tables from anon, authenticated;
