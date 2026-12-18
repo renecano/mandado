@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import {
   addCustomStore,
@@ -94,6 +94,59 @@ describe('ItemStoresSection', () => {
       householdId: HOUSE,
       price: 38.5,
     });
+  });
+
+  it('el precio se guarda solo poco después de escribirlo, aunque el campo no se suelte', async () => {
+    jest.useFakeTimers();
+    try {
+      mockLinks = [link('s1', 'Costco', null, null)];
+      await renderSection();
+      await fireEvent.changeText(
+        screen.getByLabelText('Precio en Costco · Precio por kg'),
+        '38.50',
+      );
+      expect(setItemStorePrice).not.toHaveBeenCalled();
+      await act(async () => {
+        jest.advanceTimersByTime(800);
+      });
+      expect(setItemStorePrice).toHaveBeenCalledTimes(1);
+      expect(setItemStorePrice).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ price: 38.5 }),
+      );
+      // Soltar el campo después no repite la escritura.
+      await fireEvent(screen.getByLabelText('Precio en Costco · Precio por kg'), 'endEditing');
+      expect(setItemStorePrice).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('si se sale de la pantalla antes del temporizador, el precio se guarda al desmontar', async () => {
+    mockLinks = [link('s1', 'Costco', null, null)];
+    const view = await renderSection();
+    await fireEvent.changeText(screen.getByLabelText('Precio en Costco · Precio por kg'), '41');
+    expect(setItemStorePrice).not.toHaveBeenCalled();
+    await view.unmount();
+    expect(setItemStorePrice).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ price: 41 }),
+    );
+  });
+
+  it('un precio inválido no se guarda solo', async () => {
+    jest.useFakeTimers();
+    try {
+      mockLinks = [link('s1', 'Costco', null, null)];
+      await renderSection();
+      await fireEvent.changeText(screen.getByLabelText('Precio en Costco · Precio por kg'), 'abc');
+      await act(async () => {
+        jest.advanceTimersByTime(2000);
+      });
+      expect(setItemStorePrice).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('un precio inválido muestra el error y no se guarda', async () => {
