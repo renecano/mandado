@@ -106,7 +106,7 @@ export default function NotificationsScreen() {
             accessibilityLabel={t(label)}
             value={prefs[key]}
             onValueChange={(value) => void setPref(db, userId ?? '', key, value)}
-            trackColor={{ true: theme.primary, false: theme.border }}
+            trackColor={{ true: theme.primary, false: theme.borderStrong }}
           />
         </View>
       ))}

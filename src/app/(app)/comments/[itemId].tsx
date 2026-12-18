@@ -165,7 +165,7 @@ export default function CommentsScreen() {
               fontSize: 17,
               color: theme.text,
               backgroundColor: theme.background,
-              borderColor: tooLong ? theme.danger : theme.border,
+              borderColor: tooLong ? theme.danger : theme.borderStrong,
             }}
           />
           {tooLong ? (

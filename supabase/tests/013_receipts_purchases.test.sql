@@ -93,7 +93,7 @@ select is((select count(*)::int from public.purchases where item_key = 'leche en
 select tests.as_user('00000000-0000-0000-0000-0000000000a1');
 select is((select count(*)::int from public.purchases), 1, 'los miembros ven las compras del hogar');
 select throws_ok($$ insert into public.purchases (household_id, item_key, item_name, purchased_on, source)
-  values ('11111111-1111-1111-1111-111111111111', 'x', 'x', current_date, 'manual') $$, '42501', null, 'el cliente no inserta compras');
+  values ('11111111-1111-1111-1111-111111111111', 'x', 'x', (now() at time zone 'America/Mexico_City')::date, 'manual') $$, '42501', null, 'el cliente no inserta compras');
 select throws_ok($$ update public.purchases set item_name = 'otra' $$, '42501', null, 'ni las edita');
 select throws_ok($$ delete from public.purchases $$, '42501', null, 'ni las borra');
 select tests.as_user('00000000-0000-0000-0000-0000000000c3');
@@ -104,20 +104,20 @@ select throws_ok($$ select * from public.purchases $$, '42501', null, 'anon no l
 -- ============================================================ receipts
 select tests.as_user('00000000-0000-0000-0000-0000000000b2');
 select lives_ok($$ insert into public.receipts (id, household_id, store_id, purchased_on, total)
-  values ('eeeeeeee-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', (select id from public.stores where slug = 'costco'), current_date, 130.50) $$,
+  values ('eeeeeeee-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', (select id from public.stores where slug = 'costco'), (now() at time zone 'America/Mexico_City')::date, 130.50) $$,
   'un miembro guarda un ticket');
 select is((select created_by from public.receipts where id = 'eeeeeeee-0000-0000-0000-000000000001'), '00000000-0000-0000-0000-0000000000b2'::uuid, 'queda a su nombre');
 select throws_ok($$ insert into public.receipts (household_id, purchased_on, created_by)
-  values ('11111111-1111-1111-1111-111111111111', current_date, '00000000-0000-0000-0000-0000000000a1') $$, '42501', null, 'no se puede guardar un ticket a nombre de otra persona');
-select throws_ok($$ insert into public.receipts (household_id, purchased_on) values ('22222222-2222-2222-2222-222222222222', current_date) $$,
+  values ('11111111-1111-1111-1111-111111111111', (now() at time zone 'America/Mexico_City')::date, '00000000-0000-0000-0000-0000000000a1') $$, '42501', null, 'no se puede guardar un ticket a nombre de otra persona');
+select throws_ok($$ insert into public.receipts (household_id, purchased_on) values ('22222222-2222-2222-2222-222222222222', (now() at time zone 'America/Mexico_City')::date) $$,
   '42501', null, 'no se puede guardar un ticket en otro hogar');
 select throws_ok($$ insert into public.receipts (household_id, purchased_on)
-  values ('11111111-1111-1111-1111-111111111111', current_date + 30) $$, '22008', null, 'la fecha del ticket no puede estar en el futuro');
+  values ('11111111-1111-1111-1111-111111111111', (now() at time zone 'America/Mexico_City')::date + 30) $$, '22008', null, 'la fecha del ticket no puede estar en el futuro');
 select throws_ok($$ insert into public.receipts (household_id, purchased_on, store_id)
-  values ('11111111-1111-1111-1111-111111111111', current_date, 'bbbbbbbb-0000-0000-0000-000000000009') $$,
+  values ('11111111-1111-1111-1111-111111111111', (now() at time zone 'America/Mexico_City')::date, 'bbbbbbbb-0000-0000-0000-000000000009') $$,
   '42501', null, 'no se puede usar la tienda propia de otro hogar');
 select throws_ok($$ insert into public.receipts (household_id, purchased_on, total)
-  values ('11111111-1111-1111-1111-111111111111', current_date, -1) $$, '23514', null, 'el total no puede ser negativo');
+  values ('11111111-1111-1111-1111-111111111111', (now() at time zone 'America/Mexico_City')::date, -1) $$, '23514', null, 'el total no puede ser negativo');
 select throws_ok($$ update public.receipts set total = 1 where id = 'eeeeeeee-0000-0000-0000-000000000001' $$, '42501', null,
   'el total de un ticket no se edita (sin permiso de columna)');
 
@@ -152,7 +152,7 @@ select is((select count(*)::int from public.purchases where item_key = 'bolsa' a
 
 -- Dos renglones del mismo producto en un ticket se suman.
 select tests.as_user('00000000-0000-0000-0000-0000000000b2');
-insert into public.receipts (id, household_id, purchased_on) values ('eeeeeeee-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', current_date - 3);
+insert into public.receipts (id, household_id, purchased_on) values ('eeeeeeee-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', (now() at time zone 'America/Mexico_City')::date - 3);
 insert into public.receipt_lines (receipt_id, description, quantity, line_total) values
   ('eeeeeeee-0000-0000-0000-000000000002', 'Yogurt fresa', 1, 12.00), ('eeeeeeee-0000-0000-0000-000000000002', 'YOGURT FRESA', 2, 24.00);
 select tests.as_admin();

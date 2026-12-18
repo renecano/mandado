@@ -202,7 +202,7 @@ export default function ReviewTicketScreen() {
             keyboardType="numbers-and-punctuation"
             style={[
               inputStyle,
-              { flex: 1, borderColor: date === null ? theme.danger : theme.border },
+              { flex: 1, borderColor: date === null ? theme.danger : theme.borderStrong },
             ]}
           />
           <Button
@@ -225,7 +225,7 @@ export default function ReviewTicketScreen() {
           value={totalText}
           onChangeText={setTotalText}
           keyboardType="decimal-pad"
-          style={[inputStyle, { borderColor: totalBad ? theme.danger : theme.border }]}
+          style={[inputStyle, { borderColor: totalBad ? theme.danger : theme.borderStrong }]}
         />
         {totalBad ? (
           <Text accessibilityRole="alert" style={{ color: theme.danger, fontSize: 14 }}>
@@ -262,7 +262,7 @@ export default function ReviewTicketScreen() {
               padding: 12,
               borderRadius: 12,
               borderWidth: 1,
-              borderColor: invalid ? theme.danger : theme.border,
+              borderColor: invalid ? theme.danger : theme.borderStrong,
               backgroundColor: theme.surface,
               opacity: line.include ? 1 : 0.55,
             }}
@@ -280,7 +280,7 @@ export default function ReviewTicketScreen() {
                 accessibilityLabel={t('receipts.description')}
                 value={line.description}
                 onChangeText={(description) => update(line.key, { description })}
-                style={[inputStyle, { flex: 1, borderColor: theme.border }]}
+                style={[inputStyle, { flex: 1, borderColor: theme.borderStrong }]}
               />
               <TextInput
                 accessibilityLabel={t('receipts.price')}
@@ -292,7 +292,7 @@ export default function ReviewTicketScreen() {
                   {
                     width: 96,
                     textAlign: 'right',
-                    borderColor: invalid ? theme.danger : theme.border,
+                    borderColor: invalid ? theme.danger : theme.borderStrong,
                   },
                 ]}
               />

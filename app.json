@@ -14,7 +14,7 @@
     "android": {
       "package": "mx.mandado.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1C1B19",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -33,6 +33,7 @@
           "imageWidth": 200,
           "backgroundColor": "#FAFAF7",
           "dark": {
+            "image": "./assets/splash-icon-dark.png",
             "backgroundColor": "#121110"
           }
         }
@@ -41,7 +42,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#0F766E",
+          "color": "#D97706",
           "defaultChannel": "default"
         }
       ],
