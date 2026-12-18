@@ -88,10 +88,7 @@ function ItemForm({ item }: { item: Item }) {
         maxLength={120}
         error={error}
       />
-      <Text style={{ fontSize: 14, fontWeight: '500', color: theme.textMuted }}>
-        {t('item.quantity')}
-      </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
         <Button
           label="−"
           onPress={() => step(-1)}

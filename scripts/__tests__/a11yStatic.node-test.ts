@@ -97,4 +97,15 @@ describe('accesibilidad (revisión estática)', () => {
     }
     assert.deepEqual(bad, []);
   });
+
+  it('el teclado no tapa los campos: KeyboardAvoidingView usa padding también en Android (pantalla de borde a borde)', () => {
+    const bad: string[] = [];
+    for (const f of src) {
+      const text = readFileSync(f, 'utf8');
+      for (const o of openings(text, 'KeyboardAvoidingView')) {
+        if (!/behavior="padding"/.test(o.attrs)) bad.push(`${rel(f)}:${line(text, o.at)}`);
+      }
+    }
+    assert.deepEqual(bad, []);
+  });
 });
