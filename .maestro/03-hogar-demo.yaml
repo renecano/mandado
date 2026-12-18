@@ -33,17 +33,22 @@ appId: mx.mandado.app
 # Fase 2: tiendas y precio por tienda
 - tapOn: 'Leche'
 - extendedWaitUntil:
-    visible: 'Tiendas y precios'
+    visible: 'Editar artículo'
     timeout: 20000
+- scrollUntilVisible:
+    element: 'Tiendas y precios'
+    timeout: 30000
+- scrollUntilVisible:
+    element: 'Conseguir en Costco'
+    timeout: 30000
 - tapOn: 'Conseguir en Costco'
-- extendedWaitUntil:
-    visible: 'Precio en Costco'
-    timeout: 20000
+- scrollUntilVisible:
+    element: 'Precio en Costco'
+    timeout: 30000
 - tapOn: 'Precio en Costco'
 - inputText: '38.50'
 - hideKeyboard
 - takeScreenshot: 24-tiendas-y-precios
-- back
 - back
 
 # Fase 3: comentarios del artículo
