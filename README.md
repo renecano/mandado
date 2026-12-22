@@ -1,141 +1,141 @@
 # Mandado
 
-**Lista de compras familiar compartida para México.** Una lista por hogar que todos editan a la vez, funciona sin señal dentro del súper y avisa qué se les está acabando.
+**A shared family shopping list for Mexico.** One list per household that everyone edits at once, works without signal inside the supermarket and warns you about what is running out. The app is in Spanish.
 
-![Recorrido de la app en un emulador de Android: hogar, sugerencias, tienda y precio, comentarios y «Voy a una tienda»](docs/capturas/demo.gif)
+![Walkthrough of the app in an Android emulator: household, suggestions, store and price, comments and "Voy a una tienda"](docs/capturas/demo.gif)
 
-_Recorrido real grabado por la prueba E2E (Maestro, emulador de Android 14), no una maqueta._
+_Real walkthrough recorded by the E2E test (Maestro, Android 14 emulator), not a mockup._
 
-## En una pantalla
+## At a glance
 
-|                        |                                                                                                                                                                                                                                                                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Problema**           | Una familia compra en varias tiendas por semana (Costco, Sam's, Bodega Aurrerá, Garis, mercado). Lo resuelve con notas y WhatsApp: se duplican artículos, nadie sabe qué ya se compró y dentro de la tienda a veces no hay señal.                                                                                            |
-| **Qué hace**           | Lista única por hogar, en tiempo real y sin conexión · tiendas y precio por tienda con «Voy a [tienda]» y total estimado · comentarios por artículo e historial del hogar · avisos agrupados · escaneo de tickets con OCR en el teléfono · sugerencias de «se te está acabando» · borrar la cuenta y sus datos desde la app. |
-| **Cómo está hecha**    | Expo (React Native, TypeScript estricto) → SQLite local con **PowerSync** → **Supabase** (Postgres con RLS, Auth, Edge Functions). Escribe siempre en el teléfono y sincroniza después; las reglas de acceso viven en la base de datos, no en la app. Decisiones en [11 ADRs](docs/adr/).                                    |
-| **Lo medido**          | Latencia entre dos clientes p50 0.8 s y p95 ≈ 1 s · 76 operaciones sin conexión convergen en 5.6 s tras reconectar, sin perder ninguna · aislamiento entre hogares 15/15 · más de 500 pruebas unitarias, 16 archivos pgTAP y 3 recorridos E2E contra un backend levantado desde cero. Detalle y límites abajo.               |
-| **Qué no está medido** | Precisión del OCR de tickets y de las predicciones: el método y las herramientas están listos, faltan las fotos reales y los datos. **No se afirma ninguna cifra** hasta tenerlas.                                                                                                                                           |
-| **Estado**             | Funcional y probado; **no se publica** (proyecto de portafolio, se instala por APK en los celulares de la familia). Qué faltaría para publicarla: [más abajo](#qué-faltaría-para-publicarla).                                                                                                                                |
+|                          |                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Problem**              | A family shops at several stores each week (Costco, Sam's, Bodega Aurrerá, Garis, the market). They manage it with notes and WhatsApp: items get duplicated, nobody knows what has already been bought, and inside the store there is sometimes no signal.                                                                                                          |
+| **What it does**         | One list per household, in real time and offline · stores and price per store with "Voy a [tienda]" (I'm going to [store]) and an estimated total · comments per item and household history · grouped notifications · receipt scanning with on-device OCR · "se te está acabando" (you're running out) suggestions · delete your account and its data from the app. |
+| **How it is built**      | Expo (React Native, strict TypeScript) → local SQLite with **PowerSync** → **Supabase** (Postgres with RLS, Auth, Edge Functions). It always writes on the phone and syncs later; access rules live in the database, not in the app. Decisions in [11 ADRs](docs/adr/).                                                                                             |
+| **What is measured**     | Latency between two clients p50 0.8 s and p95 ≈ 1 s · 76 offline operations converge in 5.6 s after reconnecting, without losing any · isolation between households 15/15 · more than 500 unit tests, 16 pgTAP files and 3 E2E walkthroughs against a backend brought up from scratch. Details and limits below.                                                    |
+| **What is not measured** | Accuracy of the receipt OCR and of the predictions: the method and tools are ready, but the real photos and data are missing. **No figure is claimed** until we have them.                                                                                                                                                                                          |
+| **Status**               | Working and tested; **not published** (portfolio project, installed by APK on the family's phones). What it would take to publish it: [below](#what-it-would-take-to-publish-it).                                                                                                                                                                                   |
 
-## Capturas
+## Screenshots
 
 <table>
   <tr>
-    <td><img src="docs/capturas/lista.png" width="200" alt="Lista del hogar con artículos agrupados por categoría"></td>
-    <td><img src="docs/capturas/sugerencias.png" width="200" alt="Sugerencias «Se te está acabando» con la última tienda y precio"></td>
-    <td><img src="docs/capturas/tiendas-y-precios.png" width="200" alt="Tiendas y precio por tienda de un artículo"></td>
-    <td><img src="docs/capturas/voy-a-costco.png" width="200" alt="Vista «Voy a Costco» con el total estimado"></td>
+    <td><img src="docs/capturas/lista.png" width="200" alt="Household list with items grouped by category"></td>
+    <td><img src="docs/capturas/sugerencias.png" width="200" alt="Running-out suggestions with the last store and price"></td>
+    <td><img src="docs/capturas/tiendas-y-precios.png" width="200" alt="Stores and price per store for an item"></td>
+    <td><img src="docs/capturas/voy-a-costco.png" width="200" alt="Going to Costco view with the estimated total"></td>
   </tr>
   <tr>
-    <td align="center">Lista compartida</td>
-    <td align="center">Se te está acabando</td>
-    <td align="center">Tiendas y precios</td>
-    <td align="center">Voy a una tienda</td>
+    <td align="center">Shared list</td>
+    <td align="center">You're running out</td>
+    <td align="center">Stores and prices</td>
+    <td align="center">Going to a store</td>
   </tr>
   <tr>
-    <td><img src="docs/capturas/comentarios.png" width="200" alt="Comentarios de un artículo"></td>
-    <td><img src="docs/capturas/historial.png" width="200" alt="Historial del hogar"></td>
-    <td><img src="docs/capturas/lista-oscuro.png" width="200" alt="Lista en modo oscuro"></td>
-    <td><img src="docs/capturas/inicio-oscuro.png" width="200" alt="Inicio en modo oscuro"></td>
+    <td><img src="docs/capturas/comentarios.png" width="200" alt="Comments on an item"></td>
+    <td><img src="docs/capturas/historial.png" width="200" alt="Household history"></td>
+    <td><img src="docs/capturas/lista-oscuro.png" width="200" alt="List in dark mode"></td>
+    <td><img src="docs/capturas/inicio-oscuro.png" width="200" alt="Home in dark mode"></td>
   </tr>
   <tr>
-    <td align="center">Comentarios</td>
-    <td align="center">Historial</td>
-    <td align="center">Modo oscuro</td>
-    <td align="center">Modo oscuro</td>
+    <td align="center">Comments</td>
+    <td align="center">History</td>
+    <td align="center">Dark mode</td>
+    <td align="center">Dark mode</td>
   </tr>
 </table>
 
-Las capturas las genera la prueba E2E ([cómo](docs/TESTING.md)); el guion para grabar un video con dos celulares está en [docs/GUION_VIDEO.md](docs/GUION_VIDEO.md).
+The screenshots are generated by the E2E test ([how](docs/TESTING.md)); the script for recording a video with two phones is in [docs/GUION_VIDEO.md](docs/GUION_VIDEO.md).
 
-## Resultados medidos
+## Measured results
 
-Medido contra servicios reales (el 2026-12-15 desde un runner de GitHub Actions, por WebSocket, y el 2026-12-13 desde una laptop). Método, tablas y límites en [docs/RESULTS.md](docs/RESULTS.md); los JSON originales en [docs/results/](docs/results/).
+Measured against real services (on 2026-12-15 from a GitHub Actions runner, over WebSocket, and on 2026-12-13 from a laptop). Method, tables and limits in [docs/RESULTS.md](docs/RESULTS.md); the original JSON files in [docs/results/](docs/results/).
 
-- **Latencia entre dos clientes (Actions, WebSocket):** p50 0.79–0.82 s y p95 0.94–0.97 s con escrituras aisladas; p50 0.97 s y p95 1.07 s con escrituras seguidas (100 muestras por fila, 0 escrituras descartadas). En la laptop con HTTP salió casi igual (p50 0.81–0.82 s, p95 0.93–0.98 s). Falta medirla en un celular real ([guía](docs/MEDICION_CELULAR.md)).
-- **Sin conexión:** 76 operaciones offline más 21 en línea convergen a filas idénticas en 5.6 s tras reconectar (7.8 s en la laptop), con 0 altas perdidas y sin perder sumas concurrentes (16/16 comprobaciones en las dos corridas).
-- **Aislamiento entre hogares:** 15/15 comprobaciones en las dos corridas.
-- **Seguridad de la base:** RLS en las 22 tablas y permisos de funciones cerrados por defecto; auditoría y hallazgos corregidos en [docs/AUDITORIA_SEGURIDAD.md](docs/AUDITORIA_SEGURIDAD.md).
-- **Accesibilidad:** contraste AA del texto y 3:1 en contornos, roles y etiquetas verificados por pruebas; lo que requiere TalkBack queda como lista manual ([docs/ACCESIBILIDAD.md](docs/ACCESIBILIDAD.md)).
+- **Latency between two clients (Actions, WebSocket):** p50 0.79–0.82 s and p95 0.94–0.97 s with isolated writes; p50 0.97 s and p95 1.07 s with consecutive writes (100 samples per row, 0 discarded writes). On the laptop over HTTP it came out almost the same (p50 0.81–0.82 s, p95 0.93–0.98 s). It has yet to be measured on a real phone ([guide](docs/MEDICION_CELULAR.md)).
+- **Offline:** 76 offline operations plus 21 online converge to identical rows in 5.6 s after reconnecting (7.8 s on the laptop), with 0 lost additions and no lost concurrent sums (16/16 checks in both runs).
+- **Isolation between households:** 15/15 checks in both runs.
+- **Database security:** RLS on all 22 tables and function permissions closed by default; audit and fixed findings in [docs/AUDITORIA_SEGURIDAD.md](docs/AUDITORIA_SEGURIDAD.md).
+- **Accessibility:** AA text contrast and 3:1 on outlines, roles and labels verified by tests; whatever requires TalkBack remains as a manual checklist ([docs/ACCESIBILIDAD.md](docs/ACCESIBILIDAD.md)).
 
-**Todavía sin cifras:** la evaluación del OCR de tickets ([método](docs/EVALUACION_TICKETS.md)) y el backtest de las predicciones contra líneas base ([método](docs/EVALUACION_PREDICCIONES.md)). Tampoco hay comparación medida contra alternativas como un grupo de mensajes.
+**No figures yet:** the receipt OCR evaluation ([method](docs/EVALUACION_TICKETS.md)) and the backtest of the predictions against baselines ([method](docs/EVALUACION_PREDICCIONES.md)). There is also no measured comparison against alternatives such as a group chat.
 
-## Cómo se prueba
+## How it is tested
 
-| Capa                  | Qué hay                                                                                                                                                                            |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unitarias y pantallas | Jest + Testing Library; cobertura medida y huecos conocidos en [docs/TESTING.md](docs/TESTING.md)                                                                                  |
-| Datos                 | Pruebas con SQLite real (conflictos, subida, repositorios) y **pgTAP** contra Postgres (RLS, funciones, triggers) en cada PR                                                       |
-| E2E                   | Maestro en un emulador, en GitHub Actions, contra **Supabase local y PowerSync autoalojado levantados en el mismo job**, sin secretos ([ADR 0011](docs/adr/0011-e2e-hermetico.md)) |
-| Mediciones            | Latencia, sin conexión y aislamiento contra los servicios reales, en un workflow manual                                                                                            |
+| Layer            | What there is                                                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit and screens | Jest + Testing Library; measured coverage and known gaps in [docs/TESTING.md](docs/TESTING.md)                                                                                           |
+| Data             | Tests with real SQLite (conflicts, upload, repositories) and **pgTAP** against Postgres (RLS, functions, triggers) on every PR                                                           |
+| E2E              | Maestro in an emulator, in GitHub Actions, against **local Supabase and self-hosted PowerSync brought up in the same job**, without secrets ([ADR 0011](docs/adr/0011-e2e-hermetico.md)) |
+| Measurements     | Latency, offline and isolation against the real services, in a manual workflow                                                                                                           |
 
-El E2E encontró fallos reales que las pruebas unitarias no veían (el teclado tapaba el cuadro de comentarios en Android; un precio escrito se perdía al salir de la pantalla; el rango de las sugerencias podía salir negativo): quedaron corregidos, con su prueba.
+The E2E test found real bugs that the unit tests did not see (the keyboard covered the comment box on Android; a typed price was lost when leaving the screen; the range of the suggestions could come out negative): they were fixed, each with its test.
 
-## Cómo probarlo
+## How to try it
 
-**En vivo:** no hay despliegue público; se instala un APK a mano.
+**Live:** there is no public deployment; an APK is installed by hand.
 
 **Local:**
 
-1. Requisitos: Node 24, una cuenta de Supabase y una de PowerSync (planes gratuitos) y una de Expo (EAS).
+1. Requirements: Node 24, a Supabase account and a PowerSync account (free plans) and an Expo account (EAS).
 2. `npm install`
-3. Copia `.env.example` a `.env` y llena las tres variables.
-4. Aplica las migraciones (`npx supabase link` y `npx supabase db push --remote`) y despliega `powersync/sync-streams.yaml` en tu instancia de PowerSync.
-5. Genera el build en la nube: `npx eas-cli@latest build --profile development --platform android` e instálalo en el celular (el perfil `preview` genera un APK independiente).
-6. `npm start` y abre el build.
+3. Copy `.env.example` to `.env` and fill in the three variables.
+4. Apply the migrations (`npx supabase link` and `npx supabase db push --remote`) and deploy `powersync/sync-streams.yaml` to your PowerSync instance.
+5. Create the build in the cloud: `npx eas-cli@latest build --profile development --platform android`, and install it on the phone (the `preview` profile generates a standalone APK).
+6. `npm start` and open the build.
 
-Pasos detallados de cuentas y servicios: [docs/SETUP.md](docs/SETUP.md). Prueba con dos celulares: [docs/TWO_PHONES.md](docs/TWO_PHONES.md).
+Detailed steps for accounts and services: [docs/SETUP.md](docs/SETUP.md). Test with two phones: [docs/TWO_PHONES.md](docs/TWO_PHONES.md).
 
-## Mapa del repo
+## Repo map
 
-| Ruta            | Contenido                                                                                                                                                         |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/`      | Rutas (Expo Router)                                                                                                                                               |
-| `src/features/` | Lógica y pantallas por dominio (hogares, artículos, tiendas, comentarios, tickets, predicciones)                                                                  |
-| `src/data/`     | Escrituras a SQLite local y subida a Supabase                                                                                                                     |
-| `src/lib/`      | Supabase, PowerSync, i18n, tema                                                                                                                                   |
-| `supabase/`     | Migraciones, pruebas pgTAP y Edge Functions                                                                                                                       |
-| `powersync/`    | Sync Streams y la configuración del PowerSync autoalojado de las pruebas                                                                                          |
-| `.maestro/`     | Recorridos E2E                                                                                                                                                    |
-| `docs/`         | [Arquitectura](docs/ARCHITECTURE.md), [modelo de datos](docs/DATA_MODEL.md), [datos que se guardan](docs/DATOS.md), [roadmap](docs/ROADMAP.md), [ADRs](docs/adr/) |
-| `scripts/`      | Mediciones y evaluaciones reproducibles, generador de íconos                                                                                                      |
+| Path            | Contents                                                                                                                                            |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`      | Routes (Expo Router)                                                                                                                                |
+| `src/features/` | Logic and screens by domain (households, items, stores, comments, receipts, predictions)                                                            |
+| `src/data/`     | Writes to local SQLite and upload to Supabase                                                                                                       |
+| `src/lib/`      | Supabase, PowerSync, i18n, theme                                                                                                                    |
+| `supabase/`     | Migrations, pgTAP tests and Edge Functions                                                                                                          |
+| `powersync/`    | Sync Streams and the configuration of the self-hosted PowerSync used in the tests                                                                   |
+| `.maestro/`     | E2E walkthroughs                                                                                                                                    |
+| `docs/`         | [Architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [stored data](docs/DATOS.md), [roadmap](docs/ROADMAP.md), [ADRs](docs/adr/) |
+| `scripts/`      | Reproducible measurements and evaluations, icon generator                                                                                           |
 
-## Datos con fuente
+## Data sources
 
-- **Catálogo semilla de productos (~200):** curado a mano por el proyecto; sin fuente oficial. Ver [DATA_MODEL.md](docs/DATA_MODEL.md#catálogo-semilla-no-es-tabla).
-- **dunnhumby «The Complete Journey» (backtest de predicciones):** datos de EE. UU., uso no comercial; solo se publican agregados. Ver [DATOS_EXTERNOS.md](docs/DATOS_EXTERNOS.md). Pendiente de descargar.
-- **Profeco «Quién es Quién en los Precios» (precios de referencia):** pendiente de descargar y de confirmar su licencia y su cobertura de Toluca y Metepec; si no la hay se dirá y no se simulará.
-- **Valores por categoría de las predicciones:** puestos a mano como punto de partida (supuestos, no mediciones); la app los mezcla con lo aprendido del historial de cada hogar.
+- **Seed product catalog (~200):** curated by hand for the project; no official source. See [DATA_MODEL.md](docs/DATA_MODEL.md#catálogo-semilla-no-es-tabla).
+- **dunnhumby "The Complete Journey" (prediction backtest):** US data, non-commercial use; only aggregates are published. See [DATOS_EXTERNOS.md](docs/DATOS_EXTERNOS.md). Yet to be downloaded.
+- **Profeco "Quién es Quién en los Precios" (reference prices from Mexico's consumer agency):** yet to be downloaded, and its license and coverage of Toluca and Metepec yet to be confirmed; if there is no coverage we will say so and not simulate it.
+- **Per-category values for the predictions:** set by hand as a starting point (assumptions, not measurements); the app blends them with what it learns from each household's history.
 
-## IA responsable
+## Responsible AI
 
-El OCR de tickets corre en el teléfono, no guarda las fotos y siempre pide confirmación; las sugerencias se calculan en el teléfono con las compras del propio hogar y se pueden descartar. Qué toca cada parte y sus límites: [docs/RESPONSIBLE_AI.md](docs/RESPONSIBLE_AI.md). Hasta tener la evaluación con tickets reales no se afirma ninguna precisión.
+The receipt OCR runs on the phone, does not store the photos and always asks for confirmation; the suggestions are computed on the phone from the household's own purchases and can be dismissed. What each part touches and its limits: [docs/RESPONSIBLE_AI.md](docs/RESPONSIBLE_AI.md). Until the evaluation with real receipts exists, no accuracy is claimed.
 
-## Límites
+## Limits
 
-- Una invitación vale para varias personas hasta que expire (7 días) o se revoque. Quien es owner ve quién entró con cada una, pero no puede limitar cuántas personas la usan.
-- Los enlaces `mandado://invite/CODE` solo abren la app si ya está instalada; no hay enlaces web.
-- Resolución de conflictos: ver [ADR 0003](docs/adr/0003-conflictos.md) (por ejemplo, el borrado gana a la edición, y dos ediciones simultáneas de cantidad se resuelven por el último en llegar al servidor).
-- Si la sesión se revoca, los datos ya descargados siguen visibles en ese teléfono. Cerrar sesión en el teléfono sí los borra.
-- Deshacer un borrado solo está disponible unos segundos; no hay papelera.
-- El plan gratuito de PowerSync permite 50 conexiones simultáneas y desaprovisiona la instancia tras 7 días sin actividad.
-- Las mediciones de latencia son de clientes de Node (WebSocket) en un runner o una laptop: no usan el transporte de React Native ni representan dos celulares con datos móviles.
-- El E2E usa PowerSync autoalojado, no la nube: demuestra que las reglas del repositorio y la app funcionan juntas, no que tu instancia de la nube esté configurada igual ([ADR 0011](docs/adr/0011-e2e-hermetico.md)).
-- Los avisos push están implementados y probados con pruebas automáticas, pero requieren Firebase y todavía no se han probado en un teléfono real.
-- El ícono es provisional (variante C2, [docs/identidad](docs/identidad/README.md)).
-- La prueba manual con dos celulares ([docs/TWO_PHONES.md](docs/TWO_PHONES.md)) todavía no está registrada.
+- An invitation works for several people until it expires (7 days) or is revoked. The owner can see who joined with each one, but cannot limit how many people use it.
+- `mandado://invite/CODE` links only open the app if it is already installed; there are no web links.
+- Conflict resolution: see [ADR 0003](docs/adr/0003-conflictos.md) (for example, a deletion beats an edit, and two simultaneous quantity edits are resolved by whichever reaches the server last).
+- If the session is revoked, data already downloaded remains visible on that phone. Logging out on the phone does delete it.
+- Undoing a deletion is only available for a few seconds; there is no trash.
+- PowerSync's free plan allows 50 simultaneous connections and deprovisions the instance after 7 days of inactivity.
+- The latency measurements are from Node clients (WebSocket) on a runner or a laptop: they do not use the React Native transport and do not represent two phones on mobile data.
+- The E2E test uses self-hosted PowerSync, not the cloud: it shows that the repository's rules and the app work together, not that your cloud instance is configured the same way ([ADR 0011](docs/adr/0011-e2e-hermetico.md)).
+- Push notifications are implemented and covered by automated tests, but they require Firebase and have not yet been tried on a real phone.
+- The icon is provisional (variant C2, [docs/identidad](docs/identidad/README.md)).
+- The manual test with two phones ([docs/TWO_PHONES.md](docs/TWO_PHONES.md)) has not been recorded yet.
 
-## Qué faltaría para publicarla
+## What it would take to publish it
 
-Mandado **no se publica**: es un proyecto de portafolio que usamos mi familia y yo con APKs instalados a mano ([ADR 0010](docs/adr/0010-distribucion-personal.md)). Es una decisión, no un olvido. Si algún día se publicara, faltaría:
+Mandado **is not published**: it is a portfolio project that my family and I use with APKs installed by hand ([ADR 0010](docs/adr/0010-distribucion-personal.md)). It is a decision, not an oversight. If it were ever published, it would need:
 
-- **Aviso de privacidad público** y un correo para derechos ARCO (LFPDPPP). El inventario técnico que lo respaldaría ya existe en [docs/DATOS.md](docs/DATOS.md).
-- **Formulario de seguridad de datos de Google Play** (qué se recolecta y para qué), a partir de ese mismo inventario.
-- **App Links** (`assetlinks.json` con la huella de firma en un dominio) para que las invitaciones abran la app desde un enlace https; hoy se usa `mandado://invite/CÓDIGO` y el código de 6 caracteres.
-- **Entorno de producción**: proyecto Supabase e instancia PowerSync separados de `mandado-dev`, perfil `production` en EAS con sus variables y pipeline de migraciones hacia ese entorno.
-- **Cuentas de tienda** (Google Play Console; pago único) y revisión de la política de permisos de cámara y notificaciones.
-- Revisar el nombre «Mandado» y el identificador `mx.mandado.app`.
+- **A public privacy notice** and an email address for ARCO rights requests (access, rectification, cancellation and opposition, under Mexico's LFPDPPP data protection law). The technical inventory behind it already exists in [docs/DATOS.md](docs/DATOS.md).
+- **The Google Play data safety form** (what is collected and why), based on that same inventory.
+- **App Links** (`assetlinks.json` with the signing fingerprint on a domain) so that invitations open the app from an https link; today `mandado://invite/CODE` and the 6-character code are used.
+- **A production environment**: a Supabase project and PowerSync instance separate from `mandado-dev`, a `production` profile in EAS with its variables and a migration pipeline to that environment.
+- **Store accounts** (Google Play Console; one-time payment) and a review of the camera and notification permissions policy.
+- A review of the name "Mandado" and the identifier `mx.mandado.app`.
 
-## Licencia y atribución
+## License and attribution
 
-[MIT](LICENSE) © 2026 renecano. Construido con Expo, Supabase y PowerSync.
+[MIT](LICENSE) © 2026 renecano. Built with Expo, Supabase and PowerSync.

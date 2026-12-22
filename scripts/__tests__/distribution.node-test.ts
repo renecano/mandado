@@ -45,14 +45,8 @@ describe('distribución personal (ADR 0010)', () => {
 
   it('el README declara que no se publica y qué faltaría', () => {
     const readme = read('README.md');
-    assert.match(readme, /## Qué faltaría para publicarla/);
-    for (const word of [
-      'privacidad',
-      'Google Play',
-      'App Links',
-      'producción',
-      'Cuentas de tienda',
-    ]) {
+    assert.match(readme, /## What it would take to publish it/);
+    for (const word of ['privacy', 'Google Play', 'App Links', 'production', 'Store accounts']) {
       assert.ok(readme.includes(word), word);
     }
   });
