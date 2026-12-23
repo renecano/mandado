@@ -2,7 +2,7 @@
 
 **A shared family shopping list for Mexico.** One list per household that everyone edits at once, works without signal inside the supermarket and warns you about what is running out. The app is in Spanish.
 
-**[Try it in your browser](https://mandado.vercel.app)**: two phones side by side, nothing to install and no account. The backend runs inside the page, on a Postgres compiled to WebAssembly with this repo's migrations ([ADR 0012](docs/adr/0012-demo-web.md)).
+**[Try it in your browser](https://mandado-familia.vercel.app)**: two phones side by side, nothing to install and no account. The backend runs inside the page, on a Postgres compiled to WebAssembly with this repo's migrations ([ADR 0012](docs/adr/0012-demo-web.md)).
 
 ![Walkthrough of the app in an Android emulator: household, suggestions, store and price, comments and "Voy a una tienda"](docs/capturas/demo.gif)
 
@@ -17,7 +17,7 @@ _Real walkthrough recorded by the E2E test (Maestro, Android 14 emulator), not a
 | **How it is built**      | Expo (React Native, strict TypeScript) → local SQLite with **PowerSync** → **Supabase** (Postgres with RLS, Auth, Edge Functions). It always writes on the phone and syncs later; access rules live in the database, not in the app. Decisions in [12 ADRs](docs/adr/).                                                                                             |
 | **What is measured**     | Latency between two clients p50 0.8 s and p95 ≈ 1 s · 76 offline operations converge in 5.6 s after reconnecting, without losing any · isolation between households 15/15 · more than 500 unit tests, 16 pgTAP files, 3 Android E2E walkthroughs against a backend brought up from scratch and 4 browser walkthroughs of the web demo. Details and limits below.    |
 | **What is not measured** | Accuracy of the receipt OCR: the method and tools are ready, but the real photos are missing. **No figure is claimed** until we have them.                                                                                                                                                                                                                          |
-| **Status**               | Finished, with a [public web demo](https://mandado.vercel.app). The service itself is **not published** (portfolio project, installed by APK on the family's phones). What it would take to publish it: [below](#what-it-would-take-to-publish-it).                                                                                                                 |
+| **Status**               | Finished, with a [public web demo](https://mandado-familia.vercel.app). The service itself is **not published** (portfolio project, installed by APK on the family's phones). What it would take to publish it: [below](#what-it-would-take-to-publish-it).                                                                                                         |
 
 ## Screenshots
 
@@ -78,7 +78,7 @@ The E2E test found real bugs that the unit tests did not see (the keyboard cover
 
 ## How to try it
 
-**Live:** [mandado.vercel.app](https://mandado.vercel.app). The family, prices and receipt are made up, and reloading starts over. To run the demo locally: `npm install`, `npm run demo:build` and `npm run demo:serve`. It needs no accounts.
+**Live:** [mandado-familia.vercel.app](https://mandado-familia.vercel.app). The family, prices and receipt are made up, and reloading starts over. To run the demo locally: `npm install`, `npm run demo:build` and `npm run demo:serve`. It needs no accounts.
 
 **The real app, with your own services:**
 
