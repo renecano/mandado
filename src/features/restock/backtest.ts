@@ -1,4 +1,5 @@
 import { estimate, intervalsOf, median, type Prior, robustSpread } from './predict';
+import { STALE_INTERVALS } from './suggest';
 
 /**
  * Backtest de la predicción de recompra con historiales de compras de hogares.
@@ -35,7 +36,9 @@ export function learnPriors(train: readonly Series[], cut: number): Priors {
   for (const s of train) {
     const intervals = intervalsOf(s.days.filter((d) => d < cut));
     all.push(...intervals);
-    byCat.set(s.category, [...(byCat.get(s.category) ?? []), ...intervals]);
+    const known = byCat.get(s.category) ?? [];
+    known.push(...intervals);
+    byCat.set(s.category, known);
   }
   const prior = (xs: number[]): Prior => ({
     interval: median(xs),
@@ -130,7 +133,8 @@ export type ClassResult = Record<
 /**
  * "¿Se acaba en los próximos N días?" medido cada `step` días después del corte, para cada
  * producto con al menos `minPurchases` compras hasta ese día. Positivo real = su siguiente compra
- * cae dentro de N días. Se omiten los momentos cuyo futuro ya no está en los datos.
+ * cae dentro de N días. Como en la app, un producto con mucho atraso ya no se sugiere (con ningún
+ * método). Se omiten los momentos cuyo futuro ya no está en los datos.
  */
 export function runsOutWithin(
   series: readonly Series[],
@@ -160,8 +164,9 @@ export function runsOutWithin(
       n++;
       if (positive) positives++;
       for (const m of METHODS) {
-        const predicted =
-          history[idx]! + predictInterval(m, history, s.category, priors) <= d + horizon;
+        const interval = predictInterval(m, history, s.category, priors);
+        const daysLeft = history[idx]! + interval - d;
+        const predicted = daysLeft <= horizon && daysLeft >= -STALE_INTERVALS * interval;
         if (predicted && positive) counts[m].tp++;
         else if (predicted) counts[m].fp++;
         else if (positive) counts[m].fn++;

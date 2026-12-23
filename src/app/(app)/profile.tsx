@@ -77,6 +77,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
             accessibilityRole="radio"
             accessibilityLabel={t('profile.colorOption', { index: i + 1 })}
             accessibilityState={{ selected: c === color }}
+            aria-checked={c === color}
             onPress={() => {
               setColor(c);
               setSaved(false);

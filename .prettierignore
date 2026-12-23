@@ -2,3 +2,6 @@ supabase/config.jsonc
 package-lock.json
 coverage
 .expo
+dist-demo
+test-results
+playwright-report

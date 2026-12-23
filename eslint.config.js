@@ -7,6 +7,13 @@ module.exports = defineConfig([
   prettier,
   // Las Edge Functions corren en Deno (imports npm: y globales propios); se revisan con `deno check`.
   {
-    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'coverage/*', 'supabase/functions/*/index.ts'],
+    ignores: [
+      'dist/*',
+      'dist-demo/*',
+      '.expo/*',
+      'node_modules/*',
+      'coverage/*',
+      'supabase/functions/*/index.ts',
+    ],
   },
 ]);

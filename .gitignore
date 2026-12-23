@@ -58,3 +58,6 @@ service-account*.json
 eval/tickets/
 .maestro-tmp/
 e2e-out/
+dist-demo/
+test-results/
+playwright-report/

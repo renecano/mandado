@@ -4,6 +4,8 @@ Todo lo que falta y solo puedes hacer tú, **en orden**, para hacerlo en una sol
 
 > Regla: ningún secreto (llaves, archivos `.json` de Firebase) se pega en el chat ni se sube al repo. Cuando un paso diga «avísame», basta con la frase que te propongo.
 
+> **2026-12-23:** el proyecto ya está terminado y desplegado como demo web, que no necesita nada de esta lista. Los pasos de abajo solo hacen falta para usar la app con tu familia. El 5 (dunnhumby) ya no: el backtest se corrió con una copia pública de los mismos datos.
+
 ## Orden y tiempo
 
 | #   | Qué                                                             | Tiempo    | Desbloquea                                             |
@@ -12,7 +14,7 @@ Todo lo que falta y solo puedes hacer tú, **en orden**, para hacerlo en una sol
 | 2   | Firebase (proyecto, `google-services.json`, llave FCM V1) y EAS | 25 min    | Avisos push en el APK de la familia                    |
 | 3   | Elegir ícono                                                    | 2 min     | Build final con el ícono definitivo                    |
 | 4   | Fotos de tickets                                                | 30–40 min | Evaluación del OCR                                     |
-| 5   | Descargar dunnhumby                                             | 10 min    | Backtest de las predicciones                           |
+| 5   | ~~Descargar dunnhumby~~ (hecho el 2026-12-23)                   | 0 min     | –                                                      |
 | 6   | Descargar Profeco                                               | 10 min    | Precios de referencia / cobertura Toluca-Metepec       |
 | 7   | Cuando yo te pase los APK: instalar y medir desde el celular    | 30 min    | Cifras finales de latencia en celular                  |
 | 8   | Prueba con dos celulares y el video                             | 1 h       | Demo del README                                        |
@@ -116,16 +118,9 @@ Se necesitan **20 a 30 tickets reales** de varias cadenas (Costco, Sam's Club, W
 
 ---
 
-## 5. Descargar dunnhumby «The Complete Journey» (10 min)
+## 5. dunnhumby «The Complete Journey» (hecho)
 
-Datos de compras de supermercado de **EE. UU.**; se usan solo para medir el método de predicción (no son de México). Ya aceptaste sus términos de uso no comercial; yo solo publico métricas agregadas.
-
-1. Abre <https://www.dunnhumby.com/source-files/>.
-2. Busca **The Complete Journey** y pulsa **Download** (si pide un formulario con tu correo, llénalo; **avísame si lo pide**).
-3. Descomprime el `.zip` en `D:\Documentos\proyectos\mandado-data\dunnhumby\` (carpeta nueva, fuera del repo). Debes tener al menos `transaction_data.csv` y `product.csv`.
-4. Verifica que `transaction_data.csv` pesa decenas de MB (no unos KB).
-
-**Avísame con:** «Listo dunnhumby» y si pidió registro.
+No tienes que descargar nada. Resultados en [EVALUACION_PREDICCIONES.md](EVALUACION_PREDICCIONES.md#resultados).
 
 ---
 
@@ -188,7 +183,7 @@ El APK `measure` se instala **junto** al normal (otro applicationId, se llama «
 En este orden, cada uno con su PR y CI verde:
 
 1. **Evaluación del OCR** con tus fotos: etiquetar, `npm run eval:split` y `npm run eval:tickets`; preguntarte antes de cualquier comparación con visión en la nube; llenar `docs/EVALUACION_TICKETS.md`.
-2. **Backtest de predicciones** con dunnhumby (`npm run backtest:restock`) y llenar `docs/EVALUACION_PREDICCIONES.md` (y cotejar los valores por categoría con lo aprendido).
+2. ~~Backtest de predicciones~~: hecho el 2026-12-23.
 3. **Profeco**: confirmar la licencia, filtrar Toluca y Metepec, reportar cobertura y fechas, actualizar `docs/DATOS_EXTERNOS.md`.
 4. **Builds**: `preview` (APK de la familia, sin Metro), `measure` (medición) y `development` (OCR); pasarte los enlaces.
 5. **RESULTS.md y README con las cifras finales** (OCR, predicciones, latencia desde celular), y cerrar el ROADMAP.

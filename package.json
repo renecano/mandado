@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo/metro-runtime": "~58.0.19",
     "@op-engineering/op-sqlite": "^18.2.5",
     "@powersync/common": "^2.5.1",
     "@powersync/react": "^2.3.1",
@@ -27,14 +28,19 @@
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
-    "react-native-svg": "15.16.0"
+    "react-native-svg": "15.16.0",
+    "react-native-web": "~0.21.4"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.66.1",
     "@powersync/node": "^1.4.1",
+    "@powersync/web": "^2.7.2",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "better-sqlite3": "^12.11.1",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
     "eslint-config-prettier": "^10.2.0",
@@ -57,7 +63,7 @@
     "test": "jest",
     "test:ci": "jest --ci --coverage",
     "test:integration": "tsx --tsconfig tsconfig.json --test \"integration/**/*.itest.ts\"",
-    "test:data": "tsx --tsconfig tsconfig.json --test \"src/**/*.node-test.ts\" \"scripts/**/*.node-test.ts\" \"supabase/functions/**/*.node-test.ts\"",
+    "test:data": "tsx --tsconfig tsconfig.json --test \"src/**/*.node-test.ts\" \"scripts/**/*.node-test.ts\" \"supabase/functions/**/*.node-test.ts\" \"demo/**/*.node-test.ts\"",
     "bench:latency": "tsx scripts/bench-latency.ts",
     "bench:offline": "tsx scripts/bench-offline.ts",
     "bench:cleanup": "tsx --tsconfig tsconfig.json scripts/cleanup-bench.ts",
@@ -67,6 +73,9 @@
     "backtest:restock": "tsx --tsconfig tsconfig.json scripts/backtest-restock.ts",
     "eval:split": "tsx --tsconfig tsconfig.json scripts/split-ocr-dump.ts",
     "eval:tickets": "tsx --tsconfig tsconfig.json scripts/eval-tickets.ts",
+    "demo:build": "tsx --tsconfig tsconfig.json scripts/build-demo.ts",
+    "demo:serve": "tsx scripts/serve-demo.ts",
+    "demo:e2e": "playwright test",
     "assets:icons": "tsx --tsconfig tsconfig.json scripts/make-icons.ts"
   },
   "private": true,

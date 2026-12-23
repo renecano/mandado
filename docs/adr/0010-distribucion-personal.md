@@ -1,6 +1,6 @@
 # ADR 0010: distribución personal por APK, sin publicar
 
-- Estado: aceptada (2026-12-15)
+- Estado: aceptada (2026-12-15). El [ADR 0012](0012-demo-web.md) agrega una demo web; el servicio sigue sin publicarse.
 
 ## Contexto
 

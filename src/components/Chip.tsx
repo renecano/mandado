@@ -18,6 +18,7 @@ export function Chip({ label, selected, onPress, role = 'radio', accessibilityLa
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={role === 'radio' ? { selected } : { checked: selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={{
         minHeight: MIN_TOUCH,

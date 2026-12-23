@@ -15,7 +15,7 @@ La familia compra lo mismo cada tanto (leche, huevo, papel). Si la app sabe cuá
 - **Incertidumbre visible:** rango "entre X e Y días" (dispersión robusta del hogar mezclada con la de la categoría) y aviso cuando solo hay categoría.
 - **Descartes registrados y usados** (`restock_dismissals`, compartidos por el hogar): enfriamiento de la mitad del intervalo (3–14 días), el doble o triple si se repite en 60 días, 60 días tras tres descartes sin compra. La clave del producto y el día los fija el servidor.
 - **Sugerencias conservadoras:** solo si se acaba en ≤ 3 días (o ya pasó, hasta 1.5 intervalos: después se asume que se dejó de comprar), no está pendiente en la lista y no fue descartado. Nunca se agrega nada solo.
-- **Evaluación con backtest en un dataset público** contra tres baselines (intervalo fijo, último intervalo, mediana). Ver [EVALUACION_PREDICCIONES.md](../EVALUACION_PREDICCIONES.md). El resultado decide si la mezcla con la categoría justifica su complejidad; si no mejora a la mediana, se dice.
+- **Evaluación con backtest en un dataset público** contra tres baselines (intervalo fijo, último intervalo, mediana). Ver [EVALUACION_PREDICCIONES.md](../EVALUACION_PREDICCIONES.md). El resultado decide si la mezcla con la categoría justifica su complejidad; si no mejora a la mediana, se dice. (Corrido el 2026-12-23: sí la mejora, sobre todo con poco historial, aunque ahí un intervalo fijo se equivoca menos.)
 - **Precios de referencia de Profeco: no se implementan.** No se pudo verificar que haya datos descargables, su licencia ni su cobertura de Toluca/Metepec; no se simula nada (ver [DATOS_EXTERNOS.md](../DATOS_EXTERNOS.md)).
 
 ## Límites

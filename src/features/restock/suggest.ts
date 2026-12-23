@@ -29,6 +29,8 @@ export type Suggestion = {
 
 export const SUGGEST_HORIZON_DAYS = 3;
 export const MIN_INTERVAL_DAYS = 2;
+/** Pasado este múltiplo del intervalo sin comprar, se asume que el hogar dejó de comprarlo. */
+export const STALE_INTERVALS = 1.5;
 const DISMISS_WINDOW_DAYS = 60;
 const STOP_AFTER_DISMISSALS = 3;
 const STOP_DAYS = 60;
@@ -80,7 +82,7 @@ export function suggest(
     const f = forecast(p.days, priorFor(p.category));
     if (!f || f.intervalDays < MIN_INTERVAL_DAYS) continue;
     const daysLeft = f.nextDay - options.today;
-    if (daysLeft > horizon || daysLeft < -1.5 * f.intervalDays) continue;
+    if (daysLeft > horizon || daysLeft < -STALE_INTERVALS * f.intervalDays) continue;
     const mine = options.dismissals.filter((d) => d.itemKey === p.itemKey);
     const until = silencedUntil(f.intervalDays, f.lastDay, mine, options.today);
     if (until !== null && options.today < until) continue;

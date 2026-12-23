@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mandado · demo en vivo</title>
+    <meta
+      name="description"
+      content="La lista del súper que comparte una familia, en dos teléfonos conectados. Pruébala en el navegador, sin instalar nada."
+    />
+    <meta name="theme-color" content="#1c1b19" />
+    <meta property="og:title" content="Mandado · demo en vivo" />
+    <meta
+      property="og:description"
+      content="Dos teléfonos, una lista del súper. Lo que marca Ana le llega a Luis, aunque se vaya la señal."
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/demo/shell.css" />
+    <script type="module" src="/demo/shell.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"><img src="/icon.png" alt="" width="36" height="36" />Mandado</a>
+      <nav>
+        <button type="button" id="language" lang="en">English</button>
+        <a href="https://github.com/renecano/mandado" data-t="code">Código</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <h1 data-t="title">Dos teléfonos, una lista del súper</h1>
+        <p class="lead" data-t="lead">
+          Ana y Luis viven en la misma casa y comparten la lista. Lo que hace uno le llega al otro,
+          y si se va la señal dentro de la tienda, la lista sigue funcionando.
+        </p>
+        <h2 data-t="tryTitle">Prueba esto</h2>
+        <ol>
+          <li data-t="try1">Marca algo como comprado en el teléfono de Ana y mira el de Luis.</li>
+          <li data-t="try2">
+            Pon a Luis en modo avión, agrega cosas en los dos teléfonos y quítaselo.
+          </li>
+          <li data-t="try3">
+            Con Ana, toca «Voy a una tienda», elige Costco y avisa. A Luis le llega la notificación.
+          </li>
+          <li data-t="try4">Toca «Escanear ticket» y lee el ticket de ejemplo.</li>
+        </ol>
+        <p class="note" data-t="note">
+          Es la app de Android corriendo en tu navegador, con un Postgres dentro de esta página que
+          usa las mismas reglas que el servidor real. La familia, los precios y el ticket son
+          inventados. Nada se guarda: al recargar empieza de cero.
+        </p>
+      </section>
+      <section class="stage" id="stage" data-active="ana">
+        <div class="switch" role="group" data-t-label="switchLabel" aria-label="Teléfono visible">
+          <button type="button" data-show="ana" aria-pressed="true">Ana</button>
+          <button type="button" data-show="luis" aria-pressed="false">Luis</button>
+        </div>
+        <article class="phone" data-phone="ana">
+          <div class="screen">
+            <p class="loading" role="status" data-t="loading">Preparando la casa de Ana y Luis…</p>
+          </div>
+          <footer>
+            <strong>Ana</strong>
+            <button type="button" class="plane" aria-pressed="false" data-t="plane">
+              Modo avión
+            </button>
+          </footer>
+        </article>
+        <article class="phone" data-phone="luis">
+          <div class="screen">
+            <p class="loading" role="status" data-t="loading">Preparando la casa de Ana y Luis…</p>
+          </div>
+          <footer>
+            <strong>Luis</strong>
+            <button type="button" class="plane" aria-pressed="false" data-t="plane">
+              Modo avión
+            </button>
+          </footer>
+        </article>
+      </section>
+    </main>
+    <noscript>La demo necesita JavaScript.</noscript>
+  </body>
+</html>

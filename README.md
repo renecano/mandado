@@ -2,6 +2,8 @@
 
 **A shared family shopping list for Mexico.** One list per household that everyone edits at once, works without signal inside the supermarket and warns you about what is running out. The app is in Spanish.
 
+**[Try it in your browser](https://mandado.vercel.app)**: two phones side by side, nothing to install and no account. The backend runs inside the page, on a Postgres compiled to WebAssembly with this repo's migrations ([ADR 0012](docs/adr/0012-demo-web.md)).
+
 ![Walkthrough of the app in an Android emulator: household, suggestions, store and price, comments and "Voy a una tienda"](docs/capturas/demo.gif)
 
 _Real walkthrough recorded by the E2E test (Maestro, Android 14 emulator), not a mockup._
@@ -12,10 +14,10 @@ _Real walkthrough recorded by the E2E test (Maestro, Android 14 emulator), not a
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Problem**              | A family shops at several stores each week (Costco, Sam's, Bodega Aurrerá, Garis, the market). They manage it with notes and WhatsApp: items get duplicated, nobody knows what has already been bought, and inside the store there is sometimes no signal.                                                                                                          |
 | **What it does**         | One list per household, in real time and offline · stores and price per store with "Voy a [tienda]" (I'm going to [store]) and an estimated total · comments per item and household history · grouped notifications · receipt scanning with on-device OCR · "se te está acabando" (you're running out) suggestions · delete your account and its data from the app. |
-| **How it is built**      | Expo (React Native, strict TypeScript) → local SQLite with **PowerSync** → **Supabase** (Postgres with RLS, Auth, Edge Functions). It always writes on the phone and syncs later; access rules live in the database, not in the app. Decisions in [11 ADRs](docs/adr/).                                                                                             |
-| **What is measured**     | Latency between two clients p50 0.8 s and p95 ≈ 1 s · 76 offline operations converge in 5.6 s after reconnecting, without losing any · isolation between households 15/15 · more than 500 unit tests, 16 pgTAP files and 3 E2E walkthroughs against a backend brought up from scratch. Details and limits below.                                                    |
-| **What is not measured** | Accuracy of the receipt OCR and of the predictions: the method and tools are ready, but the real photos and data are missing. **No figure is claimed** until we have them.                                                                                                                                                                                          |
-| **Status**               | Working and tested; **not published** (portfolio project, installed by APK on the family's phones). What it would take to publish it: [below](#what-it-would-take-to-publish-it).                                                                                                                                                                                   |
+| **How it is built**      | Expo (React Native, strict TypeScript) → local SQLite with **PowerSync** → **Supabase** (Postgres with RLS, Auth, Edge Functions). It always writes on the phone and syncs later; access rules live in the database, not in the app. Decisions in [12 ADRs](docs/adr/).                                                                                             |
+| **What is measured**     | Latency between two clients p50 0.8 s and p95 ≈ 1 s · 76 offline operations converge in 5.6 s after reconnecting, without losing any · isolation between households 15/15 · more than 500 unit tests, 16 pgTAP files, 3 Android E2E walkthroughs against a backend brought up from scratch and 4 browser walkthroughs of the web demo. Details and limits below.    |
+| **What is not measured** | Accuracy of the receipt OCR: the method and tools are ready, but the real photos are missing. **No figure is claimed** until we have them.                                                                                                                                                                                                                          |
+| **Status**               | Finished, with a [public web demo](https://mandado.vercel.app). The service itself is **not published** (portfolio project, installed by APK on the family's phones). What it would take to publish it: [below](#what-it-would-take-to-publish-it).                                                                                                                 |
 
 ## Screenshots
 
@@ -58,7 +60,9 @@ Measured against real services (on 2026-12-15 from a GitHub Actions runner, over
 - **Database security:** RLS on all 22 tables and function permissions closed by default; audit and fixed findings in [docs/AUDITORIA_SEGURIDAD.md](docs/AUDITORIA_SEGURIDAD.md).
 - **Accessibility:** AA text contrast and 3:1 on outlines, roles and labels verified by tests; whatever requires TalkBack remains as a manual checklist ([docs/ACCESIBILIDAD.md](docs/ACCESIBILIDAD.md)).
 
-**No figures yet:** the receipt OCR evaluation ([method](docs/EVALUACION_TICKETS.md)) and the backtest of the predictions against baselines ([method](docs/EVALUACION_PREDICCIONES.md)). There is also no measured comparison against alternatives such as a group chat.
+- **Running-out predictions:** backtest with a year of purchases from 2,469 US households. Once a product has 6 or more past intervals, the app's method has the lowest error of the four compared (9.75 days, against 9.88 for the household median and 11.09 for a fixed interval). With less history a fixed interval beats it, and also overall (13.6 against 14.3 days). "Runs out within 3 days" is right 7.7% of the time against a 6.0% base rate, so it is a reminder, not a forecast. [Method, tables and limits](docs/EVALUACION_PREDICCIONES.md) (in Spanish).
+
+**No figures yet:** the receipt OCR evaluation ([method](docs/EVALUACION_TICKETS.md)). There is also no measured comparison against alternatives such as a group chat.
 
 ## How it is tested
 
@@ -67,15 +71,16 @@ Measured against real services (on 2026-12-15 from a GitHub Actions runner, over
 | Unit and screens | Jest + Testing Library; measured coverage and known gaps in [docs/TESTING.md](docs/TESTING.md)                                                                                           |
 | Data             | Tests with real SQLite (conflicts, upload, repositories) and **pgTAP** against Postgres (RLS, functions, triggers) on every PR                                                           |
 | E2E              | Maestro in an emulator, in GitHub Actions, against **local Supabase and self-hosted PowerSync brought up in the same job**, without secrets ([ADR 0011](docs/adr/0011-e2e-hermetico.md)) |
+| Web demo         | Playwright on the built demo: sync between the two phones, airplane mode, notification and receipt; plus Node tests of its in-page server                                                |
 | Measurements     | Latency, offline and isolation against the real services, in a manual workflow                                                                                                           |
 
 The E2E test found real bugs that the unit tests did not see (the keyboard covered the comment box on Android; a typed price was lost when leaving the screen; the range of the suggestions could come out negative): they were fixed, each with its test.
 
 ## How to try it
 
-**Live:** there is no public deployment; an APK is installed by hand.
+**Live:** [mandado.vercel.app](https://mandado.vercel.app). The family, prices and receipt are made up, and reloading starts over. To run the demo locally: `npm install`, `npm run demo:build` and `npm run demo:serve`. It needs no accounts.
 
-**Local:**
+**The real app, with your own services:**
 
 1. Requirements: Node 24, a Supabase account and a PowerSync account (free plans) and an Expo account (EAS).
 2. `npm install`
@@ -97,13 +102,14 @@ Detailed steps for accounts and services: [docs/SETUP.md](docs/SETUP.md). Test w
 | `supabase/`     | Migrations, pgTAP tests and Edge Functions                                                                                                          |
 | `powersync/`    | Sync Streams and the configuration of the self-hosted PowerSync used in the tests                                                                   |
 | `.maestro/`     | E2E walkthroughs                                                                                                                                    |
+| `demo/`         | Web demo: the page with the two phones and the in-page server                                                                                       |
 | `docs/`         | [Architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [stored data](docs/DATOS.md), [roadmap](docs/ROADMAP.md), [ADRs](docs/adr/) |
 | `scripts/`      | Reproducible measurements and evaluations, icon generator                                                                                           |
 
 ## Data sources
 
 - **Seed product catalog (~200):** curated by hand for the project; no official source. See [DATA_MODEL.md](docs/DATA_MODEL.md#catálogo-semilla-no-es-tabla).
-- **dunnhumby "The Complete Journey" (prediction backtest):** US data, non-commercial use; only aggregates are published. See [DATOS_EXTERNOS.md](docs/DATOS_EXTERNOS.md). Yet to be downloaded.
+- **"The Complete Journey" 2.0 (prediction backtest):** US purchases from 84.51°/dunnhumby, taken from the CC0 R package [`completejourney`](https://github.com/bradleyboehmke/completejourney); only aggregates are published. See [DATOS_EXTERNOS.md](docs/DATOS_EXTERNOS.md).
 - **Profeco "Quién es Quién en los Precios" (reference prices from Mexico's consumer agency):** yet to be downloaded, and its license and coverage of Toluca and Metepec yet to be confirmed; if there is no coverage we will say so and not simulate it.
 - **Per-category values for the predictions:** set by hand as a starting point (assumptions, not measurements); the app blends them with what it learns from each household's history.
 
@@ -122,12 +128,13 @@ The receipt OCR runs on the phone, does not store the photos and always asks for
 - The latency measurements are from Node clients (WebSocket) on a runner or a laptop: they do not use the React Native transport and do not represent two phones on mobile data.
 - The E2E test uses self-hosted PowerSync, not the cloud: it shows that the repository's rules and the app work together, not that your cloud instance is configured the same way ([ADR 0011](docs/adr/0011-e2e-hermetico.md)).
 - Push notifications are implemented and covered by automated tests, but they require Firebase and have not yet been tried on a real phone.
+- The web demo does not measure the network and has no camera, on-device OCR or real push; it reads a made-up receipt.
 - The icon is provisional (variant C2, [docs/identidad](docs/identidad/README.md)).
 - The manual test with two phones ([docs/TWO_PHONES.md](docs/TWO_PHONES.md)) has not been recorded yet.
 
 ## What it would take to publish it
 
-Mandado **is not published**: it is a portfolio project that my family and I use with APKs installed by hand ([ADR 0010](docs/adr/0010-distribucion-personal.md)). It is a decision, not an oversight. If it were ever published, it would need:
+The Mandado service **is not published** (the web demo keeps no data and has no accounts): it is a portfolio project that my family and I use with APKs installed by hand ([ADR 0010](docs/adr/0010-distribucion-personal.md)). It is a decision, not an oversight. If it were ever published, it would need:
 
 - **A public privacy notice** and an email address for ARCO rights requests (access, rectification, cancellation and opposition, under Mexico's LFPDPPP data protection law). The technical inventory behind it already exists in [docs/DATOS.md](docs/DATOS.md).
 - **The Google Play data safety form** (what is collected and why), based on that same inventory.

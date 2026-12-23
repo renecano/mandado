@@ -1,0 +1,257 @@
+:root {
+  color-scheme: dark;
+  --ground: #1c1b19;
+  --raised: #2a2825;
+  --line: #57524b;
+  --text: #f5f3ee;
+  --muted: #b8b1a7;
+  --amber: #fbbf24;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--text);
+  font:
+    17px/1.55 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px 28px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 20px;
+  text-decoration: none;
+}
+.brand img {
+  border-radius: 9px;
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+nav > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 16px;
+}
+nav button {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(280px, 400px) auto;
+  justify-content: space-between;
+  align-items: start;
+  gap: 40px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 28px 40px;
+}
+h1 {
+  margin: 20px 0 14px;
+  font-size: clamp(32px, 3.4vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h2 {
+  margin: 30px 0 10px;
+  font-size: 18px;
+  color: var(--amber);
+}
+.lead {
+  margin: 0;
+}
+ol {
+  margin: 0;
+  padding-left: 22px;
+}
+li {
+  margin-bottom: 9px;
+}
+li::marker {
+  color: var(--amber);
+  font-weight: 700;
+}
+.note {
+  margin: 26px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--muted);
+}
+.stage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+.switch {
+  display: none;
+}
+.phone {
+  width: 372px;
+}
+.screen {
+  position: relative;
+  height: min(700px, calc(100dvh - 170px));
+  min-height: 520px;
+  overflow: hidden;
+  border: 9px solid #0c0b0a;
+  border-radius: 38px;
+  background: #fafaf7;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.screen iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+@media (prefers-color-scheme: dark) {
+  .phone.ready .screen {
+    background: #131210;
+  }
+}
+.phone.ready iframe {
+  opacity: 1;
+}
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 30px;
+  text-align: center;
+  color: #57534e;
+}
+.phone.ready .loading {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  .screen {
+    background: #121110;
+  }
+  .loading {
+    color: #a8a29e;
+  }
+}
+.phone footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 12px 0;
+}
+.phone strong {
+  font-size: 18px;
+}
+.plane,
+.switch button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #8a847e;
+  border-radius: 22px;
+  background: none;
+  font-size: 16px;
+}
+button[aria-pressed='true'],
+.switch button[aria-pressed='true'] {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #1c1b19;
+  font-weight: 650;
+}
+@media (max-width: 1180px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .intro {
+    max-width: 640px;
+  }
+  .stage {
+    justify-content: flex-start;
+  }
+}
+/* Un teléfono a la vez; el otro sigue vivo fuera de la vista para poder sincronizar. */
+@media (max-width: 760px) {
+  header,
+  main {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  h1 {
+    margin-top: 6px;
+  }
+  .stage {
+    position: relative;
+    display: block;
+  }
+  .switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .switch button {
+    flex: 1;
+  }
+  .phone {
+    width: min(100%, 400px);
+    margin: 0 auto;
+  }
+  .phone footer strong {
+    display: none;
+  }
+  .plane {
+    width: 100%;
+  }
+  .stage[data-active='ana'] [data-phone='luis'],
+  .stage[data-active='luis'] [data-phone='ana'] {
+    position: absolute;
+    inset: 58px 0 auto;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen iframe {
+    transition: none;
+  }
+}

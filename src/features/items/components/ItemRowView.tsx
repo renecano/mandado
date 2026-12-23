@@ -26,6 +26,7 @@ export function ItemRowView({ item, onToggle, onEdit, onComments }: Props) {
         accessibilityRole="checkbox"
         accessibilityLabel={t(bought ? 'list.uncheck' : 'list.check', { name: item.name })}
         accessibilityState={{ checked: bought }}
+        aria-checked={bought}
         onPress={() => onToggle(item)}
         style={styles.checkTarget}
       >

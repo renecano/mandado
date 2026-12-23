@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from '@/lib/secureStore';
 
 // Permite abrir la app sin conexión aunque Supabase no pueda refrescar el token:
 // la lista vive en SQLite local y no necesita red para leerse ni editarse.

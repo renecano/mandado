@@ -16,6 +16,10 @@ Este proyecto no redistribuye ningún dato externo: los archivos se descargan a 
 
 La ambigüedad de licencia es un riesgo conocido: si se quiere publicar más que agregados, hay que pedir permiso a dunnhumby. Decisión abierta para la persona dueña del proyecto.
 
+### Versión usada en el backtest (2026-12-23)
+
+Los resultados publicados no salen de la página de dunnhumby, sino del paquete de R [`completejourney`](https://github.com/bradleyboehmke/completejourney) 1.1.1, que redistribuye la versión 2.0 del mismo estudio (84.51°): un año, 2,469 hogares, 1,469,307 renglones. El paquete declara licencia **CC0**. Se descargó de su repositorio de GitHub (`data/transactions.rds` y `data/products.rda`). Aun así, este repo solo publica agregados.
+
 ## Profeco — "Quién es Quién en los Precios" (precios de referencia, Fase 5)
 
 Estado: **no verificado; no se usa ni se simula ningún dato.**

@@ -6,6 +6,8 @@
 | Datos con SQLite real y SDK de PowerSync    | `npm run test:data`        | Local y CI                        |
 | Base de datos (RLS, triggers, RPC) en pgTAP | `supabase test db`         | CI (necesita Docker)              |
 | Integración de la subida contra PostgREST   | `npm run test:integration` | CI (necesita Supabase local)      |
+| Servidor de la demo web (PGlite)            | `npm run test:data`        | Local y CI                        |
+| Recorrido de la demo web (Playwright)       | `npm run demo:e2e`         | Local y CI (tras `demo:build`)    |
 | Mediciones contra servicios reales          | `npm run bench:*`          | Manual; ver [RESULTS](RESULTS.md) |
 
 Las pruebas pesadas (E2E con emulador y mediciones) no corren en la laptop de desarrollo: van en GitHub Actions.

@@ -154,6 +154,7 @@ export default function StoreTripScreen() {
                 accessibilityRole="checkbox"
                 accessibilityLabel={t('list.check', { name: item.name })}
                 accessibilityState={{ checked: false }}
+                aria-checked={false}
                 onPress={() => void setBought(db, item.id, true, userId ?? '')}
                 style={{
                   width: MIN_TOUCH + 4,
