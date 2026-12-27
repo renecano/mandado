@@ -5,8 +5,8 @@ import {
   type ClaimRow,
   type PushMessage,
 } from '../../supabase/functions/_shared/push';
-import { BOOTSTRAP_SQL, withoutMissingExtensions } from './bootstrap';
-import { handleRest } from './postgrest';
+import { BOOTSTRAP_SQL, withoutMissingExtensions } from '../../server/bootstrap';
+import { handleRest } from '../../server/postgrest';
 import type { DemoBridge, PhoneId, StreamHandlers, WireRequest, WireResponse } from './protocol';
 import { type SeedResult, seed } from './seed';
 import { SyncService } from './syncService';

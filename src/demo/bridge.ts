@@ -1,9 +1,8 @@
 import type { DemoBridge, PhoneId } from '../../demo/server/protocol';
 
 /**
- * La versión web de Mandado solo existe como demo: cada teléfono es un iframe y la página que lo
- * contiene tiene el servidor (demo/). Estos archivos solo los importan módulos `.web.ts`, así que
- * nada de esto llega al APK.
+ * En la demo cada teléfono es un iframe y la página que lo contiene tiene el servidor (demo/). Estos
+ * archivos solo los importan módulos `.demo.ts`, que Metro ignora fuera de `npm run demo:build`.
  */
 export const phone: PhoneId =
   new URLSearchParams(window.location.search).get('phone') === 'luis' ? 'luis' : 'ana';

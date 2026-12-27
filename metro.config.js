@@ -3,7 +3,13 @@ const { getDefaultConfig } = require('expo/metro-config');
 const config = getDefaultConfig(__dirname);
 const resolve = config.resolver.resolveRequest;
 
-// Solo afecta a la demo web (ADR 0012); en Android la resolución es la de siempre.
+// La demo (ADR 0012) y la app web (ADR 0013) son dos compilaciones para web. En la demo, un archivo
+// `x.demo.ts` gana a `x.web.ts`; en la app web y en Android no existe para Metro.
+if (process.env.DEMO_WEB === '1') {
+  config.resolver.sourceExts = ['demo.ts', 'demo.tsx', ...config.resolver.sourceExts];
+}
+
+// Solo afecta a la web; en Android la resolución es la de siempre.
 config.resolver.resolveRequest = (context, name, platform) => {
   const next = resolve ?? context.resolveRequest;
   if (platform === 'web') {

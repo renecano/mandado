@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { useProfile } from '@/features/auth/profile';
 import { HOUSEHOLDS_QUERY, type HouseholdRow } from '@/data/householdsRepo';
+import { InstallHint } from '@/features/install/InstallHint';
 import { SyncBanner } from '@/features/sync/SyncBanner';
 import { peekPendingInvite } from '@/features/households/pendingInvite';
 import { t } from '@/lib/i18n';
@@ -44,6 +45,7 @@ export default function Home() {
       </View>
 
       <SyncBanner />
+      <InstallHint />
 
       {households.length === 0 ? (
         <Text style={{ fontSize: 16, color: theme.textMuted }}>{t('home.empty')}</Text>

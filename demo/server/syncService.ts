@@ -1,31 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 
-import { asUser } from './postgrest';
-
-/**
- * Servicio de sincronización mínimo que habla el protocolo de PowerSync (líneas NDJSON). El
- * cliente del otro lado es el SDK real, con su cola de subida y su SQLite.
- *
- * Qué recibe cada quien lo decide RLS: se lee cada tabla como esa persona. Es la misma regla que
- * `powersync/sync-streams.yaml` (una prueba del repo comprueba que coinciden).
- */
-export const SYNCED_TABLES = [
-  'profiles',
-  'households',
-  'household_members',
-  'lists',
-  'items',
-  'stores',
-  'item_stores',
-  'store_trips',
-  'notification_prefs',
-  'item_comments',
-  'activity_log',
-  'receipts',
-  'receipt_lines',
-  'purchases',
-  'restock_dismissals',
-] as const;
+import { asUser } from '../../server/postgrest';
+import { SYNCED_TABLES } from '../../server/tables';
 
 type Op = {
   op_id: string;
@@ -40,6 +16,13 @@ type Bucket = { ops: Op[]; rows: Map<string, string> };
 export type Line = Record<string, unknown>;
 type Stream = { userId: string; sent: number; checkpoint: number; send: (line: Line) => void };
 
+/**
+ * Servicio de sincronización mínimo que habla el protocolo de PowerSync (líneas NDJSON). El
+ * cliente del otro lado es el SDK real, con su cola de subida y su SQLite.
+ *
+ * Qué recibe cada quien lo decide RLS: se lee cada tabla como esa persona. Es la misma regla que
+ * `powersync/sync-streams.yaml` (una prueba del repo comprueba que coinciden).
+ */
 export class SyncService {
   private buckets = new Map<string, Bucket>();
   private streams = new Set<Stream>();

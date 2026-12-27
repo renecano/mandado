@@ -8,10 +8,10 @@ import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { createClient } from '@supabase/supabase-js';
 
+import { SYNCED_TABLES } from '../../server/tables';
 import { applyWrite } from '../../src/data/upload';
 import { DemoServer } from './DemoServer';
 import { DEMO_ORIGIN, type PhoneId } from './protocol';
-import { SYNCED_TABLES } from './syncService';
 
 const MIGRATIONS = join(__dirname, '../../supabase/migrations');
 const readMigrations = () =>

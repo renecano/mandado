@@ -10,14 +10,14 @@ _Real walkthrough recorded by the E2E test (Maestro, Android 14 emulator), not a
 
 ## At a glance
 
-|                          |                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Problem**              | A family shops at several stores each week (Costco, Sam's, Bodega Aurrerá, Garis, the market). They manage it with notes and WhatsApp: items get duplicated, nobody knows what has already been bought, and inside the store there is sometimes no signal.                                                                                                          |
-| **What it does**         | One list per household, in real time and offline · stores and price per store with "Voy a [tienda]" (I'm going to [store]) and an estimated total · comments per item and household history · grouped notifications · receipt scanning with on-device OCR · "se te está acabando" (you're running out) suggestions · delete your account and its data from the app. |
-| **How it is built**      | Expo (React Native, strict TypeScript) → local SQLite with **PowerSync** → **Supabase** (Postgres with RLS, Auth, Edge Functions). It always writes on the phone and syncs later; access rules live in the database, not in the app. Decisions in [12 ADRs](docs/adr/).                                                                                             |
-| **What is measured**     | Latency between two clients p50 0.8 s and p95 ≈ 1 s · 76 offline operations converge in 5.6 s after reconnecting, without losing any · isolation between households 15/15 · more than 500 unit tests, 16 pgTAP files, 3 Android E2E walkthroughs against a backend brought up from scratch and 4 browser walkthroughs of the web demo. Details and limits below.    |
-| **What is not measured** | Accuracy of the receipt OCR: the method and tools are ready, but the real photos are missing. **No figure is claimed** until we have them.                                                                                                                                                                                                                          |
-| **Status**               | Finished, with a [public web demo](https://mandado-familia.vercel.app). The service itself is **not published** (portfolio project, installed by APK on the family's phones). What it would take to publish it: [below](#what-it-would-take-to-publish-it).                                                                                                         |
+|                          |                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Problem**              | A family shops at several stores each week (Costco, Sam's, Bodega Aurrerá, Garis, the market). They manage it with notes and WhatsApp: items get duplicated, nobody knows what has already been bought, and inside the store there is sometimes no signal.                                                                                                                                                                |
+| **What it does**         | One list per household, in real time and offline · stores and price per store with "Voy a [tienda]" (I'm going to [store]) and an estimated total · comments per item and household history · grouped notifications · receipt scanning with on-device OCR · "se te está acabando" (you're running out) suggestions · delete your account and its data from the app.                                                       |
+| **How it is built**      | Expo (React Native, strict TypeScript) → local SQLite with **PowerSync** → **Supabase** (Postgres with RLS, Auth, Edge Functions). It always writes on the phone and syncs later; access rules live in the database, not in the app. The web app swaps both services for a small server on Vercel over **Neon**, with the same migrations ([ADR 0013](docs/adr/0013-app-web-neon.md)). Decisions in [13 ADRs](docs/adr/). |
+| **What is measured**     | Latency between two clients p50 0.8 s and p95 ≈ 1 s · 76 offline operations converge in 5.6 s after reconnecting, without losing any · isolation between households 15/15 · more than 500 unit tests, 16 pgTAP files, 3 Android E2E walkthroughs against a backend brought up from scratch and 4 browser walkthroughs of the web demo. Details and limits below.                                                          |
+| **What is not measured** | Accuracy of the receipt OCR: the method and tools are ready, but the real photos are missing. **No figure is claimed** until we have them.                                                                                                                                                                                                                                                                                |
+| **Status**               | Finished, with a [public web demo](https://mandado-familia.vercel.app). The service itself is **not published** (portfolio project, used by the family as an installable web app). What it would take to publish it: [below](#what-it-would-take-to-publish-it).                                                                                                                                                          |
 
 ## Screenshots
 
@@ -80,7 +80,15 @@ The E2E test found real bugs that the unit tests did not see (the keyboard cover
 
 **Live:** [mandado-familia.vercel.app](https://mandado-familia.vercel.app). The family, prices and receipt are made up, and reloading starts over. To run the demo locally: `npm install`, `npm run demo:build` and `npm run demo:serve`. It needs no accounts.
 
-**The real app, with your own services:**
+**The web app (iPhone and Android, no store):** installable from the browser, opens and edits offline, and scans receipts in the page. It runs on Vercel and Neon, free plans on both:
+
+1. Create a Vercel project from this repo with `pwa` as its root directory, and connect a Neon database to it (Storage → Neon).
+2. Deploy. The build applies the migrations.
+3. Open it, create the first account (later ones need an invitation) and add it to the home screen.
+
+How it works and its limits: [ADR 0013](docs/adr/0013-app-web-neon.md). It has no push notifications.
+
+**The Android app, with your own services:**
 
 1. Requirements: Node 24, a Supabase account and a PowerSync account (free plans) and an Expo account (EAS).
 2. `npm install`
@@ -102,6 +110,8 @@ Detailed steps for accounts and services: [docs/SETUP.md](docs/SETUP.md). Test w
 | `supabase/`     | Migrations, pgTAP tests and Edge Functions                                                                                                          |
 | `powersync/`    | Sync Streams and the configuration of the self-hosted PowerSync used in the tests                                                                   |
 | `.maestro/`     | E2E walkthroughs                                                                                                                                    |
+| `server/`       | Server of the web app: accounts, writes and sync over Neon                                                                                          |
+| `pwa/`          | Vercel configuration, service worker and browser test of the web app                                                                                |
 | `demo/`         | Web demo: the page with the two phones and the in-page server                                                                                       |
 | `docs/`         | [Architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [stored data](docs/DATOS.md), [roadmap](docs/ROADMAP.md), [ADRs](docs/adr/) |
 | `scripts/`      | Reproducible measurements and evaluations, icon generator                                                                                           |
@@ -120,7 +130,7 @@ The receipt OCR runs on the phone, does not store the photos and always asks for
 ## Limits
 
 - An invitation works for several people until it expires (7 days) or is revoked. The owner can see who joined with each one, but cannot limit how many people use it.
-- `mandado://invite/CODE` links only open the app if it is already installed; there are no web links.
+- `mandado://invite/CODE` links only open the Android app if it is already installed. The web app shares https links; on iPhone they open Safari, not the installed app.
 - Conflict resolution: see [ADR 0003](docs/adr/0003-conflictos.md) (for example, a deletion beats an edit, and two simultaneous quantity edits are resolved by whichever reaches the server last).
 - If the session is revoked, data already downloaded remains visible on that phone. Logging out on the phone does delete it.
 - Undoing a deletion is only available for a few seconds; there is no trash.
@@ -134,7 +144,7 @@ The receipt OCR runs on the phone, does not store the photos and always asks for
 
 ## What it would take to publish it
 
-The Mandado service **is not published** (the web demo keeps no data and has no accounts): it is a portfolio project that my family and I use with APKs installed by hand ([ADR 0010](docs/adr/0010-distribucion-personal.md)). It is a decision, not an oversight. If it were ever published, it would need:
+The Mandado service **is not published** (the web demo keeps no data and has no accounts): it is a portfolio project that my family and I use as a web app closed to invited people ([ADR 0010](docs/adr/0010-distribucion-personal.md), [ADR 0013](docs/adr/0013-app-web-neon.md)). It is a decision, not an oversight. If it were ever published, it would need:
 
 - **A public privacy notice** and an email address for ARCO rights requests (access, rectification, cancellation and opposition, under Mexico's LFPDPPP data protection law). The technical inventory behind it already exists in [docs/DATOS.md](docs/DATOS.md).
 - **The Google Play data safety form** (what is collected and why), based on that same inventory.

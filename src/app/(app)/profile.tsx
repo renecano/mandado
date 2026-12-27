@@ -11,6 +11,7 @@ import { updateProfileLocal } from '@/data/householdsRepo';
 import { type Profile, useProfile } from '@/features/auth/profile';
 import { useSession } from '@/features/auth/sessionContext';
 import { isValidDisplayName } from '@/features/auth/validation';
+import { PUSH_AVAILABLE } from '@/features/notifications/available';
 import { t } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
 import { usePendingChanges } from '@/features/sync/useSyncIndicator';
@@ -93,11 +94,13 @@ function ProfileForm({ profile }: { profile: Profile }) {
           />
         ))}
       </View>
-      <Button
-        variant="secondary"
-        label={t('notifications.open')}
-        onPress={() => router.push('/notifications')}
-      />
+      {PUSH_AVAILABLE ? (
+        <Button
+          variant="secondary"
+          label={t('notifications.open')}
+          onPress={() => router.push('/notifications')}
+        />
+      ) : null}
       <Button label={t('common.save')} onPress={save} />
       {saved ? <Text style={{ color: theme.success }}>{t('profile.saved')}</Text> : null}
       <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />

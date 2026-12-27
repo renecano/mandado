@@ -6,8 +6,7 @@ import { loadDbOwner } from '@/features/auth/lastUser';
 
 import { powersync } from './powersync';
 import { supabase } from './supabase';
-
-export const POWERSYNC_URL = process.env.EXPO_PUBLIC_POWERSYNC_URL ?? '';
+import { POWERSYNC_URL } from './syncUrl';
 
 /** Token de la sesión, solo si es de quien posee la base local. */
 async function ownerToken(): Promise<string | null> {

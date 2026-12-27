@@ -10,6 +10,7 @@ module.exports = defineConfig([
     ignores: [
       'dist/*',
       'dist-demo/*',
+      'pwa/.vercel/*',
       '.expo/*',
       'node_modules/*',
       'coverage/*',
