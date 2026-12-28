@@ -1,3 +1,6 @@
+import { categoryColor } from '@/features/items/categoryLook';
+import { CATEGORIES } from '@/features/items/model';
+
 import { AVATAR_COLORS, darkTheme, lightTheme, MIN_TOUCH } from '../theme';
 
 function luminance(hex: string): number {
@@ -24,6 +27,10 @@ describe('contraste (WCAG AA ≥ 4.5:1)', () => {
     expect(contrast(th.danger, th.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(th.success, th.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(th.onPrimary, th.danger)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(th.primary, th.primarySoft)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(th.primary, th.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(th.onAccentSoft, th.accentSoft)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(th.danger, th.surface)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each([
@@ -32,6 +39,16 @@ describe('contraste (WCAG AA ≥ 4.5:1)', () => {
   ])('tema %s: los contornos de campos y botones llegan a 3:1 (WCAG 1.4.11)', (_name, th) => {
     expect(contrast(th.borderStrong, th.background)).toBeGreaterThanOrEqual(3);
     expect(contrast(th.borderStrong, th.surface)).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each([
+    ['claro', lightTheme, false],
+    ['oscuro', darkTheme, true],
+  ])('tema %s: los íconos de categoría llegan a 3:1', (_name, th, dark) => {
+    for (const c of CATEGORIES) {
+      expect(contrast(categoryColor(c, dark), th.background)).toBeGreaterThanOrEqual(3);
+      expect(contrast(categoryColor(c, dark), th.surface)).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it('la inicial blanca se lee sobre todos los colores de avatar', () => {

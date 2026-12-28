@@ -179,7 +179,7 @@ describe('con sesión', () => {
   // Pantallas a las que se puede llegar por enlace directo, sin historial detrás.
   it.each([
     ['/join', 'Cancelar'],
-    ['/profile', 'Cancelar'],
+    ['/profile', 'Volver'],
     ['/household/new', 'Cancelar'],
   ])('salir de %s abierto por enlace lleva al inicio', async (url, button) => {
     signedIn();

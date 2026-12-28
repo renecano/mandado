@@ -1,6 +1,7 @@
 import '@/lib/platform';
 
 import { PowerSyncContext } from '@powersync/react';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -12,16 +13,32 @@ import { unregisterPush } from '@/features/notifications/push';
 import { SyncManager } from '@/features/sync/SyncManager';
 import { t } from '@/lib/i18n';
 import { powersync } from '@/lib/powersync';
-import { useTheme } from '@/lib/theme';
+import { FONTS, useTheme } from '@/lib/theme';
+
+const FONT_FILES = {
+  [FONTS.title]: require('../../assets/fonts/Sansita_800ExtraBold.ttf'),
+  [FONTS.heading]: require('../../assets/fonts/Sansita_700Bold.ttf'),
+  [FONTS.body]: require('../../assets/fonts/Asap_400Regular.ttf'),
+  [FONTS.medium]: require('../../assets/fonts/Asap_500Medium.ttf'),
+  [FONTS.strong]: require('../../assets/fonts/Asap_600SemiBold.ttf'),
+};
 
 function RootNavigator() {
   const { userId, loading, needsReauth, accountSwitch } = useSession();
   const theme = useTheme();
 
-  if (loading) {
+  // Si una fuente falla se usa la del sistema: nunca impide abrir la app.
+  const [fontsLoaded, fontsError] = useFonts(FONT_FILES);
+
+  if (loading || !(fontsLoaded || fontsError)) {
     return (
       <View
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: theme.background,
+        }}
         accessibilityLabel={t('common.loading')}
       >
         <ActivityIndicator color={theme.primary} />

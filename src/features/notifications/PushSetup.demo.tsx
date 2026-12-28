@@ -1,8 +1,9 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { bridge, phone } from '@/demo/bridge';
 import { useTheme } from '@/lib/theme';
 
@@ -69,8 +70,10 @@ export function PushSetup() {
         backgroundColor: theme.surface,
       }}
     >
-      <Text style={{ fontSize: 13, color: theme.textMuted }}>Mandado · {message.title}</Text>
-      <Text style={{ fontSize: 15, color: theme.text }}>{message.body}</Text>
+      <Text kind="small" tone="textMuted">
+        Mandado · {message.title}
+      </Text>
+      <Text>{message.body}</Text>
     </Pressable>
   );
 }

@@ -1,7 +1,9 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
 
+import { Text } from '@/components/Text';
+import { Header, SectionTitle } from '@/components/Header';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { PREFS_QUERY, type PrefKey, prefsFromRow, setPref } from '@/data/prefsRepo';
@@ -46,32 +48,12 @@ export default function NotificationsScreen() {
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('household.back')}
-          onPress={() => goBack('/profile')}
-          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, justifyContent: 'center' }}
-        >
-          <Text style={{ fontSize: 28, color: theme.text }}>‹</Text>
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          style={{ flex: 1, fontSize: 28, fontWeight: '700', color: theme.text }}
-        >
-          {t('notifications.title')}
-        </Text>
-      </View>
-      <Text style={{ fontSize: 16, color: theme.textMuted }}>{t('notifications.subtitle')}</Text>
+      <Header title={t('notifications.title')} onBack={() => goBack('/profile')} />
+      <Text tone="textMuted">{t('notifications.subtitle')}</Text>
 
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 20, fontWeight: '700', color: theme.text }}
-      >
-        {t('notifications.thisPhone')}
-      </Text>
+      <SectionTitle>{t('notifications.thisPhone')}</SectionTitle>
       {permission === 'granted' && message === null ? (
-        <Text style={{ fontSize: 16, color: theme.success }}>{t('notifications.enabled')}</Text>
+        <Text tone="success">{t('notifications.enabled')}</Text>
       ) : (
         <Button label={t('notifications.enable')} onPress={() => void enable()} />
       )}
@@ -79,7 +61,6 @@ export default function NotificationsScreen() {
         <Text
           accessibilityRole="alert"
           style={{
-            fontSize: 16,
             color: message === 'notifications.enabled' ? theme.success : theme.danger,
           }}
         >
@@ -87,26 +68,24 @@ export default function NotificationsScreen() {
         </Text>
       ) : null}
 
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 20, fontWeight: '700', color: theme.text }}
-      >
-        {t('notifications.kinds')}
-      </Text>
+      <SectionTitle>{t('notifications.kinds')}</SectionTitle>
       {KINDS.map(({ key, label, hint }) => (
         <View
           key={key}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 16 }}
         >
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 18, fontWeight: '600', color: theme.text }}>{t(label)}</Text>
-            <Text style={{ fontSize: 14, color: theme.textMuted }}>{t(hint)}</Text>
+            <Text kind="item">{t(label)}</Text>
+            <Text kind="small" tone="textMuted">
+              {t(hint)}
+            </Text>
           </View>
           <Switch
             accessibilityLabel={t(label)}
             value={prefs[key]}
             onValueChange={(value) => void setPref(db, userId ?? '', key, value)}
             trackColor={{ true: theme.primary, false: theme.borderStrong }}
+            thumbColor={theme.surface}
           />
         </View>
       ))}

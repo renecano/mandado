@@ -1,7 +1,8 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Text } from 'react-native';
 
+import { Text } from '@/components/Text';
+import { Header } from '@/components/Header';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
@@ -9,10 +10,8 @@ import { acceptInvitation, isValidCode, normalizeCode } from '@/features/househo
 import { takePendingInvite } from '@/features/households/pendingInvite';
 import { t } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
-import { useTheme } from '@/lib/theme';
 
 export default function Join() {
-  const theme = useTheme();
   const [code, setCode] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,13 +46,8 @@ export default function Join() {
 
   return (
     <Screen>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 30, fontWeight: '700', color: theme.text }}
-      >
-        {t('join.title')}
-      </Text>
-      <Text style={{ fontSize: 16, color: theme.textMuted }}>{t('join.subtitle')}</Text>
+      <Header title={t('join.title')} />
+      <Text tone="textMuted">{t('join.subtitle')}</Text>
       <TextField
         label={t('join.code')}
         value={code}
@@ -65,7 +59,7 @@ export default function Join() {
         style={{ letterSpacing: 6, textAlign: 'center', fontSize: 26 }}
       />
       <Button label={t('join.submit')} onPress={submit} loading={busy} />
-      <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />
+      <Button variant="ghost" label={t('common.cancel')} onPress={() => goBack()} />
     </Screen>
   );
 }

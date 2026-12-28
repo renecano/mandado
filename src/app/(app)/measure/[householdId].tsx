@@ -1,8 +1,10 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Share, Text, View } from 'react-native';
+import { Share, View } from 'react-native';
 
+import { Text } from '@/components/Text';
+import { Header } from '@/components/Header';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { addItem, softDeleteItem } from '@/data/itemsRepo';
@@ -10,7 +12,6 @@ import { useSession } from '@/features/auth/sessionContext';
 import { MEASURE_ENABLED } from '@/features/measure/enabled';
 import { buildReport, type Report, runMeasurement } from '@/features/measure/rtt';
 import { goBack } from '@/lib/navigation';
-import { useTheme } from '@/lib/theme';
 
 const COUNT = 100;
 const INTERVAL_MS = 1200;
@@ -24,7 +25,6 @@ export default function MeasureScreen() {
 }
 
 function Measure() {
-  const theme = useTheme();
   const db = usePowerSync();
   const { userId } = useSession();
   const { householdId } = useLocalSearchParams<{ householdId: string }>();
@@ -93,16 +93,10 @@ function Measure() {
     setRunning(false);
   }
 
-  const body = { fontSize: 16, color: theme.text } as const;
   return (
     <Screen>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 26, fontWeight: '700', color: theme.text }}
-      >
-        Medir ida y vuelta
-      </Text>
-      <Text style={body}>
+      <Header title="Medir ida y vuelta" />
+      <Text>
         Usa un hogar de prueba que solo tengas tú y el script de la laptop (npm run measure:phone).
         Agrega {COUNT} artículos «lat-…», uno cada 1.2 s, y espera a que la laptop los palomee. Al
         terminar los borra.
@@ -130,10 +124,10 @@ function Measure() {
       ) : null}
       {report ? (
         <View style={{ gap: 8 }}>
-          <Text style={body}>
+          <Text>
             Muestras: {report.net.n}/{report.requested} ({report.lost} perdidas)
           </Text>
-          <Text style={body}>
+          <Text>
             Red ida y vuelta: p50 {Math.round(report.net.p50)} ms · p95 {Math.round(report.net.p95)}{' '}
             ms · máx. {Math.round(report.net.max)} ms
           </Text>
