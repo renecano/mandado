@@ -27,6 +27,7 @@ test('lo que hace Ana le llega a Luis, sin tocar la red', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+// El inicio, oculto detrás, también nombra lo que falta: por eso los nombres se buscan exactos.
 test('en modo avión se sigue trabajando y al volver se junta todo', async ({ page }) => {
   const { ana, luis } = await open(page);
   const plane = page.locator('[data-phone="luis"] .plane');
@@ -42,12 +43,12 @@ test('en modo avión se sigue trabajando y al volver se junta todo', async ({ pa
   await expect(
     luis.getByText('Sin conexión · 1 cambio pendiente').filter({ visible: true }),
   ).toBeVisible();
-  await expect(luis.getByText('Servilletas moradas')).toHaveCount(0);
-  await expect(ana.getByText('Velas')).toHaveCount(0);
+  await expect(luis.getByText('Servilletas moradas', { exact: true })).toHaveCount(0);
+  await expect(ana.getByText('Velas', { exact: true })).toHaveCount(0);
 
   await plane.click();
-  await expect(luis.getByText('Servilletas moradas')).toBeVisible();
-  await expect(ana.getByText('Velas')).toBeVisible();
+  await expect(luis.getByText('Servilletas moradas', { exact: true })).toBeVisible();
+  await expect(ana.getByText('Velas', { exact: true })).toBeVisible();
   await expect(luis.getByText('Conectado · al día').filter({ visible: true })).toBeVisible();
 });
 

@@ -9,22 +9,30 @@ type Choice = { text: string; style?: 'default' | 'cancel' | 'destructive' };
 const CSS = `
 /* Un input del navegador no baja de su ancho por defecto dentro de una fila; en Android sí. */
 input, textarea { min-width: 0; }
-dialog.mandado { border: 0; border-radius: 16px; padding: 20px; width: min(300px, 84vw);
-  font: 16px/1.45 system-ui, sans-serif; color: #1c1917; background: #fff; }
-dialog.mandado::backdrop { background: rgb(0 0 0 / .5); }
-dialog.mandado h2 { font-size: 17px; margin: 0 0 6px; }
-dialog.mandado p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #57534e; }
-dialog.mandado pre { margin: 12px 0 0; padding: 14px 10px; background: #f5f5f0; font-size: 11.5px;
-  line-height: 1.55; overflow-x: auto; border-radius: 6px; }
-dialog.mandado footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-dialog.mandado button { font: 600 15px system-ui, sans-serif; min-height: 44px; padding: 0 16px;
-  border-radius: 10px; border: 1px solid #78716c; background: none; color: inherit; cursor: pointer; }
-dialog.mandado button.default { background: #0f766e; border-color: #0f766e; color: #fff; }
-dialog.mandado button.destructive { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+input:focus, textarea:focus { outline: 2px solid #1c5b3d; outline-offset: -1px; }
+[role]:focus-visible { outline: 2px solid #1c5b3d; outline-offset: 2px; }
 @media (prefers-color-scheme: dark) {
-  dialog.mandado { background: #1c1b19; color: #f5f5f4; }
-  dialog.mandado p { color: #a8a29e; }
-  dialog.mandado pre { background: #2a2825; }
+  input:focus, textarea:focus, [role]:focus-visible { outline-color: #8ad3a5; }
+}
+dialog.mandado { border: 0; border-radius: 20px; padding: 22px; width: min(320px, 86vw);
+  font: 16px/1.45 Asap-Regular, system-ui, sans-serif; color: #17231c; background: #fff; }
+dialog.mandado::backdrop { background: rgb(10 20 14 / .55); }
+dialog.mandado h2 { font: 20px/1.3 Sansita-Bold, system-ui, sans-serif; margin: 0 0 6px; }
+dialog.mandado p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #55625a; }
+dialog.mandado pre { margin: 12px 0 0; padding: 14px 10px; background: #f1f4f0; font-size: 11.5px;
+  line-height: 1.55; overflow-x: auto; border-radius: 10px; }
+dialog.mandado footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 18px; }
+dialog.mandado button { font: 16px Asap-SemiBold, system-ui, sans-serif; min-height: 44px; padding: 0 16px;
+  border-radius: 12px; border: 0; background: none; color: #1c5b3d; cursor: pointer; }
+dialog.mandado button.default { background: #1c5b3d; color: #fff; }
+dialog.mandado button.destructive { background: #b3261e; color: #fff; }
+@media (prefers-color-scheme: dark) {
+  dialog.mandado { background: #1a211c; color: #eef3ee; }
+  dialog.mandado p { color: #a3afa6; }
+  dialog.mandado pre { background: #101512; }
+  dialog.mandado button { color: #8ad3a5; }
+  dialog.mandado button.default { background: #8ad3a5; color: #0b2a19; }
+  dialog.mandado button.destructive { background: #ff8a7a; color: #0b2a19; }
 }`;
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') {

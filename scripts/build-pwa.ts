@@ -26,8 +26,8 @@ const root = join(__dirname, '..');
 const out = join(root, 'pwa/.vercel/output');
 const site = join(out, 'static');
 const modules = join(root, 'node_modules');
-const LIGHT = '#FAFAF7';
-const DARK = '#121110';
+const LIGHT = '#F1F4F0';
+const DARK = '#101512';
 
 const files = (dir: string): string[] =>
   readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) =>
@@ -66,7 +66,7 @@ async function writeShell() {
   for (const size of [180, 192, 512])
     await sharp(icon)
       .resize(size, size)
-      .flatten({ background: DARK })
+      .flatten({ background: '#1C1B19' })
       .png()
       .toFile(join(site, `icon-${size}.png`));
   const icons = [192, 512].flatMap((size) =>

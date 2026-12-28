@@ -74,7 +74,10 @@ describe('accesibilidad (revisión estática)', () => {
     const bad = screens
       .filter((f) => {
         const text = readFileSync(f, 'utf8');
-        return /<Text\b/.test(text) && !/accessibilityRole="header"|role="heading"/.test(text);
+        // `Header` y `SectionTitle` (src/components/Header.tsx) ya ponen el rol.
+        return (
+          /<Text\b/.test(text) && !/accessibilityRole="header"|role="heading"|<Header\b/.test(text)
+        );
       })
       .map(rel);
     assert.deepEqual(bad, []);

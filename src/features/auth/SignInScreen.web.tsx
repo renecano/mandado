@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
@@ -9,7 +9,6 @@ import { peekPendingInvite, takePendingInvite } from '@/features/households/pend
 import { InstallHint } from '@/features/install/InstallHint';
 import { t, type TranslationKey } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
-import { useTheme } from '@/lib/theme';
 
 import { createAccount, enter, PASSWORD_MIN } from './password';
 import { useSession } from './sessionContext';
@@ -17,7 +16,6 @@ import { isValidEmail } from './validation';
 
 /** Entrada con correo y contraseña (app web, ADR 0013). */
 export function SignInScreen() {
-  const theme = useTheme();
   const { needsReauth } = useSession();
   const [creating, setCreating] = useState(() => !needsReauth && peekPendingInvite() !== null);
   const [email, setEmail] = useState('');
@@ -42,14 +40,11 @@ export function SignInScreen() {
   }
 
   return (
-    <Screen>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 30, fontWeight: '700', color: theme.text }}
-      >
+    <Screen cover>
+      <Text accessibilityRole="header" kind="title">
         {t(creating ? 'auth.web.createTitle' : 'auth.title')}
       </Text>
-      <Text style={{ fontSize: 16, color: theme.textMuted }}>
+      <Text tone="textMuted">
         {t(
           needsReauth
             ? 'session.reauthHint'
@@ -94,10 +89,10 @@ export function SignInScreen() {
         loading={busy}
       />
       {needsReauth ? (
-        <Button variant="secondary" label={t('session.keepOffline')} onPress={() => goBack()} />
+        <Button variant="ghost" label={t('session.keepOffline')} onPress={() => goBack()} />
       ) : (
         <Button
-          variant="secondary"
+          variant="ghost"
           label={t(creating ? 'auth.web.goEnter' : 'auth.web.goCreate')}
           onPress={() => {
             setCreating(!creating);

@@ -1,13 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Pressable, Share, Text, View } from 'react-native';
+import { Share, View } from 'react-native';
 
+import { Text } from '@/components/Text';
+import { Header } from '@/components/Header';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { deviceScanDeps } from '@/features/receipts/capture';
 import { chunk, idFromFileName, type OcrDump, toDump } from '@/features/receipts/evalDump';
-import { goBack } from '@/lib/navigation';
-import { MIN_TOUCH, useTheme } from '@/lib/theme';
 
 import { recognizeText } from '../../../../../modules/ticket-scan';
 
@@ -19,7 +19,6 @@ const PER_SHARE = 8;
  * No guarda nada en el teléfono ni sube nada: tú eliges a dónde compartirlo.
  */
 export default function EvalScreen() {
-  const theme = useTheme();
   const [dumps, setDumps] = useState<OcrDump[]>([]);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,31 +57,18 @@ export default function EvalScreen() {
 
   return (
     <Screen>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Volver"
-        onPress={() => goBack()}
-        style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
-      >
-        <Text style={{ fontSize: 28, color: theme.text }}>‹</Text>
-      </Pressable>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 26, fontWeight: '700', color: theme.text }}
-      >
-        Evaluación de OCR
-      </Text>
-      <Text style={{ color: theme.textMuted, fontSize: 15 }}>
+      <Header title="Evaluación de OCR" />
+      <Text tone="textMuted">
         Herramienta de desarrollo. Elige las fotos de tickets; el OCR corre aquí y compartes el
         texto (sin las fotos) para evaluarlo en la laptop. Se comparte en tandas de {PER_SHARE}.
       </Text>
       <Button label="Elegir fotos" loading={busy} disabled={busy} onPress={() => void pick()} />
-      {status ? <Text style={{ color: theme.text }}>{status}</Text> : null}
+      {status ? <Text tone="text">{status}</Text> : null}
       {dumps.length > 0 ? (
         <View style={{ gap: 12 }}>
           <Button label={`Compartir ${dumps.length} lecturas`} onPress={() => void share()} />
           {dumps.map((d) => (
-            <Text key={d.id} style={{ color: theme.textMuted, fontSize: 14 }}>
+            <Text key={d.id} kind="small" tone="textMuted">
               {d.id} · {d.ocr.blocks.reduce((n, b) => n + b.lines.length, 0)} líneas
             </Text>
           ))}

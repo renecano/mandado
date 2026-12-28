@@ -1,18 +1,15 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import {
-  Alert,
-  FlatList,
-  KeyboardAvoidingView,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, FlatList, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
+import { Empty } from '@/components/Empty';
+import { Header } from '@/components/Header';
+import { Icon } from '@/components/Icon';
+import { IconButton } from '@/components/IconButton';
+import { Text } from '@/components/Text';
 import {
   addComment,
   COMMENTS_QUERY,
@@ -23,8 +20,7 @@ import {
 import { useSession } from '@/features/auth/session';
 import { activityTime } from '@/features/activity/format';
 import { t } from '@/lib/i18n';
-import { goBack } from '@/lib/navigation';
-import { MIN_TOUCH, useTheme } from '@/lib/theme';
+import { COLUMN, FONTS, MIN_TOUCH, useTheme } from '@/lib/theme';
 
 export default function CommentsScreen() {
   const theme = useTheme();
@@ -72,62 +68,50 @@ export default function CommentsScreen() {
       style={{ flex: 1, backgroundColor: theme.background, paddingTop: insets.top + 12 }}
       behavior="padding"
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('household.back')}
-          onPress={() => goBack()}
-          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, justifyContent: 'center' }}
-        >
-          <Text style={{ fontSize: 28, color: theme.text }}>‹</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text
-            accessibilityRole="header"
-            style={{ fontSize: 24, fontWeight: '700', color: theme.text }}
-            numberOfLines={1}
-          >
-            {item?.name ?? ''}
-          </Text>
-          <Text style={{ fontSize: 14, color: theme.textMuted }}>{t('comments.title')}</Text>
-        </View>
+      <View style={{ ...COLUMN, paddingHorizontal: 20 }}>
+        <Header title={item?.name ?? ''} subtitle={t('comments.title')} />
       </View>
 
       <FlatList
         ref={list}
         data={comments}
         keyExtractor={(c) => c.id}
-        contentContainerStyle={{ padding: 16, gap: 16, flexGrow: 1 }}
-        ListEmptyComponent={
-          <Text style={{ color: theme.textMuted, fontSize: 16 }}>{t('comments.empty')}</Text>
-        }
+        contentContainerStyle={{ ...COLUMN, padding: 20, gap: 14, flexGrow: 1 }}
+        ListEmptyComponent={<Empty>{t('comments.empty')}</Empty>}
         renderItem={({ item: c }) => {
           const mine = c.author_id === userId;
           return (
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              <Avatar name={c.author_name ?? '?'} color={c.author_color ?? theme.textMuted} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontSize: 14, color: theme.textMuted }}>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Avatar
+                name={c.author_name ?? '?'}
+                color={c.author_color ?? theme.textMuted}
+                size={34}
+              />
+              <View
+                style={{
+                  flex: 1,
+                  gap: 2,
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  borderRadius: 16,
+                  borderTopLeftRadius: 4,
+                  backgroundColor: mine ? theme.primarySoft : theme.surface,
+                }}
+              >
+                <Text kind="small" tone="textMuted">
                   {c.author_name ?? '…'} · {activityTime(c.created_at)}
                 </Text>
-                <Text style={{ fontSize: 17, color: theme.text }} selectable>
-                  {c.body}
-                </Text>
+                <Text selectable>{c.body}</Text>
               </View>
               {mine ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('comments.delete')}
-                  onPress={() => confirmDelete(c)}
-                  style={{
-                    minWidth: MIN_TOUCH,
-                    minHeight: MIN_TOUCH,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Text style={{ fontSize: 22, color: theme.textMuted }}>×</Text>
-                </Pressable>
+                <View style={{ marginHorizontal: -8 }}>
+                  <IconButton
+                    icon="trash-2"
+                    size={18}
+                    label={t('comments.delete')}
+                    onPress={() => confirmDelete(c)}
+                  />
+                </View>
               ) : null}
             </View>
           );
@@ -154,6 +138,7 @@ export default function CommentsScreen() {
             value={text}
             onChangeText={setText}
             multiline
+            rows={1}
             style={{
               minHeight: MIN_TOUCH + 4,
               maxHeight: 120,
@@ -161,6 +146,7 @@ export default function CommentsScreen() {
               borderRadius: 12,
               paddingHorizontal: 14,
               paddingVertical: 10,
+              fontFamily: FONTS.body,
               fontSize: 17,
               color: theme.text,
               backgroundColor: theme.background,
@@ -168,7 +154,7 @@ export default function CommentsScreen() {
             }}
           />
           {tooLong ? (
-            <Text accessibilityRole="alert" style={{ color: theme.danger, fontSize: 14 }}>
+            <Text accessibilityRole="alert" kind="small" tone="danger">
               {t('comments.tooLong', { max: MAX_COMMENT })}
             </Text>
           ) : null}
@@ -181,16 +167,15 @@ export default function CommentsScreen() {
           onPress={() => void send()}
           style={{
             minHeight: MIN_TOUCH + 4,
-            paddingHorizontal: 16,
-            borderRadius: 12,
+            width: MIN_TOUCH + 4,
+            borderRadius: 14,
+            alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: theme.primary,
             opacity: text.trim().length === 0 || tooLong ? 0.5 : 1,
           }}
         >
-          <Text style={{ color: theme.onPrimary, fontSize: 17, fontWeight: '600' }}>
-            {t('comments.send')}
-          </Text>
+          <Icon name="send-horizontal" color={theme.onPrimary} />
         </Pressable>
       </View>
     </KeyboardAvoidingView>

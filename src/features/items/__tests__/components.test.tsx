@@ -81,7 +81,8 @@ describe('ItemRowView', () => {
     const onEdit = jest.fn();
     const item = row({});
     await render(<ItemRowView item={item} onToggle={onToggle} onEdit={onEdit} />);
-    expect(screen.getByText(/2 l · Agregó Ana/)).toBeTruthy();
+    expect(screen.getByText('2 l')).toBeTruthy();
+    expect(screen.getByText(/Agregó Ana/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Marcar Leche como comprado' }));
     expect(onToggle).toHaveBeenCalledWith(item);
     await fireEvent.press(screen.getByRole('button', { name: /Leche, 2 l/ }));

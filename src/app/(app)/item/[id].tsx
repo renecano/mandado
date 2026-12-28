@@ -1,13 +1,17 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { useColorScheme, View } from 'react-native';
 
+import { Text } from '@/components/Text';
+import { Header } from '@/components/Header';
+import { Group, Row } from '@/components/Group';
 import { Button } from '@/components/Button';
-import { Chip } from '@/components/Chip';
+import { Chip, chipRow } from '@/components/Chip';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { incrementQuantity, restoreItem, softDeleteItem, updateItem } from '@/data/itemsRepo';
+import { categoryColor, categoryIcon } from '@/features/items/categoryLook';
 import { planItemSave } from '@/features/items/editPlan';
 import { ItemStoresSection } from '@/features/stores/components/ItemStoresSection';
 import { formatQuantity, parseQuantity } from '@/features/items/format';
@@ -23,7 +27,6 @@ import {
 import { useUndo } from '@/features/undo/UndoProvider';
 import { t } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
-import { useTheme } from '@/lib/theme';
 
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,9 +38,9 @@ export default function ItemScreen() {
 }
 
 function ItemForm({ item }: { item: Item }) {
-  const theme = useTheme();
   const db = usePowerSync();
   const showUndo = useUndo();
+  const dark = useColorScheme() === 'dark';
   // Valores al abrir: solo se guarda lo que la persona cambia respecto a ellos.
   const [opened] = useState(item);
   const [typedQuantity, setTypedQuantity] = useState(false);
@@ -75,12 +78,7 @@ function ItemForm({ item }: { item: Item }) {
 
   return (
     <Screen>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 28, fontWeight: '700', color: theme.text }}
-      >
-        {t('item.edit')}
-      </Text>
+      <Header title={t('item.edit')} />
       <TextField
         label={t('item.name')}
         value={name}
@@ -91,9 +89,9 @@ function ItemForm({ item }: { item: Item }) {
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
         <Button
           label="−"
+          accessibilityLabel={t('item.decrease')}
           onPress={() => step(-1)}
           variant="secondary"
-          accessibilityHint={t('item.decrease')}
         />
         <View style={{ flex: 1 }}>
           <TextField
@@ -109,31 +107,37 @@ function ItemForm({ item }: { item: Item }) {
         </View>
         <Button
           label="+"
+          accessibilityLabel={t('item.increase')}
           onPress={() => step(1)}
           variant="secondary"
-          accessibilityHint={t('item.increase')}
         />
       </View>
-      <Text style={{ fontSize: 14, fontWeight: '500', color: theme.textMuted }}>
-        {t('item.unit')}
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {UNITS.map((u) => (
-          <Chip key={u} label={UNIT_LABELS[u]} selected={u === unit} onPress={() => setUnit(u)} />
-        ))}
+      <View style={{ gap: 8 }}>
+        <Text kind="label" tone="textMuted">
+          {t('item.unit')}
+        </Text>
+        <View style={chipRow}>
+          {UNITS.map((u) => (
+            <Chip key={u} label={UNIT_LABELS[u]} selected={u === unit} onPress={() => setUnit(u)} />
+          ))}
+        </View>
       </View>
-      <Text style={{ fontSize: 14, fontWeight: '500', color: theme.textMuted }}>
-        {t('item.category')}
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {CATEGORIES.map((c) => (
-          <Chip
-            key={c}
-            label={CATEGORY_LABELS[c]}
-            selected={c === category}
-            onPress={() => setCategory(c)}
-          />
-        ))}
+      <View style={{ gap: 8 }}>
+        <Text kind="label" tone="textMuted">
+          {t('item.category')}
+        </Text>
+        <View style={chipRow}>
+          {CATEGORIES.map((c) => (
+            <Chip
+              key={c}
+              icon={categoryIcon(c)}
+              iconColor={categoryColor(c, dark)}
+              label={CATEGORY_LABELS[c]}
+              selected={c === category}
+              onPress={() => setCategory(c)}
+            />
+          ))}
+        </View>
       </View>
       <TextField
         label={t('item.note')}
@@ -142,26 +146,31 @@ function ItemForm({ item }: { item: Item }) {
         maxLength={280}
         multiline
       />
-      <Button
-        variant="secondary"
-        label={t('comments.button')}
-        onPress={() => router.push({ pathname: '/comments/[itemId]', params: { itemId: item.id } })}
-      />
-      <ItemStoresSection itemId={item.id} householdId={item.household_id} unit={unit} />
       <Button label={t('common.save')} onPress={save} />
-      <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />
-      <Button
-        variant="danger"
-        label={t('item.delete')}
-        onPress={async () => {
-          await softDeleteItem(db, item.id);
-          showUndo({
-            message: t('undo.deleted', { name: item.name }),
-            onUndo: () => restoreItem(db, item.id),
-          });
-          goBack();
-        }}
-      />
+      <ItemStoresSection itemId={item.id} householdId={item.household_id} unit={unit} />
+      <View style={{ height: 8 }} />
+      <Group>
+        <Row
+          icon="message-circle"
+          title={t('comments.button')}
+          onPress={() =>
+            router.push({ pathname: '/comments/[itemId]', params: { itemId: item.id } })
+          }
+        />
+        <Row
+          icon="trash-2"
+          danger
+          title={t('item.delete')}
+          onPress={async () => {
+            await softDeleteItem(db, item.id);
+            showUndo({
+              message: t('undo.deleted', { name: item.name }),
+              onUndo: () => restoreItem(db, item.id),
+            });
+            goBack();
+          }}
+        />
+      </Group>
     </Screen>
   );
 }

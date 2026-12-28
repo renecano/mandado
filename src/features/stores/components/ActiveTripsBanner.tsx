@@ -1,8 +1,10 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Icon } from '@/components/Icon';
+import { Text } from '@/components/Text';
 import { ACTIVE_TRIPS_QUERY, type ActiveTrip, activeTripsSince, endTrip } from '@/data/storesRepo';
 import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
@@ -34,10 +36,8 @@ export function ActiveTripsBanner({
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              borderRadius: 12,
-              borderWidth: 1,
-              borderColor: theme.primary,
-              backgroundColor: theme.surface,
+              borderRadius: 14,
+              backgroundColor: theme.accentSoft,
             }}
           >
             <Pressable
@@ -49,9 +49,19 @@ export function ActiveTripsBanner({
                   params: { householdId, storeId: trip.store_id },
                 })
               }
-              style={{ flex: 1, minHeight: MIN_TOUCH + 4, justifyContent: 'center', padding: 12 }}
+              style={{
+                flex: 1,
+                minHeight: MIN_TOUCH + 4,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                paddingHorizontal: 14,
+              }}
             >
-              <Text style={{ fontSize: 16, fontWeight: '600', color: theme.text }}>{label}</Text>
+              <Icon name="store" color={theme.onAccentSoft} />
+              <Text kind="strong" tone="onAccentSoft" style={{ flex: 1 }}>
+                {label}
+              </Text>
             </Pressable>
             {mine ? (
               <Pressable
@@ -60,7 +70,7 @@ export function ActiveTripsBanner({
                 onPress={() => void endTrip(db, trip.id)}
                 style={{ minHeight: MIN_TOUCH + 4, justifyContent: 'center', padding: 12 }}
               >
-                <Text style={{ fontSize: 16, color: theme.primary, fontWeight: '600' }}>
+                <Text kind="strong" tone="onAccentSoft" style={{ textDecorationLine: 'underline' }}>
                   {t('trip.end')}
                 </Text>
               </Pressable>

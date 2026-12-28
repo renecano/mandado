@@ -19,6 +19,19 @@ export const HOUSEHOLDS_QUERY = 'SELECT id, name FROM households ORDER BY create
 export const HOUSEHOLD_QUERY = 'SELECT id, name FROM households WHERE id = ?';
 export const LISTS_QUERY =
   'SELECT id, household_id, name FROM lists WHERE household_id = ? AND deleted_at IS NULL ORDER BY created_at, id';
+/** Cada lista con lo que le falta y los últimos artículos agregados, para reconocerla sin abrirla. */
+export type ListSummaryRow = ListRow & { pending: number; preview: string | null };
+export const LIST_SUMMARIES_QUERY = `
+  SELECT l.id, l.household_id, l.name,
+    (SELECT count(*) FROM items i
+      WHERE i.list_id = l.id AND i.status = 'pending' AND i.deleted_at IS NULL) AS pending,
+    (SELECT group_concat(name, ', ') FROM (
+      SELECT i.name FROM items i
+      WHERE i.list_id = l.id AND i.status = 'pending' AND i.deleted_at IS NULL
+      ORDER BY i.created_at DESC, i.id LIMIT 5)) AS preview
+  FROM lists l
+  WHERE l.household_id = ? AND l.deleted_at IS NULL
+  ORDER BY l.created_at, l.id`;
 export const MEMBERS_QUERY = `
   SELECT m.id, m.user_id, m.role, p.display_name, p.avatar_color
   FROM household_members m

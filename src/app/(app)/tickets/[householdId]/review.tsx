@@ -1,10 +1,12 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Switch, TextInput, View } from 'react-native';
 
+import { Text } from '@/components/Text';
+import { Header, SectionTitle } from '@/components/Header';
 import { Button } from '@/components/Button';
-import { Chip } from '@/components/Chip';
+import { Chip, chipRow } from '@/components/Chip';
 import { Screen } from '@/components/Screen';
 import { PENDING_ITEMS_QUERY, type PendingRow, saveReceipt } from '@/data/receiptsRepo';
 import { addCustomStore, STORES_QUERY } from '@/data/storesRepo';
@@ -24,7 +26,7 @@ import {
 import { formatMxn, localDate, parsePrice, type Store } from '@/features/stores/model';
 import { t } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
-import { MIN_TOUCH, useTheme } from '@/lib/theme';
+import { FONTS, MIN_TOUCH, useTheme } from '@/lib/theme';
 
 export default function ReviewTicketScreen() {
   const theme = useTheme();
@@ -58,7 +60,7 @@ export default function ReviewTicketScreen() {
     // Se perdió el borrador (la app se cerró): no hay nada que revisar.
     return (
       <Screen>
-        <Text style={{ color: theme.text, fontSize: 17 }}>{t('receipts.readError')}</Text>
+        <Text>{t('receipts.readError')}</Text>
         <Button label={t('household.back')} onPress={() => goBack()} />
       </Screen>
     );
@@ -130,41 +132,25 @@ export default function ReviewTicketScreen() {
     borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: 12,
-    fontSize: 17,
+    fontFamily: FONTS.body,
+    fontSize: 16,
     color: theme.text,
     backgroundColor: theme.surface,
   } as const;
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('household.back')}
-          onPress={() => {
-            clearDraft();
-            goBack();
-          }}
-          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, justifyContent: 'center' }}
-        >
-          <Text style={{ fontSize: 28, color: theme.text }}>‹</Text>
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          style={{ flex: 1, fontSize: 28, fontWeight: '700', color: theme.text }}
-        >
-          {t('receipts.review')}
-        </Text>
-      </View>
-      <Text style={{ fontSize: 15, color: theme.textMuted }}>{t('receipts.reviewHint')}</Text>
+      <Header
+        title={t('receipts.review')}
+        onBack={() => {
+          clearDraft();
+          goBack();
+        }}
+      />
+      <Text tone="textMuted">{t('receipts.reviewHint')}</Text>
 
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 18, fontWeight: '600', color: theme.text }}
-      >
-        {t('receipts.store')}
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <SectionTitle>{t('receipts.store')}</SectionTitle>
+      <View style={chipRow}>
         {stores.map((s) => (
           <Chip
             key={s.id}
@@ -181,11 +167,11 @@ export default function ReviewTicketScreen() {
       </View>
       {selectedStore === null && draft.storeGuess ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ color: theme.textMuted, fontSize: 15 }}>
-            {t('receipts.storeRead', { name: draft.storeGuess })}
-          </Text>
+          <Text tone="textMuted">{t('receipts.storeRead', { name: draft.storeGuess })}</Text>
           <Button
             variant="secondary"
+            small
+            icon="plus"
             label={t('receipts.storeCreate', { name: draft.storeGuess })}
             onPress={() => void createGuessedStore()}
           />
@@ -193,7 +179,9 @@ export default function ReviewTicketScreen() {
       ) : null}
 
       <View style={{ gap: 6 }}>
-        <Text style={{ color: theme.textMuted, fontSize: 14 }}>{t('receipts.date')}</Text>
+        <Text kind="small" tone="textMuted">
+          {t('receipts.date')}
+        </Text>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <TextInput
             accessibilityLabel={t('receipts.date')}
@@ -212,14 +200,16 @@ export default function ReviewTicketScreen() {
           />
         </View>
         {date === null ? (
-          <Text accessibilityRole="alert" style={{ color: theme.danger, fontSize: 14 }}>
+          <Text accessibilityRole="alert" kind="small" tone="danger">
             {t('receipts.dateInvalid')}
           </Text>
         ) : null}
       </View>
 
       <View style={{ gap: 6 }}>
-        <Text style={{ color: theme.textMuted, fontSize: 14 }}>{t('receipts.total')}</Text>
+        <Text kind="small" tone="textMuted">
+          {t('receipts.total')}
+        </Text>
         <TextInput
           accessibilityLabel={t('receipts.total')}
           value={totalText}
@@ -228,26 +218,19 @@ export default function ReviewTicketScreen() {
           style={[inputStyle, { borderColor: totalBad ? theme.danger : theme.borderStrong }]}
         />
         {totalBad ? (
-          <Text accessibilityRole="alert" style={{ color: theme.danger, fontSize: 14 }}>
+          <Text accessibilityRole="alert" kind="small" tone="danger">
             {t('receipts.totalInvalid')}
           </Text>
         ) : null}
         {mismatch !== null && total !== null ? (
-          <Text accessibilityRole="alert" style={{ color: theme.danger, fontSize: 14 }}>
+          <Text accessibilityRole="alert" kind="small" tone="danger">
             {t('receipts.mismatch', { sum: formatMxn(sum), total: formatMxn(total) })}
           </Text>
         ) : null}
       </View>
 
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 18, fontWeight: '600', color: theme.text }}
-      >
-        {t('receipts.linesHeading')}
-      </Text>
-      {lines.length === 0 ? (
-        <Text style={{ color: theme.textMuted }}>{t('receipts.nothingRead')}</Text>
-      ) : null}
+      <SectionTitle>{t('receipts.linesHeading')}</SectionTitle>
+      {lines.length === 0 ? <Text tone="textMuted">{t('receipts.nothingRead')}</Text> : null}
 
       {lines.map((line) => {
         const invalid = submitted && bad.includes(line.key);
@@ -260,9 +243,9 @@ export default function ReviewTicketScreen() {
             style={{
               gap: 8,
               padding: 12,
-              borderRadius: 12,
+              borderRadius: 18,
               borderWidth: 1,
-              borderColor: invalid ? theme.danger : theme.borderStrong,
+              borderColor: invalid ? theme.danger : theme.surface,
               backgroundColor: theme.surface,
               opacity: line.include ? 1 : 0.55,
             }}
@@ -274,7 +257,8 @@ export default function ReviewTicketScreen() {
                 }
                 value={line.include}
                 onValueChange={(include) => update(line.key, { include })}
-                trackColor={{ true: theme.primary }}
+                trackColor={{ true: theme.primary, false: theme.borderStrong }}
+                thumbColor={theme.surface}
               />
               <TextInput
                 accessibilityLabel={t('receipts.description')}
@@ -298,12 +282,12 @@ export default function ReviewTicketScreen() {
               />
             </View>
             {line.quantity !== 1 ? (
-              <Text style={{ color: theme.textMuted, fontSize: 14 }}>
+              <Text kind="small" tone="textMuted">
                 {t('receipts.quantity', { qty: line.quantity })}
               </Text>
             ) : null}
             {invalid ? (
-              <Text accessibilityRole="alert" style={{ color: theme.danger, fontSize: 14 }}>
+              <Text accessibilityRole="alert" kind="small" tone="danger">
                 {t('receipts.priceInvalid')}
               </Text>
             ) : null}
@@ -313,7 +297,7 @@ export default function ReviewTicketScreen() {
                 <View
                   style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}
                 >
-                  <Text style={{ color: matched ? theme.success : theme.textMuted, fontSize: 15 }}>
+                  <Text kind="small" tone={matched ? 'success' : 'textMuted'}>
                     {matched ? t('receipts.matchedTo', { name: matched }) : t('receipts.noMatch')}
                   </Text>
                   {!matched && suggested ? (
@@ -335,7 +319,7 @@ export default function ReviewTicketScreen() {
                   />
                 </View>
                 {picking === line.key ? (
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  <View style={chipRow}>
                     <Chip
                       label={t('receipts.pickNone')}
                       selected={line.itemId === null}
@@ -364,18 +348,18 @@ export default function ReviewTicketScreen() {
       })}
 
       <Button
+        small
+        icon="plus"
         variant="secondary"
         label={t('receipts.addLine')}
         onPress={() => setLines(addEmptyLine)}
       />
 
       {leftPending > 0 && marking > 0 ? (
-        <Text style={{ color: theme.textMuted, fontSize: 15 }}>
-          {t('receipts.pendingLeft', { count: leftPending })}
-        </Text>
+        <Text tone="textMuted">{t('receipts.pendingLeft', { count: leftPending })}</Text>
       ) : null}
       {error ? (
-        <Text accessibilityRole="alert" style={{ color: theme.danger }}>
+        <Text accessibilityRole="alert" tone="danger">
           {error}
         </Text>
       ) : null}

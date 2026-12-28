@@ -1,5 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { CheckBox } from '@/components/CheckBox';
+import { Icon } from '@/components/Icon';
+import { Text } from '@/components/Text';
 import type { ItemRow } from '@/data/itemsRepo';
 import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
@@ -20,6 +23,7 @@ export function ItemRowView({ item, onToggle, onEdit, onComments }: Props) {
   const who = bought
     ? item.bought_by_name && t('list.boughtBy', { name: item.bought_by_name })
     : item.added_by_name && t('list.addedBy', { name: item.added_by_name });
+  const detail = [item.note, who].filter(Boolean).join(' · ');
   return (
     <View style={styles.row}>
       <Pressable
@@ -30,17 +34,7 @@ export function ItemRowView({ item, onToggle, onEdit, onComments }: Props) {
         onPress={() => onToggle(item)}
         style={styles.checkTarget}
       >
-        <View
-          style={[
-            styles.box,
-            {
-              borderColor: bought ? theme.primary : theme.textMuted,
-              backgroundColor: bought ? theme.primary : 'transparent',
-            },
-          ]}
-        >
-          {bought ? <Text style={{ color: theme.onPrimary, fontWeight: '700' }}>✓</Text> : null}
-        </View>
+        <CheckBox checked={bought} />
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -48,19 +42,22 @@ export function ItemRowView({ item, onToggle, onEdit, onComments }: Props) {
         onPress={() => onEdit(item)}
         style={styles.body}
       >
-        <Text
-          style={[
-            styles.name,
-            { color: bought ? theme.textMuted : theme.text },
-            bought && { textDecorationLine: 'line-through' },
-          ]}
-        >
-          {item.name}
-        </Text>
-        <Text style={{ color: theme.textMuted, fontSize: 14 }}>
+        <View style={styles.words}>
+          <Text
+            kind="item"
+            tone={bought ? 'textMuted' : 'text'}
+            style={bought && { textDecorationLine: 'line-through' }}
+          >
+            {item.name}
+          </Text>
+          {detail ? (
+            <Text kind="small" tone="textMuted">
+              {detail}
+            </Text>
+          ) : null}
+        </View>
+        <Text kind="label" tone="textMuted" style={styles.amount}>
           {formatAmount(item.quantity, item.unit)}
-          {item.note ? ` · ${item.note}` : ''}
-          {who ? ` · ${who}` : ''}
         </Text>
       </Pressable>
       {onComments ? (
@@ -74,16 +71,13 @@ export function ItemRowView({ item, onToggle, onEdit, onComments }: Props) {
           onPress={() => onComments(item)}
           style={styles.commentTarget}
         >
-          <Text
-            style={{
-              fontSize: 20,
-              color: item.comment_count > 0 ? theme.primary : theme.textMuted,
-            }}
-          >
-            💬
-          </Text>
+          <Icon
+            name="message-circle"
+            color={item.comment_count > 0 ? theme.primary : theme.borderStrong}
+            size={20}
+          />
           {item.comment_count > 0 ? (
-            <Text style={{ fontSize: 12, fontWeight: '700', color: theme.primary }}>
+            <Text kind="label" tone="primary">
               {item.comment_count}
             </Text>
           ) : null}
@@ -94,26 +88,28 @@ export function ItemRowView({ item, onToggle, onEdit, onComments }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH + 8 },
+  row: { flexDirection: 'row', alignItems: 'center' },
   checkTarget: {
-    width: MIN_TOUCH + 4,
-    minHeight: MIN_TOUCH + 8,
+    width: 52,
+    minHeight: MIN_TOUCH + 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  box: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    borderWidth: 2,
+  body: {
+    flex: 1,
+    minHeight: MIN_TOUCH + 10,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 10,
+    paddingVertical: 8,
   },
-  body: { flex: 1, minHeight: MIN_TOUCH + 8, justifyContent: 'center', paddingRight: 8 },
-  name: { fontSize: 18, fontWeight: '500' },
+  words: { flex: 1 },
+  amount: { fontVariant: ['tabular-nums'] },
   commentTarget: {
-    minWidth: MIN_TOUCH,
-    minHeight: MIN_TOUCH + 8,
+    minWidth: MIN_TOUCH + 4,
+    minHeight: MIN_TOUCH + 10,
+    flexDirection: 'row',
+    gap: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },

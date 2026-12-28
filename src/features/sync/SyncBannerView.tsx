@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 
@@ -24,7 +25,9 @@ export function SyncBannerView({ indicator }: { indicator: SyncIndicator }) {
       style={styles.row}
     >
       <View style={[styles.dot, { backgroundColor: color }]} />
-      <Text style={{ color: theme.textMuted, fontSize: 13 }}>{indicator.label}</Text>
+      <Text kind="small" tone="textMuted">
+        {indicator.label}
+      </Text>
     </View>
   );
 }
@@ -41,12 +44,14 @@ export function SessionExpiredView({ pending, onPress }: { pending: number; onPr
       style={[styles.row, { minHeight: MIN_TOUCH }]}
     >
       <View style={[styles.dot, { backgroundColor: theme.danger }]} />
-      <Text style={{ flex: 1, color: theme.text, fontSize: 14, fontWeight: '600' }}>{label}</Text>
+      <Text kind="label" style={{ flex: 1 }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 20 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
 });

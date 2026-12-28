@@ -1,8 +1,10 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { IconButton } from '@/components/IconButton';
+import { Text } from '@/components/Text';
 import { addItem } from '@/data/itemsRepo';
 import {
   DISMISSALS_QUERY,
@@ -17,7 +19,7 @@ import { STORES_QUERY } from '@/data/storesRepo';
 import { normalizeName } from '@/features/receipts/text';
 import { formatMxn, localDate, type Store } from '@/features/stores/model';
 import { t } from '@/lib/i18n';
-import { MIN_TOUCH, useTheme } from '@/lib/theme';
+import { useTheme } from '@/lib/theme';
 
 import { buildProducts } from '../products';
 import { dayNumber, displayRange, suggest, whenText } from '../suggest';
@@ -64,77 +66,70 @@ export function RestockSuggestions({ householdId, listId, userId }: Props) {
   return (
     <View
       accessibilityLabel={t('restock.title')}
-      style={{
-        gap: 10,
-        padding: 12,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: theme.border,
-        backgroundColor: theme.surface,
-      }}
+      style={{ gap: 12, padding: 16, borderRadius: 18, backgroundColor: theme.surface }}
     >
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 18, fontWeight: '700', color: theme.text }}
-      >
+      <Text accessibilityRole="header" kind="heading" style={{ fontSize: 18 }}>
         {t('restock.title')}
       </Text>
       {visible.map((s) => (
-        <View key={s.itemKey} style={{ gap: 6 }}>
-          <Text style={{ fontSize: 17, color: theme.text }}>
-            {t('restock.line', { name: s.name, when: whenText(s.daysLeft) })}
-          </Text>
-          {s.lastPrice !== null ? (
-            <Text style={{ fontSize: 14, color: theme.textMuted }}>
-              {s.lastStoreName
-                ? t('restock.lastTime', { store: s.lastStoreName, price: formatMxn(s.lastPrice) })
-                : t('restock.lastPrice', { price: formatMxn(s.lastPrice) })}
+        <View key={s.itemKey} style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flex: 1, paddingRight: 8 }}>
+            <Text kind="item">
+              {t('restock.line', { name: s.name, when: whenText(s.daysLeft) })}
             </Text>
-          ) : null}
-          <Text style={{ fontSize: 14, color: theme.textMuted }}>
-            {s.intervals === 0 ? t('restock.byCategory') : rangeText(s)}
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <View style={{ flex: 1 }}>
-              <Button
-                label={t('restock.add')}
-                accessibilityLabel={t('restock.addLabel', { name: s.name })}
-                onPress={() => void addItem(db, { listId, householdId, userId, name: s.name })}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button
-                variant="secondary"
-                label={t('restock.dismiss')}
-                accessibilityLabel={t('restock.dismissLabel', { name: s.name })}
-                onPress={() =>
-                  void dismissSuggestion(db, {
-                    householdId,
-                    userId,
-                    itemKey: s.itemKey,
-                    itemName: s.name,
-                    day: today,
-                  })
-                }
-              />
-            </View>
+            {s.lastPrice !== null ? (
+              <Text kind="small" tone="textMuted">
+                {s.lastStoreName
+                  ? t('restock.lastTime', { store: s.lastStoreName, price: formatMxn(s.lastPrice) })
+                  : t('restock.lastPrice', { price: formatMxn(s.lastPrice) })}
+              </Text>
+            ) : null}
+            <Text kind="small" tone="textMuted">
+              {s.intervals === 0 ? t('restock.byCategory') : rangeText(s)}
+            </Text>
+          </View>
+          <Button
+            small
+            inline
+            variant="secondary"
+            label={t('restock.add')}
+            accessibilityLabel={t('restock.addLabel', { name: s.name })}
+            onPress={() => void addItem(db, { listId, householdId, userId, name: s.name })}
+          />
+          <View style={{ marginRight: -12 }}>
+            <IconButton
+              icon="x"
+              label={t('restock.dismissLabel', { name: s.name })}
+              onPress={() =>
+                void dismissSuggestion(db, {
+                  householdId,
+                  userId,
+                  itemKey: s.itemKey,
+                  itemName: s.name,
+                  day: today,
+                })
+              }
+            />
           </View>
         </View>
       ))}
       {suggestions.length > SHOWN ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setExpanded(!expanded)}
-          style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
-        >
-          <Text style={{ color: theme.primary, fontSize: 16 }}>
-            {expanded
-              ? t('restock.less')
-              : t('restock.more', { count: suggestions.length - SHOWN })}
-          </Text>
-        </Pressable>
+        <View style={{ marginLeft: -13, marginVertical: -8 }}>
+          <Button
+            small
+            variant="ghost"
+            label={
+              expanded
+                ? t('restock.less')
+                : t('restock.more', { count: suggestions.length - SHOWN })
+            }
+            onPress={() => setExpanded(!expanded)}
+          />
+        </View>
       ) : null}
-      <Text style={{ fontSize: 13, color: theme.textMuted }}>{t('restock.note')}</Text>
+      <Text kind="small" tone="textMuted" style={{ fontSize: 13, lineHeight: 18 }}>
+        {t('restock.note')}
+      </Text>
     </View>
   );
 }

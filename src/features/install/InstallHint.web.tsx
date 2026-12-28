@@ -1,7 +1,5 @@
-import { Text } from 'react-native';
-
+import { Text } from '@/components/Text';
 import { t } from '@/lib/i18n';
-import { useTheme } from '@/lib/theme';
 
 const installed =
   window.matchMedia('(display-mode: standalone)').matches ||
@@ -12,10 +10,9 @@ const isIos =
 
 /** Cómo ponerla en la pantalla de inicio. Desaparece cuando ya se abrió desde ahí. */
 export function InstallHint() {
-  const theme = useTheme();
   if (installed) return null;
   return (
-    <Text style={{ fontSize: 14, color: theme.textMuted }}>
+    <Text kind="small" tone="textMuted">
       {t(isIos ? 'install.ios' : 'install.other')}
     </Text>
   );

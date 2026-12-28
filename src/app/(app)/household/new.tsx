@@ -1,17 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
 
+import { Header } from '@/components/Header';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { createHousehold, isValidName } from '@/features/households/api';
 import { t } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
-import { useTheme } from '@/lib/theme';
 
 export default function NewHousehold() {
-  const theme = useTheme();
   const [name, setName] = useState('');
   const [listName, setListName] = useState(t('household.firstListDefault'));
   const [error, setError] = useState<string | null>(null);
@@ -35,12 +33,7 @@ export default function NewHousehold() {
 
   return (
     <Screen>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 30, fontWeight: '700', color: theme.text }}
-      >
-        {t('household.new.title')}
-      </Text>
+      <Header title={t('household.new.title')} />
       <TextField
         label={t('household.name')}
         placeholder={t('household.namePlaceholder')}
@@ -56,7 +49,7 @@ export default function NewHousehold() {
         maxLength={60}
       />
       <Button label={t('common.save')} onPress={submit} loading={busy} />
-      <Button variant="secondary" label={t('common.cancel')} onPress={() => goBack()} />
+      <Button variant="ghost" label={t('common.cancel')} onPress={() => goBack()} />
     </Screen>
   );
 }
