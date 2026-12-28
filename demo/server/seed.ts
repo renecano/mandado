@@ -2,7 +2,7 @@ import type { PGlite } from '@electric-sql/pglite';
 
 import { CATALOG } from '../../src/features/items/catalog';
 import { itemStoreId } from '../../src/features/stores/model';
-import { asUser } from './postgrest';
+import { asUser } from '../../server/postgrest';
 import type { PhoneId } from './protocol';
 
 /** Familia, compras y precios INVENTADOS para la demo. */

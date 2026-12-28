@@ -1,13 +1,25 @@
 /**
  * Lo que Supabase ya trae y las migraciones dan por hecho: roles, `auth`, y las extensiones que no
- * existen en PGlite (pg_cron, pg_net, vault) como cascarones que no hacen nada. Con esto las
+ * existen en PGlite ni hacen falta en Neon (pg_cron, pg_net, vault) como cascarones que no hacen
+ * nada. Lo usan la demo (ADR 0012) y la app web (ADR 0013). Con esto las
  * migraciones de `supabase/migrations` se aplican SIN cambios (salvo los `create extension` de las
  * dos extensiones que faltan, ver `withoutMissingExtensions`).
  */
 export const BOOTSTRAP_SQL = `
-create role anon nologin;
-create role authenticated nologin;
-create role service_role nologin bypassrls;
+do $$
+declare
+  name text;
+begin
+  -- Los roles son de todo el servidor, no de una base: pueden existir ya.
+  foreach name in array array['anon', 'authenticated', 'service_role'] loop
+    if not exists (select 1 from pg_roles where rolname = name) then
+      execute format('create role %I nologin', name);
+    end if;
+  end loop;
+end;
+$$;
+-- En Neon el dueño no es superusuario: necesita permiso explícito para actuar como estos roles.
+grant anon, authenticated to current_user with set true;
 grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;

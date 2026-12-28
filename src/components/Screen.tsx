@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '@/lib/theme';
+import { COLUMN, useTheme } from '@/lib/theme';
 
-export function Screen({ children }: { children: ReactNode }) {
+import { Weave } from './Weave';
+
+/** `cover`: portada con la franja tejida de lado a lado (inicio y entrada). */
+export function Screen({ children, cover }: { children: ReactNode; cover?: boolean }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -14,12 +17,12 @@ export function Screen({ children }: { children: ReactNode }) {
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
-        ]}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       >
-        {children}
+        {cover ? <Weave height={insets.top + 50} /> : null}
+        <View style={[styles.content, { paddingTop: cover ? 20 : insets.top + 12 }]}>
+          {children}
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -27,5 +30,5 @@ export function Screen({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingHorizontal: 20, gap: 16 },
+  content: { ...COLUMN, paddingHorizontal: 20, gap: 16 },
 });

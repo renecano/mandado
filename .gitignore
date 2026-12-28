@@ -59,5 +59,6 @@ eval/tickets/
 .maestro-tmp/
 e2e-out/
 dist-demo/
+.vercel/
 test-results/
 playwright-report/

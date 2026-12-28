@@ -4,6 +4,8 @@ Todo lo que falta y solo puedes hacer tú, **en orden**, para hacerlo en una sol
 
 > Regla: ningún secreto (llaves, archivos `.json` de Firebase) se pega en el chat ni se sube al repo. Cuando un paso diga «avísame», basta con la frase que te propongo.
 
+> **2026-12-27:** para usar la app con tu familia ya no hace falta nada de esta lista: la versión web ([ADR 0013](adr/0013-app-web-neon.md)) no usa PowerSync, Firebase ni APK. Queda por si algún día retomas Android.
+
 > **2026-12-23:** el proyecto ya está terminado y desplegado como demo web, que no necesita nada de esta lista. Los pasos de abajo solo hacen falta para usar la app con tu familia. El 5 (dunnhumby) ya no: el backtest se corrió con una copia pública de los mismos datos.
 
 ## Orden y tiempo

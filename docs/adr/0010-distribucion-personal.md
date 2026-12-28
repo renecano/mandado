@@ -2,6 +2,8 @@
 
 - Estado: aceptada (2026-12-15). El [ADR 0012](0012-demo-web.md) agrega una demo web; el servicio sigue sin publicarse.
 
+> **2026-12-27:** se usa como app web instalable, no con APK ([ADR 0013](0013-app-web-neon.md)). Lo demás sigue vigente.
+
 ## Contexto
 
 Mandado es un proyecto de portafolio. Lo usan la familia de quien lo construye y esa misma persona, en teléfonos Android conocidos. Las Fases 1 a 5 se diseñaron con la idea de una publicación posterior en Google Play, y la Fase 6 incluía preparar esa publicación.

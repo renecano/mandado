@@ -1,4 +1,4 @@
-import type { PGlite, Transaction } from '@electric-sql/pglite';
+import type { Db, Tx } from './db';
 
 /**
  * El trozo de PostgREST que usa la app: insertar o mezclar (`upsert`), actualizar y borrar por
@@ -24,11 +24,7 @@ function literal(value: unknown): string {
 }
 
 /** Corre `task` en una transacción con el rol y los claims que pondría Supabase. */
-export function asUser<T>(
-  db: PGlite,
-  userId: string | null,
-  task: (tx: Transaction) => Promise<T>,
-): Promise<T> {
+export function asUser<T>(db: Db, userId: string | null, task: (tx: Tx) => Promise<T>): Promise<T> {
   return db.transaction(async (tx) => {
     const claims = JSON.stringify(userId ? { sub: userId, role: 'authenticated' } : {});
     await tx.exec(
@@ -62,7 +58,7 @@ function writeSql(req: RestRequest, table: string, query: URLSearchParams): stri
     values (${columns.map((c) => literal(row[c])).join(', ')}) on conflict (id) ${conflict}`;
 }
 
-async function callFunction(tx: Transaction, name: string, args: Record<string, unknown>) {
+async function callFunction(tx: Tx, name: string, args: Record<string, unknown>) {
   const { rows } = await tx.query<{ proretset: boolean; is_row: boolean; is_void: boolean }>(
     `select p.proretset, t.typtype = 'c' as is_row, t.typname = 'void' as is_void
      from pg_proc p join pg_type t on t.oid = p.prorettype
@@ -88,7 +84,7 @@ async function callFunction(tx: Transaction, name: string, args: Record<string, 
   return { status: 200, body: fn.proretset ? values : (values[0] ?? null) };
 }
 
-export async function handleRest(db: PGlite, req: RestRequest): Promise<RestResponse> {
+export async function handleRest(db: Db, req: RestRequest): Promise<RestResponse> {
   const [path = '', search = ''] = req.path.split('?');
   try {
     return await asUser(db, req.userId, async (tx) => {

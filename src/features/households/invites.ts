@@ -1,3 +1,4 @@
+import { INVITE_BASE } from '@/lib/inviteBase';
 import { supabase } from '@/lib/supabase';
 
 export type Invitation = { id: string; code: string; expires_at: string };
@@ -21,7 +22,7 @@ export function isValidCode(input: string): boolean {
 }
 
 export function inviteLink(code: string): string {
-  return `mandado://invite/${code}`;
+  return `${INVITE_BASE}${code}`;
 }
 
 /** Extrae el código de `mandado://invite/ABC123` (o devuelve null). */

@@ -1,8 +1,11 @@
 import { useQuery } from '@powersync/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
 
+import { Text } from '@/components/Text';
+import { Header } from '@/components/Header';
+import { Empty } from '@/components/Empty';
+import { Group, Row } from '@/components/Group';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import {
@@ -18,13 +21,10 @@ import { buildDraft, formatDateEs } from '@/features/receipts/review';
 import { readTicket } from '@/features/receipts/scan';
 import { formatMxn, localDate, type Store } from '@/features/stores/model';
 import { t } from '@/lib/i18n';
-import { goBack } from '@/lib/navigation';
-import { MIN_TOUCH, useTheme } from '@/lib/theme';
 
 import { isTicketScanAvailable } from '../../../../../modules/ticket-scan';
 
 export default function TicketsScreen() {
-  const theme = useTheme();
   const { householdId } = useLocalSearchParams<{ householdId: string }>();
   const { data: receipts } = useQuery<ReceiptRow>(RECEIPTS_QUERY, [householdId]);
   const { data: pending } = useQuery<PendingRow>(PENDING_ITEMS_QUERY, [householdId]);
@@ -76,28 +76,14 @@ export default function TicketsScreen() {
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('household.back')}
-          onPress={() => goBack()}
-          style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, justifyContent: 'center' }}
-        >
-          <Text style={{ fontSize: 28, color: theme.text }}>‹</Text>
-        </Pressable>
-        <Text
-          accessibilityRole="header"
-          style={{ flex: 1, fontSize: 28, fontWeight: '700', color: theme.text }}
-        >
-          {t('receipts.title')}
-        </Text>
-      </View>
+      <Header title={t('receipts.title')} />
 
-      <Text style={{ fontSize: 15, color: theme.textMuted }}>{t('receipts.privacy')}</Text>
+      <Text tone="textMuted">{t('receipts.privacy')}</Text>
 
       {available ? (
         <>
           <Button
+            icon="scan-line"
             label={t('receipts.scan')}
             loading={reading}
             disabled={reading}
@@ -105,74 +91,66 @@ export default function TicketsScreen() {
           />
           <Button
             variant="secondary"
+            icon="image"
             label={t('receipts.gallery')}
             disabled={reading}
             onPress={() => void read(pickFromGallery)}
           />
         </>
       ) : (
-        <Text style={{ fontSize: 15, color: theme.textMuted }}>{t('receipts.unavailable')}</Text>
+        <Text tone="textMuted">{t('receipts.unavailable')}</Text>
       )}
       <Button
-        variant="secondary"
+        variant="ghost"
+        icon="pencil"
         label={t('receipts.manual')}
         disabled={reading}
         onPress={manual}
       />
 
       {reading ? (
-        <Text accessibilityRole="alert" style={{ color: theme.textMuted }}>
+        <Text accessibilityRole="alert" tone="textMuted">
           {t('receipts.reading')}
         </Text>
       ) : null}
       {state === 'error' ? (
-        <Text accessibilityRole="alert" style={{ color: theme.danger }}>
+        <Text accessibilityRole="alert" tone="danger">
           {t('receipts.readError')}
         </Text>
       ) : null}
 
       {receipts.length === 0 ? (
-        <Text style={{ color: theme.textMuted, fontSize: 16 }}>{t('receipts.empty')}</Text>
+        <Empty>{t('receipts.empty')}</Empty>
       ) : (
-        receipts.map((r) => (
-          <Pressable
-            key={r.id}
-            accessibilityRole="button"
-            accessibilityLabel={`${r.store_name ?? t('receipts.title')}, ${formatDateEs(r.purchased_on)}, ${
-              r.total === null ? t('receipts.noTotal') : formatMxn(r.total)
-            }`}
-            onPress={() =>
-              router.push({
-                pathname: '/tickets/[householdId]/[receiptId]',
-                params: { householdId, receiptId: r.id },
-              })
-            }
-            style={{
-              minHeight: MIN_TOUCH + 12,
-              paddingVertical: 10,
-              borderBottomWidth: 1,
-              borderColor: theme.border,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-            }}
-          >
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 17, fontWeight: '600', color: theme.text }}>
-                {r.store_name ?? t('receipts.title')}
-              </Text>
-              <Text style={{ fontSize: 14, color: theme.textMuted }}>
-                {formatDateEs(r.purchased_on)} ·{' '}
-                {r.line_count === 1
-                  ? t('receipts.lineOne')
-                  : t('receipts.lines', { count: r.line_count })}
-              </Text>
-            </View>
-            <Text style={{ fontSize: 17, color: theme.text }}>
-              {r.total === null ? t('receipts.noTotal') : formatMxn(r.total)}
-            </Text>
-          </Pressable>
-        ))
+        <Group>
+          {receipts.map((r) => {
+            const total = r.total === null ? t('receipts.noTotal') : formatMxn(r.total);
+            const date = formatDateEs(r.purchased_on);
+            const lines =
+              r.line_count === 1
+                ? t('receipts.lineOne')
+                : t('receipts.lines', { count: r.line_count });
+            return (
+              <Row
+                key={r.id}
+                title={r.store_name ?? t('receipts.title')}
+                detail={`${date} · ${lines}`}
+                accessibilityLabel={`${r.store_name ?? t('receipts.title')}, ${date}, ${total}`}
+                onPress={() =>
+                  router.push({
+                    pathname: '/tickets/[householdId]/[receiptId]',
+                    params: { householdId, receiptId: r.id },
+                  })
+                }
+                right={
+                  <Text kind="strong" style={{ fontVariant: ['tabular-nums'] }}>
+                    {total}
+                  </Text>
+                }
+              />
+            );
+          })}
+        </Group>
       )}
 
       {__DEV__ ? (

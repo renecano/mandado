@@ -8,6 +8,7 @@ const fs = require('node:fs');
 //    esquema para convivir en el mismo celular con el APK normal (`preview`) sin pisarlo.
 //  - el permiso de http:// local, solo si E2E_CLEARTEXT=1 (E2E hermético en GitHub Actions; EAS no lo fija).
 //  - la demo web, solo si DEMO_WEB=1 (npm run demo:build): se sirve bajo /app (ADR 0012).
+//  - la app web, solo si PWA=1 (npm run pwa:build): se sirve en la raíz (ADR 0013).
 module.exports = ({ config }) => {
   let out = config;
   if (process.env.EXPO_PUBLIC_MEASURE === '1') {
@@ -31,6 +32,9 @@ module.exports = ({ config }) => {
       web: { output: 'single', bundler: 'metro' },
       experiments: { ...out.experiments, baseUrl: '/app' },
     };
+  }
+  if (process.env.PWA === '1') {
+    out = { ...out, web: { output: 'single', bundler: 'metro' } };
   }
   return out;
 };

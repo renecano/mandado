@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, useColorScheme, View } from 'react-native';
 
+import { Chip, chipRow } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { t } from '@/lib/i18n';
-import { MIN_TOUCH, useTheme } from '@/lib/theme';
+import { FONTS, MIN_TOUCH, useTheme } from '@/lib/theme';
 
+import { categoryColor, categoryIcon } from '../categoryLook';
 import { searchCatalog } from '../search';
 import type { Category, Unit } from '../model';
 
@@ -14,6 +17,7 @@ type Props = { onSubmit: (input: NewItemInput) => void };
 /** Campo de captura rápida con sugerencias del catálogo; tocar una sugerencia agrega de inmediato. */
 export function AddItemBar({ onSubmit }: Props) {
   const theme = useTheme();
+  const dark = useColorScheme() === 'dark';
   const [text, setText] = useState('');
   const suggestions = searchCatalog(text);
 
@@ -57,27 +61,25 @@ export function AddItemBar({ onSubmit }: Props) {
             { backgroundColor: theme.primary, opacity: text.trim().length === 0 ? 0.5 : 1 },
           ]}
         >
-          <Text style={[styles.addLabel, { color: theme.onPrimary }]}>+</Text>
+          <Icon name="plus" color={theme.onPrimary} size={24} strokeWidth={2.5} />
         </Pressable>
       </View>
       {text.trim().length > 0 && suggestions.length > 0 ? (
-        <View style={styles.suggestions}>
+        <View style={chipRow}>
           {suggestions.map((s) => (
-            <Pressable
+            <Chip
               key={s.name}
-              accessibilityRole="button"
+              role="button"
+              selected={false}
+              icon={categoryIcon(s.category)}
+              iconColor={categoryColor(s.category, dark)}
+              label={s.name}
               accessibilityLabel={`${t('list.add')} ${s.name}`}
               onPress={() => {
                 onSubmit({ name: s.name, unit: s.unit, category: s.category });
                 setText('');
               }}
-              style={[
-                styles.chip,
-                { borderColor: theme.borderStrong, backgroundColor: theme.surface },
-              ]}
-            >
-              <Text style={{ color: theme.text, fontSize: 16 }}>{s.name}</Text>
-            </Pressable>
+            />
           ))}
         </View>
       ) : null}
@@ -86,30 +88,22 @@ export function AddItemBar({ onSubmit }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8 },
+  wrap: { gap: 10 },
   row: { flexDirection: 'row', gap: 8 },
   input: {
     flex: 1,
     minHeight: MIN_TOUCH + 4,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 14,
-    fontSize: 18,
+    fontFamily: FONTS.body,
+    fontSize: 17,
   },
   addButton: {
     width: MIN_TOUCH + 4,
     minHeight: MIN_TOUCH + 4,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  addLabel: { fontSize: 28, fontWeight: '600' },
-  suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    minHeight: MIN_TOUCH,
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-    borderRadius: 22,
-    borderWidth: 1,
   },
 });

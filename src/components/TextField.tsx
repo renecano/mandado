@@ -1,6 +1,8 @@
-import { StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
-import { MIN_TOUCH, useTheme } from '@/lib/theme';
+import { FONTS, MIN_TOUCH, useTheme } from '@/lib/theme';
+
+import { Text } from './Text';
 
 type Props = TextInputProps & { label: string; error?: string | null };
 
@@ -8,7 +10,9 @@ export function TextField({ label, error, style, ...rest }: Props) {
   const theme = useTheme();
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.label, { color: theme.textMuted }]}>{label}</Text>
+      <Text kind="label" tone="textMuted">
+        {label}
+      </Text>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={theme.textMuted}
@@ -24,7 +28,7 @@ export function TextField({ label, error, style, ...rest }: Props) {
         {...rest}
       />
       {error ? (
-        <Text accessibilityRole="alert" style={[styles.error, { color: theme.danger }]}>
+        <Text accessibilityRole="alert" kind="small" tone="danger">
           {error}
         </Text>
       ) : null}
@@ -34,13 +38,12 @@ export function TextField({ label, error, style, ...rest }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: 6 },
-  label: { fontSize: 14, fontWeight: '500' },
   input: {
     minHeight: MIN_TOUCH + 4,
     borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 14,
-    fontSize: 18,
+    fontFamily: FONTS.body,
+    fontSize: 17,
   },
-  error: { fontSize: 14 },
 });

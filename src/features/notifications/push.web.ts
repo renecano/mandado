@@ -1,27 +1,8 @@
-import { phone } from '@/demo/bridge';
-import { supabase } from '@/lib/supabase';
-
 import type { EnableResult, PushPermission } from './push';
 
-// En la demo los avisos llegan por la página (PushSetup.web.tsx) con el mismo registro de tokens.
-const TOKEN = `ExponentPushToken[demo-${phone}]`;
-
-export const getPushPermission = async (): Promise<PushPermission> => 'granted';
-
-export async function enablePush(): Promise<EnableResult> {
-  const { error } = await supabase.rpc('register_push_token', {
-    p_token: TOKEN,
-    p_platform: 'android',
-  });
-  return error ? { ok: false, reason: 'server' } : { ok: true, token: TOKEN };
-}
-
-export async function refreshPushRegistration(): Promise<void> {
-  await enablePush();
-}
-
-export async function unregisterPush(): Promise<void> {
-  await supabase.rpc('unregister_push_token', { p_token: TOKEN });
-}
-
+// La app web no manda avisos (ADR 0013). El resto de la app no necesita saberlo.
+export const getPushPermission = async (): Promise<PushPermission> => 'undetermined';
+export const enablePush = async (): Promise<EnableResult> => ({ ok: false, reason: 'unavailable' });
+export const refreshPushRegistration = async (): Promise<void> => undefined;
+export const unregisterPush = async (): Promise<void> => undefined;
 export function installForegroundHandler(): void {}

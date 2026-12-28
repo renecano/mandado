@@ -1,10 +1,16 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, SectionList, Text, View } from 'react-native';
+import { Pressable, SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
+import { Header } from '@/components/Header';
 import { Button } from '@/components/Button';
+import { CheckBox } from '@/components/CheckBox';
+import { Empty } from '@/components/Empty';
+import { ListCell } from '@/components/ListCell';
+import { Weave } from '@/components/Weave';
 import { setBought } from '@/data/itemsRepo';
 import {
   ACTIVE_TRIPS_QUERY,
@@ -15,8 +21,9 @@ import {
   type StoreShoppingRow,
 } from '@/data/storesRepo';
 import { useSession } from '@/features/auth/session';
+import { CategoryHeader } from '@/features/items/components/CategoryHeader';
 import { formatAmount } from '@/features/items/format';
-import { CATEGORIES, CATEGORY_LABELS, type Category, type Unit } from '@/features/items/model';
+import { CATEGORIES, type Unit } from '@/features/items/model';
 import { ActiveTripsBanner } from '@/features/stores/components/ActiveTripsBanner';
 import {
   estimateTotal,
@@ -26,8 +33,7 @@ import {
   priceAge,
 } from '@/features/stores/model';
 import { t } from '@/lib/i18n';
-import { goBack } from '@/lib/navigation';
-import { MIN_TOUCH, useTheme } from '@/lib/theme';
+import { COLUMN, MIN_TOUCH, useTheme } from '@/lib/theme';
 
 export default function StoreTripScreen() {
   const theme = useTheme();
@@ -64,49 +70,43 @@ export default function StoreTripScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background, paddingTop: insets.top + 12 }}>
-      <View style={{ paddingHorizontal: 16, gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('household.back')}
-            onPress={() => goBack()}
-            style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, justifyContent: 'center' }}
-          >
-            <Text style={{ fontSize: 28, color: theme.text }}>‹</Text>
-          </Pressable>
-          <Text
-            accessibilityRole="header"
-            style={{ flex: 1, fontSize: 26, fontWeight: '700', color: theme.text }}
-            numberOfLines={1}
-          >
-            {t('trip.heading', { store: storeName })}
-          </Text>
-        </View>
+      <View style={{ ...COLUMN, paddingHorizontal: 20, paddingBottom: 4, gap: 12 }}>
+        <Header title={t('trip.heading', { store: storeName })} />
 
         <View
           accessibilityRole="summary"
-          style={{
-            padding: 16,
-            borderRadius: 12,
-            borderWidth: 1,
-            borderColor: theme.border,
-            backgroundColor: theme.surface,
-            gap: 4,
-          }}
+          style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: theme.surface }}
         >
-          <Text style={{ fontSize: 14, color: theme.textMuted }}>{t('trip.total')}</Text>
-          <Text style={{ fontSize: 32, fontWeight: '700', color: theme.text }}>
-            {formatMxn(totals.total)}
-          </Text>
-          <Text style={{ fontSize: 14, color: theme.textMuted }}>
-            {t('trip.totalNote', { priced: totals.priced })}
-            {totals.unpriced > 0 ? ` ${t('trip.totalMissing', { unpriced: totals.unpriced })}` : ''}
-          </Text>
+          <Weave height={10} cell={2.5} />
+          <View style={{ padding: 16, gap: 2 }}>
+            <Text kind="label" tone="textMuted">
+              {t('trip.total')}
+            </Text>
+            <Text
+              kind="title"
+              style={{ fontSize: 38, lineHeight: 44, fontVariant: ['tabular-nums'] }}
+            >
+              {formatMxn(totals.total)}
+            </Text>
+            <Text kind="small" tone="textMuted">
+              {t('trip.totalNote', { priced: totals.priced })}
+              {totals.unpriced > 0
+                ? ` ${t('trip.totalMissing', { unpriced: totals.unpriced })}`
+                : ''}
+            </Text>
+          </View>
         </View>
 
-        {myTrip ? null : <Button label={t('trip.notify')} onPress={() => void announce()} />}
+        {myTrip ? null : (
+          <Button
+            variant="secondary"
+            icon="bell"
+            label={t('trip.notify')}
+            onPress={() => void announce()}
+          />
+        )}
         {notified ? (
-          <Text accessibilityRole="alert" style={{ color: theme.success, fontSize: 16 }}>
+          <Text accessibilityRole="alert" tone="success">
             {t('trip.notified', { store: storeName })}
           </Text>
         ) : null}
@@ -116,29 +116,17 @@ export default function StoreTripScreen() {
       <SectionList
         sections={sections}
         keyExtractor={(r) => r.id}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 24 }}
-        ListEmptyComponent={
-          <Text style={{ color: theme.textMuted, fontSize: 16, marginTop: 24 }}>
-            {t('trip.empty', { store: storeName })}
-          </Text>
-        }
+        stickySectionHeadersEnabled={false}
+        contentContainerStyle={{
+          ...COLUMN,
+          paddingHorizontal: 20,
+          paddingBottom: insets.bottom + 32,
+        }}
+        ListEmptyComponent={<Empty>{t('trip.empty', { store: storeName })}</Empty>}
         renderSectionHeader={({ section }) => (
-          <Text
-            accessibilityRole="header"
-            style={{
-              fontSize: 14,
-              fontWeight: '700',
-              textTransform: 'uppercase',
-              color: theme.textMuted,
-              backgroundColor: theme.background,
-              paddingTop: 16,
-              paddingBottom: 4,
-            }}
-          >
-            {CATEGORY_LABELS[section.category as Category]}
-          </Text>
+          <CategoryHeader category={section.category} count={section.data.length} />
         )}
-        renderItem={({ item }) => {
+        renderItem={({ item, index, section }) => {
           const stale = item.price_date !== null && isStalePrice(item.price_date, today);
           const detail =
             item.price === null
@@ -149,45 +137,43 @@ export default function StoreTripScreen() {
                   total: formatMxn(Math.round(item.quantity * item.price * 100) / 100),
                 })}${item.price_date ? ` · ${priceAge(item.price_date, today)}` : ''}`;
           return (
-            <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH + 8 }}>
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityLabel={t('list.check', { name: item.name })}
-                accessibilityState={{ checked: false }}
-                aria-checked={false}
-                onPress={() => void setBought(db, item.id, true, userId ?? '')}
-                style={{
-                  width: MIN_TOUCH + 4,
-                  minHeight: MIN_TOUCH + 8,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <View
+            <ListCell first={index === 0} last={index === section.data.length - 1}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityLabel={t('list.check', { name: item.name })}
+                  accessibilityState={{ checked: false }}
+                  aria-checked={false}
+                  onPress={() => void setBought(db, item.id, true, userId ?? '')}
                   style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 8,
-                    borderWidth: 2,
-                    borderColor: theme.textMuted,
+                    width: 52,
+                    minHeight: MIN_TOUCH + 14,
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
-                />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${item.name}. ${detail}. ${t('item.edit')}`}
-                onPress={() => router.push({ pathname: '/item/[id]', params: { id: item.id } })}
-                style={{ flex: 1, minHeight: MIN_TOUCH + 8, justifyContent: 'center' }}
-              >
-                <Text style={{ fontSize: 18, fontWeight: '500', color: theme.text }}>
-                  {item.name}
-                </Text>
-                <Text style={{ fontSize: 14, color: stale ? theme.danger : theme.textMuted }}>
-                  {detail}
-                  {stale ? ` · ${t('stores.stale')}` : ''}
-                </Text>
-              </Pressable>
-            </View>
+                >
+                  <CheckBox checked={false} />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.name}. ${detail}. ${t('item.edit')}`}
+                  onPress={() => router.push({ pathname: '/item/[id]', params: { id: item.id } })}
+                  style={{
+                    flex: 1,
+                    minHeight: MIN_TOUCH + 14,
+                    justifyContent: 'center',
+                    paddingVertical: 8,
+                    paddingRight: 16,
+                  }}
+                >
+                  <Text kind="item">{item.name}</Text>
+                  <Text kind="small" tone={stale ? 'danger' : 'textMuted'}>
+                    {detail}
+                    {stale ? ` · ${t('stores.stale')}` : ''}
+                  </Text>
+                </Pressable>
+              </View>
+            </ListCell>
           );
         }}
       />

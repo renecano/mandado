@@ -196,7 +196,7 @@ describe('ItemStoresSection', () => {
 
   it('crear una tienda propia la liga al artículo; un nombre repetido muestra el error', async () => {
     await renderSection();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Otra tienda…' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Otra tienda…' }));
     jest.mocked(addCustomStore).mockResolvedValueOnce('nueva');
     await fireEvent.changeText(screen.getByLabelText('Nombre de la tienda'), 'Doña Mary');
     await fireEvent.press(screen.getByRole('button', { name: 'Crear tienda' }));
@@ -215,7 +215,7 @@ describe('ItemStoresSection', () => {
 
   it('un nombre repetido no crea nada y lo explica', async () => {
     await renderSection();
-    await fireEvent.press(screen.getByRole('radio', { name: 'Otra tienda…' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Otra tienda…' }));
     jest
       .mocked(addCustomStore)
       .mockRejectedValueOnce(new DuplicateStoreError(store('s1', 'Costco')));

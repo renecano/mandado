@@ -1,9 +1,11 @@
 import { usePowerSync, useQuery } from '@powersync/react';
 import { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { Text } from '@/components/Text';
+import { SectionTitle } from '@/components/Header';
 import { Button } from '@/components/Button';
-import { Chip } from '@/components/Chip';
+import { Chip, chipRow } from '@/components/Chip';
 import { TextField } from '@/components/TextField';
 import {
   addCustomStore,
@@ -39,7 +41,6 @@ type Props = { itemId: string; householdId: string; unit: Unit };
  * (no espera al botón Guardar del artículo) y funciona sin conexión.
  */
 export function ItemStoresSection({ itemId, householdId, unit }: Props) {
-  const theme = useTheme();
   const db = usePowerSync();
   const { userId } = useSession();
   const { data: stores } = useQuery<Store>(STORES_QUERY, [householdId]);
@@ -50,15 +51,12 @@ export function ItemStoresSection({ itemId, householdId, unit }: Props) {
 
   return (
     <View style={{ gap: 12 }}>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 20, fontWeight: '700', color: theme.text }}
-      >
-        {t('stores.title')}
+      <SectionTitle>{t('stores.title')}</SectionTitle>
+      <Text kind="small" tone="textMuted">
+        {t('stores.hint')}
       </Text>
-      <Text style={{ fontSize: 14, color: theme.textMuted }}>{t('stores.hint')}</Text>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <View style={chipRow}>
         {stores.map((s) => (
           <Chip
             key={s.id}
@@ -75,7 +73,13 @@ export function ItemStoresSection({ itemId, householdId, unit }: Props) {
             }
           />
         ))}
-        <Chip label={t('stores.add')} selected={false} onPress={() => setAdding((v) => !v)} />
+        <Chip
+          role="button"
+          icon="plus"
+          label={t('stores.add')}
+          selected={false}
+          onPress={() => setAdding((v) => !v)}
+        />
       </View>
 
       {adding ? (
@@ -114,7 +118,6 @@ function PriceRow({
   unit: Unit;
   onSave: (price: number | null) => Promise<void>;
 }) {
-  const theme = useTheme();
   const [text, setText] = useState(link.price === null ? '' : String(link.price));
   const [error, setError] = useState<string | null>(null);
   const today = localDate();
@@ -193,7 +196,7 @@ function PriceRow({
         maxLength={10}
         error={error}
       />
-      <Text style={{ fontSize: 14, color: stale ? theme.danger : theme.textMuted }}>
+      <Text kind="small" tone={stale ? 'danger' : 'textMuted'}>
         {link.price !== null ? `${formatMxn(link.price)} · ` : ''}
         {note}
       </Text>
@@ -240,10 +243,8 @@ export function NewStoreForm({
     <View
       style={{
         gap: 12,
-        padding: 12,
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: theme.border,
+        padding: 16,
+        borderRadius: 18,
         backgroundColor: theme.surface,
       }}
     >
@@ -258,10 +259,10 @@ export function NewStoreForm({
         error={error}
         onSubmitEditing={() => void create()}
       />
-      <Text style={{ fontSize: 14, fontWeight: '500', color: theme.textMuted }}>
+      <Text kind="label" tone="textMuted">
         {t('stores.newKind')}
       </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <View style={chipRow}>
         {STORE_KINDS.map((k) => (
           <Chip
             key={k}

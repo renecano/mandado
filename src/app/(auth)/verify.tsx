@@ -1,7 +1,7 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Text } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
@@ -9,12 +9,10 @@ import { confirmOtp, requestOtp } from '@/features/auth/otp';
 import { isValidEmail, isValidOtp, sanitizeOtp } from '@/features/auth/validation';
 import { t } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
-import { useTheme } from '@/lib/theme';
 
 const RESEND_SECONDS = 30;
 
 export default function Verify() {
-  const theme = useTheme();
   const { email = '' } = useLocalSearchParams<{ email: string }>();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -51,15 +49,10 @@ export default function Verify() {
 
   return (
     <Screen>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 30, fontWeight: '700', color: theme.text }}
-      >
+      <Text accessibilityRole="header" kind="title">
         {t('auth.codeTitle')}
       </Text>
-      <Text style={{ fontSize: 16, color: theme.textMuted }}>
-        {t('auth.codeSubtitle', { email })}
-      </Text>
+      <Text tone="textMuted">{t('auth.codeSubtitle', { email })}</Text>
       <TextField
         label={t('auth.code')}
         value={code}
@@ -77,16 +70,12 @@ export default function Verify() {
       />
       <Button label={t('auth.verify')} onPress={() => submit()} loading={busy} />
       <Button
-        variant="secondary"
+        variant="ghost"
         label={cooldown > 0 ? t('auth.resendIn', { seconds: cooldown }) : t('auth.resend')}
         onPress={resend}
         disabled={cooldown > 0}
       />
-      <Button
-        variant="secondary"
-        label={t('auth.changeEmail')}
-        onPress={() => goBack('/sign-in')}
-      />
+      <Button variant="ghost" label={t('auth.changeEmail')} onPress={() => goBack('/sign-in')} />
     </Screen>
   );
 }

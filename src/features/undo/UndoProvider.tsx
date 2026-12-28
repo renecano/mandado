@@ -1,7 +1,8 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { t } from '@/lib/i18n';
 import { MIN_TOUCH, useTheme } from '@/lib/theme';
 
@@ -66,7 +67,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
               }}
               style={styles.action}
             >
-              <Text style={[styles.actionLabel, { color: theme.background }]}>
+              <Text kind="strong" style={[styles.actionLabel, { color: theme.background }]}>
                 {t('undo.action')}
               </Text>
             </Pressable>
@@ -83,16 +84,18 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 12,
     right: 12,
+    maxWidth: 560,
+    marginHorizontal: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingLeft: 16,
     paddingRight: 4,
     paddingVertical: 4,
     elevation: 4,
   },
-  message: { flex: 1, fontSize: 16 },
+  message: { flex: 1 },
   action: {
     minHeight: MIN_TOUCH,
     minWidth: MIN_TOUCH,
@@ -100,5 +103,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actionLabel: { fontSize: 16, fontWeight: '800', textDecorationLine: 'underline' },
+  actionLabel: { textDecorationLine: 'underline' },
 });
